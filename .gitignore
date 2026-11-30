@@ -1,0 +1,5 @@
+# Fichiers locaux, à ne pas mettre en ligne
+.claude/
+*.zip
+Thumbs.db
+desktop.ini

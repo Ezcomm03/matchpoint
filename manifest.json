@@ -1,0 +1,20 @@
+{
+  "name": "Tournoi BBC — Botoret Badminton Club",
+  "short_name": "Tournoi BBC",
+  "description": "Organisation de tournois de badminton : équipes, poules, matchs, scores et écran public.",
+  "lang": "fr",
+  "start_url": "./tournoi.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0a0a",
+  "theme_color": "#141414",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Écran public", "url": "./tournoi.html#ecran", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
