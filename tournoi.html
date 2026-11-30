@@ -406,62 +406,12 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .pc.r1 .pb{height:calc(11.5*var(--u));background:linear-gradient(180deg,#F28C00,#b35f00)}
 .pc.r2 .pb{height:calc(8.5*var(--u));background:linear-gradient(180deg,#E0197D,#8f0f50)}
 .pc.r3 .pb{height:calc(6.2*var(--u));background:linear-gradient(180deg,#5a5a5a,#2d2d2d)}
-.figs{display:flex;justify-content:center;align-items:flex-end;gap:calc(.6*var(--u));height:calc(16*var(--u));margin-bottom:calc(-.2*var(--u))}
+.figs{display:flex;justify-content:center;align-items:flex-end;gap:calc(.6*var(--u));height:calc(17*var(--u));margin-bottom:calc(-.2*var(--u))}
 .fw{height:100%;display:flex;flex-direction:column;align-items:center;min-width:0}
 .fw .fig{flex:1;min-height:0}
-.fname{font-size:calc(1.05*var(--u));font-weight:800;color:#fff;background:rgba(0,0,0,.45);padding:0 calc(.5*var(--u));border-radius:calc(.4*var(--u));margin-top:calc(-.4*var(--u));white-space:nowrap}
-.pc.r1 .figs{height:calc(19*var(--u))}
+.fname{font-size:calc(1.05*var(--u));font-weight:800;color:#fff;background:rgba(0,0,0,.45);padding:0 calc(.5*var(--u));border-radius:calc(.4*var(--u));margin-top:calc(.2*var(--u));white-space:nowrap}
+.pc.r1 .figs{height:calc(20.5*var(--u))}
 .fig{height:100%;overflow:visible;flex:none}
-.fig .bd,.fig .tr,.fig .hd,.fig .arL,.fig .arR,.fig .fL,.fig .fR,.fig .lgL,.fig .lgR,.fig .snL,.fig .snR,.fig .pony{transform-box:view-box;animation-duration:var(--t);animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-delay:var(--d)}
-.fig .bd{transform-origin:60px 192px}.fig .tr{transform-origin:60px 120px}.fig .hd{transform-origin:60px 64px}
-.fig .arL{transform-origin:45px 70px}.fig .arR{transform-origin:75px 70px}.fig .fL{transform-origin:45px 96px}.fig .fR{transform-origin:75px 96px}
-.fig .lgL{transform-origin:53px 124px}.fig .lgR{transform-origin:67px 124px}.fig .snL{transform-origin:53px 160px}.fig .snR{transform-origin:67px 160px}
-.fig .pony{transform-origin:68px 35px;animation-name:pony;animation-duration:.45s;animation-direction:alternate}
-@keyframes pony{0%{transform:rotate(-16deg)}100%{transform:rotate(18deg)}}
-.fig .sh{transform-box:fill-box;transform-origin:center}
-/* Saut en étoile */
-.dn-jump .bd{animation-name:j-bd}.dn-jump .lgL{animation-name:j-lgL}.dn-jump .lgR{animation-name:j-lgR}.dn-jump .snL{animation-name:j-snL}.dn-jump .snR{animation-name:j-snR}
-.dn-jump .arL{animation-name:j-arL}.dn-jump .arR{animation-name:j-arR}.dn-jump .fL{animation-name:j-fL}.dn-jump .fR{animation-name:j-fR}.dn-jump .hd{animation-name:j-hd}.dn-jump .sh{animation:j-sh var(--t) ease-in-out infinite var(--d)}
-@keyframes j-bd{0%,100%{transform:translateY(0)}45%,55%{transform:translateY(-22px)}}
-@keyframes j-lgL{0%,100%{transform:rotate(4deg)}50%{transform:rotate(24deg)}}@keyframes j-lgR{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-24deg)}}
-@keyframes j-snL{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(2deg)}}@keyframes j-snR{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-2deg)}}
-@keyframes j-arL{0%,100%{transform:rotate(125deg)}50%{transform:rotate(168deg)}}@keyframes j-arR{0%,100%{transform:rotate(-125deg)}50%{transform:rotate(-168deg)}}
-@keyframes j-fL{0%,100%{transform:rotate(35deg)}50%{transform:rotate(0)}}@keyframes j-fR{0%,100%{transform:rotate(-35deg)}50%{transform:rotate(0)}}
-@keyframes j-hd{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
-@keyframes j-sh{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.6);opacity:.4}}
-/* Vague avec les bras */
-.dn-wave .arL{animation-name:w-arL}.dn-wave .fL{animation-name:w-fL}.dn-wave .arR{animation-name:w-arR}.dn-wave .fR{animation-name:w-fR}.dn-wave .tr{animation-name:w-tr}.dn-wave .hd{animation-name:w-hd}.dn-wave .bd{animation-name:w-bd}.dn-wave .snL{animation-name:w-snL}.dn-wave .snR{animation-name:w-snR}
-@keyframes w-arL{0%,100%{transform:rotate(88deg)}25%{transform:rotate(104deg)}50%{transform:rotate(78deg)}75%{transform:rotate(94deg)}}
-@keyframes w-fL{0%,100%{transform:rotate(-25deg)}25%{transform:rotate(30deg)}50%{transform:rotate(-15deg)}75%{transform:rotate(25deg)}}
-@keyframes w-arR{0%,100%{transform:rotate(-94deg)}25%{transform:rotate(-78deg)}50%{transform:rotate(-104deg)}75%{transform:rotate(-88deg)}}
-@keyframes w-fR{0%,100%{transform:rotate(25deg)}25%{transform:rotate(-30deg)}50%{transform:rotate(15deg)}75%{transform:rotate(-25deg)}}
-@keyframes w-tr{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-@keyframes w-hd{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-8deg)}}
-@keyframes w-bd{0%,100%{transform:translate(-3px,0)}25%,75%{transform:translate(0,4px)}50%{transform:translate(3px,0)}}
-@keyframes w-snL{0%,50%,100%{transform:rotate(0)}25%,75%{transform:rotate(-9deg)}}@keyframes w-snR{0%,50%,100%{transform:rotate(0)}25%,75%{transform:rotate(9deg)}}
-/* Balancé des bras d'un côté à l'autre, hanches à l'opposé */
-.dn-swing .arL{animation-name:s-ar}.dn-swing .arR{animation-name:s-ar}.dn-swing .bd{animation-name:s-bd}.dn-swing .tr{animation-name:s-tr}.dn-swing .hd{animation-name:s-hd}.dn-swing .lgL{animation-name:s-lgL}.dn-swing .lgR{animation-name:s-lgR}
-@keyframes s-ar{0%,100%{transform:rotate(-32deg)}50%{transform:rotate(32deg)}}
-@keyframes s-bd{0%,100%{transform:translateX(7px)}50%{transform:translateX(-7px)}}
-@keyframes s-tr{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-@keyframes s-hd{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-6deg)}}
-@keyframes s-lgL{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(8deg)}}@keyframes s-lgR{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(2deg)}}
-/* Pas de disco : un doigt vers le ciel, l'autre main sur la hanche */
-.dn-disco .arR{animation-name:d-arR}.dn-disco .arL{animation-name:d-arL}.dn-disco .fL{animation-name:d-fL}.dn-disco .bd{animation-name:d-bd}.dn-disco .tr{animation-name:d-tr}.dn-disco .hd{animation-name:d-hd}.dn-disco .snL{animation-name:d-snL}.dn-disco .snR{animation-name:d-snR}.dn-disco .lgL{animation-name:d-lgL}
-@keyframes d-arR{0%,100%{transform:rotate(-155deg)}50%{transform:rotate(-25deg)}}
-@keyframes d-arL{0%,100%{transform:rotate(28deg)}}@keyframes d-fL{0%,100%{transform:rotate(-118deg)}}
-@keyframes d-bd{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(5px)}}
-@keyframes d-tr{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}}
-@keyframes d-hd{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(8deg)}}
-@keyframes d-snL{0%,50%,100%{transform:rotate(0)}25%,75%{transform:rotate(-12deg)}}@keyframes d-snR{0%,50%,100%{transform:rotate(0)}25%,75%{transform:rotate(12deg)}}
-@keyframes d-lgL{0%,100%{transform:rotate(14deg)}50%{transform:rotate(2deg)}}
-/* « Raise the roof » : les deux mains poussent vers le ciel */
-.dn-roof .arL{animation-name:r-arL}.dn-roof .fL{animation-name:r-fL}.dn-roof .arR{animation-name:r-arR}.dn-roof .fR{animation-name:r-fR}.dn-roof .bd{animation-name:r-bd}.dn-roof .snL{animation-name:r-snL}.dn-roof .snR{animation-name:r-snR}.dn-roof .hd{animation-name:r-hd}
-@keyframes r-arL{0%,100%{transform:rotate(148deg)}50%{transform:rotate(162deg)}}@keyframes r-fL{0%,100%{transform:rotate(-75deg)}50%{transform:rotate(-12deg)}}
-@keyframes r-arR{0%,100%{transform:rotate(-148deg)}50%{transform:rotate(-162deg)}}@keyframes r-fR{0%,100%{transform:rotate(75deg)}50%{transform:rotate(12deg)}}
-@keyframes r-bd{0%,100%{transform:translateY(5px)}50%{transform:translateY(-3px)}}
-@keyframes r-snL{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(0)}}@keyframes r-snR{0%,100%{transform:rotate(12deg)}50%{transform:rotate(0)}}
-@keyframes r-hd{0%,100%{transform:rotate(4deg) translateY(1px)}50%{transform:rotate(-4deg) translateY(-1px)}}
 
 .c-side{position:absolute;top:calc(3*var(--u));height:calc(15*var(--u));display:flex;gap:calc(.8*var(--u))}
 .c-side.l{left:calc(6*var(--u))}.c-side.r{right:calc(6*var(--u))}
@@ -1838,77 +1788,96 @@ function celebrating(){
   if(!podium()) return false;
   return mode==='now' || tourneyOver();
 }
-/* Petit joueur de badminton qui fête la victoire (SVG animé).
-   jersey = couleur du maillot, d = décalage de l'animation (s), mood = 'jump' | 'wave' | 'spin' */
-/* Joueur ou joueuse de badminton qui fête la victoire (SVG animé)
-   o = {jersey, d (décalage s), mood:'jump'|'wave'|'spin', flip, sex:'H'|'F', skin, hair} */
-
-/* Joueur / joueuse articulé(e) qui danse pour fêter la victoire.
-   Chaque partie du corps (tête, bras, avant-bras, cuisses, jambes) tourne autour de son articulation.
-   o = {jersey, dance:'jump'|'wave'|'swing'|'disco'|'roof', d (décalage), flip, sex:'H'|'F', skin, hair} */
-const SKINS=['#f3cfae','#e6b48c','#c98e62','#8d5a3b','#f0c4a0'], HAIRS=['#2a1a10','#14100c','#5a3418','#b07a35','#222222'];
-const DANCE_T={jump:.9, wave:1.4, swing:.8, disco:1, roof:.6};
+/* Joueurs et joueuses qui fêtent la victoire, raquette en main.
+   4 célébrations : 'siu' (grand saut, bras écartés), 'cross' (bras croisés), 'open' (bras grands ouverts), 'dance' (petite danse).
+   Chaque partie du corps tourne autour de son articulation ; les poses clés sont interpolées en continu (boucle celFrame). */
+const LOOKS=[['#dca575','#bb8058'],['#a5704d','#815037'],['#c99262','#a36c48'],['#efbe8e','#d69c6b'],['#f3cfae','#d9a985'],['#8d5a3b','#6b4029']];
+const HAIRC=['#272126','#252425','#30252a','#865b3a','#14100c','#5a3418'];
+const CEL_DUR={siu:4800,cross:4500,open:4600,dance:5000};
+const CBASE={x:0,y:0,lean:0,head:0,lu:12,lf:-8,ru:-12,rf:8,ll:4,lk:-4,rl:-4,rk:4,racket:-12,shout:0};
+const cp=(a={})=>({...CBASE,...a});
+const CKEYS={
+  siu:[[0,cp()],[.13,cp({y:22,lean:-4,lu:48,lf:10,ru:-48,rf:-10,ll:22,lk:-35,rl:-22,rk:35})],[.32,cp({y:-70,lean:7,head:-7,lu:135,lf:-25,ru:-135,rf:25,ll:15,lk:-30,rl:-15,rk:30,racket:0,shout:1})],[.47,cp({y:-42,lean:2,lu:110,lf:-7,ru:-110,rf:7,ll:22,lk:-12,rl:-22,rk:12,racket:0,shout:1})],[.60,cp({y:20,lean:-2,head:-8,lu:43,lf:-8,ru:-43,rf:8,ll:25,lk:-8,rl:-25,rk:8,shout:1})],[.72,cp({y:9,head:-8,lu:43,lf:-8,ru:-43,rf:8,ll:25,lk:-8,rl:-25,rk:8,shout:1})],[.90,cp({y:9,head:-8,lu:43,lf:-8,ru:-43,rf:8,ll:25,lk:-8,rl:-25,rk:8,shout:1})],[1,cp()]],
+  cross:[[0,cp()],[.16,cp({y:-10,lean:-3,lu:-18,lf:-20,ru:-15,rf:48})],[.37,cp({lu:-58,lf:-91,ru:58,rf:91,head:5,racket:0,ll:7,rl:-7})],[.49,cp({y:-5,lean:3,lu:-60,lf:-88,ru:60,rf:88,head:5,racket:0,ll:7,rl:-7})],[.82,cp({lu:-58,lf:-91,ru:58,rf:91,head:5,racket:0,ll:7,rl:-7})],[1,cp()]],
+  open:[[0,cp()],[.18,cp({y:12,lu:35,ru:-35,ll:12,lk:-16,rl:-12,rk:16})],[.35,cp({y:-28,head:-9,lu:86,lf:0,ru:-86,rf:0,ll:6,rl:-6,racket:0})],[.48,cp({y:0,head:-8,lu:90,lf:0,ru:-90,rf:0,ll:9,rl:-9,racket:0})],[.86,cp({head:-8,lu:90,lf:0,ru:-90,rf:0,ll:9,rl:-9,racket:0})],[1,cp()]],
+  dance:[[0,cp()],[.16,cp({x:-15,y:-7,lean:-6,head:-7,lu:120,lf:135,ru:-22,rf:6,ll:28,lk:-65,rl:-10,rk:7})],[.30,cp({x:14,y:0,lean:7,head:4,lu:126,lf:130,ru:-35,rf:16,ll:8,lk:-5,rl:-31,rk:65,racket:-10})],[.44,cp({x:-16,y:-7,lean:-7,head:-7,lu:120,lf:135,ru:-20,rf:5,ll:32,lk:-68,rl:-8,rk:6})],[.58,cp({x:15,lean:7,head:4,lu:126,lf:130,ru:-36,rf:16,ll:8,lk:-5,rl:-31,rk:65,racket:-10})],[.72,cp({x:-15,y:-7,lean:-6,head:-7,lu:120,lf:135,ru:-22,rf:6,ll:29,lk:-65,rl:-8,rk:6})],[.86,cp({x:12,lean:6,head:4,lu:126,lf:130,ru:-35,rf:16,ll:8,lk:-5,rl:-28,rk:60,racket:-10})],[1,cp()]]
+};
+function celPose(id,t){
+  const k=CKEYS[id]||CKEYS.siu; let a=k[0], b=k[k.length-1];
+  for(let i=1;i<k.length;i++){ if(t<=k[i][0]){ a=k[i-1]; b=k[i]; break; } }
+  let u=Math.max(0,Math.min(1,(t-a[0])/((b[0]-a[0])||1))); u=u*u*(3-2*u);
+  const p={}; for(const key in CBASE) p[key]=a[1][key]+(b[1][key]-a[1][key])*u; return p;
+}
+function celApply(q,p){
+  const set=(key,v)=>q[key]&&q[key].setAttribute('transform',v);
+  set('root',`translate(${p.x} ${p.y}) rotate(${p.lean} 350 350)`); set('head',`rotate(${p.head} 350 204)`);
+  set('lu',`translate(292 238) rotate(${p.lu})`); set('lf',`translate(0 64) rotate(${p.lf})`);
+  set('ru',`translate(408 238) rotate(${p.ru})`); set('rf',`translate(0 64) rotate(${p.rf})`);
+  set('lleg',`translate(325 376) rotate(${p.ll})`); set('lknee',`translate(0 76) rotate(${p.lk})`);
+  set('rleg',`translate(375 376) rotate(${p.rl})`); set('rknee',`translate(0 76) rotate(${p.rk})`);
+  set('racket',`rotate(${p.racket})`);
+  q.shout&&q.shout.setAttribute('opacity',p.shout); q.smile&&q.smile.setAttribute('opacity',1-p.shout);
+  q.shadow&&q.shadow.setAttribute('rx',Math.max(45,95+p.y*.4));
+}
+/* une seule boucle d'animation pour tous les personnages affichés (rien à faire s'il n'y en a pas) */
+const celEls=document.getElementsByClassName('cfig');
+function celFrame(now){
+  for(const el of celEls){
+    if(!el._p){ el._p={}; el.querySelectorAll('[data-part]').forEach(g=>el._p[g.dataset.part]=g); }
+    const dur=CEL_DUR[el.dataset.dance]||4800;
+    celApply(el._p, celPose(el.dataset.dance, ((now + +el.dataset.off) % dur) / dur));
+  }
+  requestAnimationFrame(celFrame);
+}
+requestAnimationFrame(celFrame);
+const darker=(hex,f=.75)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
+let figN=0;
+/* o = {jersey, dance, off (ms de décalage), flip, sex:'H'|'F', look (n° de teint), hs (coupe 0-3), hc (n° de couleur de cheveux)} */
 function figureSVG(o={}){
-  const {jersey='#F28C00', dance='jump', d=0, flip=false, sex='H', skin=SKINS[0], hair=HAIRS[0]} = o;
-  const F = sex==='F', shorts='#1d1d24', shade='rgba(0,0,0,.18)';
-  const leg = (x,side) => `<g class="lg${side}">
-      <path d="M${x} 124 L${x} 160" stroke="${skin}" stroke-width="12" stroke-linecap="round"/>
-      ${F?'':`<path d="M${x} 121 L${x} 141" stroke="${shorts}" stroke-width="16"/><path d="M${side==='L'?x-7:x+7} 123 L${side==='L'?x-7:x+7} 141" stroke="${jersey}" stroke-width="1.6"/>`}
-      <g class="sn${side}">
-        <path d="M${x} 160 L${x} 189" stroke="${skin}" stroke-width="10" stroke-linecap="round"/>
-        <path d="M${x} 178 L${x} 190" stroke="#fff" stroke-width="10.5"/>
-        <path d="M${x-8} 190 Q${x-8} 186 ${x-3} 186 L${x+4} 186 Q${x+9} 187 ${x+9} 192 L${x+9} 195 L${x-9} 195 Z" fill="#f4f4f4"/>
-        <path d="M${x-9} 195 L${x+9} 195" stroke="#bbb" stroke-width="1.6"/><path d="M${x-4} 189 L${x+5} 191" stroke="${jersey}" stroke-width="1.8"/>
-      </g></g>`;
-  const pelvis = F
-    ? `<path d="M46 113 L74 113 L80 138 Q60 143 40 138 Z" fill="${shorts}"/><path d="M42 134 Q60 139 78 134" stroke="${jersey}" stroke-width="1.6" fill="none"/>`
-    : `<path d="M46 114 L74 114 L76 130 L44 130 Z" fill="${shorts}"/>`;
-  const torso = F
-    ? `<path d="M47 67 Q60 61 73 67 L75 88 Q71 101 73 118 L47 118 Q49 101 45 88 Z" fill="${jersey}"/><path d="M60 63 Q70 64 73 67 L75 88 Q71 101 73 118 L62 118 Z" fill="${shade}"/>`
-    : `<path d="M45 66 Q60 60 75 66 L77 90 Q76 106 73 118 L47 118 Q44 106 43 90 Z" fill="${jersey}"/><path d="M60 62 Q72 63 75 66 L77 90 Q76 106 73 118 L62 118 Z" fill="${shade}"/>`;
-  const arm = (x,side,racket) => `<g class="ar${side}">
-      <path d="M${x} 80 L${x} 96" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
-      <path d="M${x} 69 L${x} 82" stroke="${jersey}" stroke-width="13.5" stroke-linecap="round"/>
-      <g class="f${side}">
-        <path d="M${x} 96 L${x} 117" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
-        <circle cx="${x}" cy="120" r="5.2" fill="${skin}"/>
-        ${racket?`<path d="M${x} 122 L${x} 141" stroke="#222" stroke-width="3.4" stroke-linecap="round"/><path d="M${x} 123 L${x} 131" stroke="#fff" stroke-width="4.2"/>
-          <path d="M${x-4} 144 L${x} 140 L${x+4} 144" stroke="#222" stroke-width="2" fill="none"/>
-          <ellipse cx="${x}" cy="157" rx="10.5" ry="14" fill="rgba(255,255,255,.1)" stroke="${jersey}" stroke-width="2.8"/>
-          <path d="M${x-7} 150 H${x+7} M${x-9} 156 H${x+9} M${x-8} 162 H${x+8} M${x-4} 144 V170 M${x} 143 V171 M${x+4} 144 V170" stroke="rgba(255,255,255,.55)" stroke-width=".7"/>`:''}
-      </g></g>`;
-  const hairBack = F ? `<g class="pony"><path d="M68 33 Q86 37 81 60 Q79 69 73 64 Q77 49 66 40 Z" fill="${hair}"/><circle cx="69" cy="35" r="2.6" fill="#E0197D"/></g>` : '';
-  const hairTop = F
-    ? `<path d="M48 45 Q45 27 60 27 Q75 27 72 45 Q70 36 63 34 Q57 39 50 36 Q48.5 40 48 45 Z" fill="${hair}"/>`
-    : `<path d="M48.3 43 Q46 28 57 28 Q60 25.5 64 27.5 Q74 29 71.7 43 Q70.5 35 65 34 Q60 32 55 34 Q50 35.5 48.3 43 Z" fill="${hair}"/><path d="M53 30 L55 33 M58 28.5 L59 32 M63 28.8 L63 32.5 M67 30.5 L66 34" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`;
-  const head = `<g class="hd">
-      <rect x="55" y="52" width="10" height="14" fill="${skin}"/><path d="M55 60 L65 60 L65 66 L55 66 Z" fill="${shade}"/>
-      ${hairBack}
-      <circle cx="48.3" cy="47" r="3" fill="${skin}"/><circle cx="71.7" cy="47" r="3" fill="${skin}"/>
-      <ellipse cx="60" cy="46" rx="11.7" ry="13.6" fill="${skin}"/>
-      <path d="M60 32.4 Q71.7 33 71.7 46 Q71 56 63 59.4 Q68 50 67 42 Q66 35 60 32.4 Z" fill="${shade}" opacity=".6"/>
-      ${hairTop}
-      <path d="M52 40.5 Q55 38.8 58 40.5 M62 40.5 Q65 38.8 68 40.5" stroke="${hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M52.6 44.6 Q55 42.6 57.4 44.6 M62.6 44.6 Q65 42.6 67.4 44.6" stroke="#2a1a12" stroke-width="1.7" fill="none" stroke-linecap="round"/>
-      <path d="M60 45.5 L58.8 50.5 L61.2 50.6" stroke="rgba(0,0,0,.25)" stroke-width="1.1" fill="none"/>
-      <path d="M54.6 52.6 Q60 61.5 65.4 52.6 Z" fill="#5c1a22"/><path d="M55.6 53.1 Q60 55 64.4 53.1 L64 54 Q60 55.8 56 54 Z" fill="#fff"/>
-      ${F?'<circle cx="53" cy="50" r="2.2" fill="#ff8fa3" opacity=".45"/><circle cx="67" cy="50" r="2.2" fill="#ff8fa3" opacity=".45"/>':''}
-    </g>`;
-  return `<svg class="fig dn-${dance}" viewBox="18 18 84 184" style="--d:${d}s;--t:${DANCE_T[dance]||1}s;${flip?'transform:scaleX(-1)':''}" aria-hidden="true">
-    <ellipse class="sh" cx="60" cy="196" rx="22" ry="3.2" fill="rgba(0,0,0,.45)"/>
-    <g class="bd">${leg(53,'L')}${leg(67,'R')}${pelvis}
-      <g class="tr">${torso}<path d="M54 63 Q60 70 66 63" stroke="#fff" stroke-width="2" fill="none"/>${arm(45,'L',false)}${arm(75,'R',true)}${head}</g>
-    </g></svg>`;
+  const id='cf'+(++figN), F=o.sex==='F', dance=CKEYS[o.dance]?o.dance:'siu';
+  const [skin,shade]=LOOKS[(o.look||0)%LOOKS.length], hc=HAIRC[(o.hc||0)%HAIRC.length];
+  const color=o.jersey||'#F28C00', dark=darker(color), ink='#263137';
+  const racket=()=>{ let st=''; for(let x=-17;x<=17;x+=6) st+=`<path d="M${x} 94V158"/>`; for(let y=100;y<=154;y+=7) st+=`<path d="M-23 ${y}H23"/>`;
+    return `<g data-part="racket"><path d="M0 6V92" stroke="#303c47" stroke-width="4"/><path d="M0 7V29" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M-4 13H4M-4 20H4M-4 26H4" stroke="#d4dae0" stroke-width="1.4"/><ellipse cy="126" rx="23" ry="32" fill="#f5f9f4" fill-opacity=".7" stroke="#24333c" stroke-width="5"/><ellipse cy="126" rx="19" ry="28" fill="none" stroke="${color}" stroke-width="2"/><g clip-path="url(#${id}s)" stroke="#77898c" stroke-width=".8">${st}</g></g>`; };
+  const arm=side=>{ const right=side==='r';
+    return `<g data-part="${side}u"><path d="M-13 9Q-18 36-11 65Q0 75 12 63L16 12Z" fill="${skin}" stroke="${ink}" stroke-width="3.5"/><path d="M5 18L10 60Q4 68 0 64L1 23Z" fill="${shade}" opacity=".65"/><path d="M-16-4Q-4-13 14-1L19 27Q2 36-18 27Z" fill="${color}" stroke="${ink}" stroke-width="3.5"/><path d="M-13 24Q2 30 15 24" fill="none" stroke="#fff" stroke-width="3"/>
+      <g data-part="${side}f"><path d="M-11 0Q-14 25-10 56Q-8 67 3 67Q15 66 12 55L12 1Q0-7-11 0Z" fill="${skin}" stroke="${ink}" stroke-width="3.5"/><path d="M6 4L8 53Q9 60 4 60" fill="none" stroke="${shade}" stroke-width="5" stroke-linecap="round"/>${right?`<g transform="translate(1 63)">${racket()}</g>`:''}<ellipse cx="0" cy="62" rx="12" ry="13" fill="${skin}" stroke="${ink}" stroke-width="3"/><path d="M-6 58L3 62M-6 64L3 68" stroke="${shade}" stroke-width="2" stroke-linecap="round" fill="none"/>${dance==='dance'&&!right?`<path d="M-9 62L-19 51M8 61L20 51" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M-9 62L-19 51M8 61L20 51" stroke="${skin}" stroke-width="5.5" stroke-linecap="round"/>`:''}</g></g>`; };
+  const leg=side=>`<g data-part="${side}leg"><path d="M-19-4L-17 74Q0 84 17 74L20-4Z" fill="${skin}" stroke="${ink}" stroke-width="4"/><path d="M9 2L9 71" stroke="${shade}" stroke-width="8" stroke-linecap="round"/>
+      <g data-part="${side}knee"><path d="M-17 0L-13 78Q0 87 14 78L17 0Z" fill="${skin}" stroke="${ink}" stroke-width="3.5"/><path d="M-15 49L-13 78Q0 86 14 78L16 49Z" fill="#fafaf2" stroke="${ink}" stroke-width="3"/><path d="M-13 56H14M-13 62H14" stroke="${color}" stroke-width="2.5"/>
+      <g transform="translate(0 79) scale(${side==='l'?-1:1} 1)"><path d="M-16-2Q0-8 13 1L39 10Q47 15 42 25Q13 30-18 23Q-23 12-16-2Z" fill="#fafaf4" stroke="${ink}" stroke-width="4"/><path d="M13 1L34 9L23 15L3 11Z" fill="${color}"/><path d="M-17 18Q16 24 42 18" fill="none" stroke="#bec9c5" stroke-width="3"/><path d="M6 5L1 13M13 7L8 15M20 9L15 17" stroke="${ink}" stroke-width="2"/></g></g></g>`;
+  const hs=F?1:(o.hs||0)%4;
+  const hairTop = hs===1
+    ? `<path d="M310 141Q304 100 336 100Q383 90 391 132Q368 111 342 119Q323 121 310 141Z" fill="${hc}" stroke="${ink}" stroke-width="4"/><path d="M316 123Q346 100 376 119" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="3"/>`
+    : hs===2
+    ? `<path d="M311 143Q302 137 306 128Q298 119 309 113Q304 100 318 100Q318 88 332 94Q342 81 352 92Q366 82 372 95Q388 90 389 104Q402 108 394 120Q399 135 387 143L382 122L371 116L358 123L344 116L328 125L318 145Z" fill="${hc}" stroke="${ink}" stroke-width="4"/>`
+    : `<path d="M310 143Q299 124 310 112L308 101L326 100L335 88L346 94L360 86L371 98L385 98L384 111Q399 121 389 144L380 121L363 118L346 124L332 117L320 129L318 149Z" fill="${hc}" stroke="${ink}" stroke-width="4"/><path d="M320 111L332 107L340 101M350 111L361 102L371 108" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="4" stroke-linecap="round"/>`;
+  /* joueuse : queue de cheval (derrière la tête), chouchou rose, cils */
+  const pony = F ? `<path d="M378 112Q414 112 414 150Q414 186 398 202Q402 170 390 150Q384 138 372 130Z" fill="${hc}" stroke="${ink}" stroke-width="4"/><circle cx="381" cy="117" r="7" fill="#E0197D" stroke="${ink}" stroke-width="2.5"/>` : '';
+  const lashes = F ? `<path d="M326 147L322 142M330 145L328 140M371 147L375 142M367 145L369 140" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="327" cy="166" rx="6" ry="3.5" fill="#ff8fa3" opacity=".45"/><ellipse cx="374" cy="166" rx="6" ry="3.5" fill="#ff8fa3" opacity=".45"/>` : '';
+  return `<svg class="fig cfig" data-dance="${dance}" data-off="${Math.round(o.off||0)}" viewBox="190 -30 320 600" style="${o.flip?'transform:scaleX(-1)':''}" aria-hidden="true">
+    <defs><clipPath id="${id}s"><ellipse cy="126" rx="18" ry="27"/></clipPath></defs>
+    <ellipse data-part="shadow" cx="350" cy="553" rx="95" ry="13" fill="rgba(0,0,0,.4)"/>
+    <g data-part="root">${leg('l')}${leg('r')}
+      <path d="M305 344L395 344L407 409L362 416L350 379L338 416L293 408Z" fill="#303c4b" stroke="${ink}" stroke-width="4"/><path d="M305 353L298 400M393 353L401 401" stroke="#eeeef3" stroke-width="5"/><path d="M321 344L318 409" stroke="#526172" stroke-width="5"/>
+      <path d="M294 230Q307 216 330 218L371 218Q392 220 407 236L393 353Q350 371 307 353Z" fill="${color}" stroke="${ink}" stroke-width="4.5"/><path d="M379 230L392 238L383 349Q370 355 358 356L369 315Z" fill="${dark}"/><path d="M307 245L316 341" stroke="#fff" stroke-width="4" opacity=".75"/>
+      <path d="M335 193L332 220Q350 241 371 218L366 191Z" fill="${skin}" stroke="${ink}" stroke-width="3.5"/><path d="M336 200Q353 213 365 200L366 215Q353 226 334 217Z" fill="${shade}"/><path d="M327 219Q350 242 373 218" fill="none" stroke="#fafaf4" stroke-width="5"/><path d="M317 323Q339 330 357 325M328 339L347 342" fill="none" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
+      <g data-part="head">${pony}<ellipse cx="309" cy="156" rx="9" ry="14" fill="${skin}" stroke="${ink}" stroke-width="3"/><ellipse cx="391" cy="156" rx="9" ry="14" fill="${skin}" stroke="${ink}" stroke-width="3"/>
+        <path d="M312 136Q314 105 350 107Q387 105 389 139L385 174Q375 198 350 201Q322 193 315 171Z" fill="${skin}" stroke="${ink}" stroke-width="4"/><path d="M377 135L380 169Q371 191 348 197Q376 199 385 174L389 139Z" fill="${shade}"/>
+        ${hairTop}<path d="M322 143Q332 137 341 143M358 143Q368 137 378 142" fill="none" stroke="#302a2a" stroke-width="4" stroke-linecap="round"/><ellipse cx="333" cy="151" rx="3.4" ry="4.7" fill="${ink}"/><ellipse cx="368" cy="151" rx="3.4" ry="4.7" fill="${ink}"/>${lashes}
+        <path d="M350 151L346 164L353 165" fill="none" stroke="${shade}" stroke-width="2.5" stroke-linecap="round"/>
+        <g data-part="smile"><path d="M331 174Q350 182 372 169Q363 191 345 187Q337 184 331 174Z" fill="#fafaf4" stroke="${ink}" stroke-width="2.7"/></g>
+        <g data-part="shout" opacity="0"><path d="M336 170Q350 158 365 169L369 183Q354 199 339 186Z" fill="#543334" stroke="${ink}" stroke-width="2.8"/><path d="M339 170Q350 164 363 170L363 175H340Z" fill="#fafaf4"/><path d="M346 188Q355 181 363 186" fill="none" stroke="#d3847b" stroke-width="4"/></g></g>
+      ${arm('l')}${arm('r')}</g></svg>`;
 }
 /* Volant qui traverse l'écran */
 const shuttleSVG = () => `<svg class="shuttle" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 15 L22 6 L22 24 Z" fill="#fff" opacity=".9"/><path d="M10 13 L22 9 M10 17 L22 21 M11 15 H22" stroke="#ccc" stroke-width=".8"/><circle cx="6" cy="15" r="4.2" fill="#F28C00"/></svg>`;
 function celebrationHTML(){
   const p=podium(); if(!p) return '';
-  const jers={1:'#F28C00',2:'#E0197D',3:'#8a8f98'}, dances={1:['jump','roof'],2:['disco','wave'],3:['swing','disco']};
+  const jers={1:'#F28C00',2:'#E0197D',3:'#8a8f98'}, dances={1:['siu','dance'],2:['open','cross'],3:['cross','open']};
   const people = id => { const t=T(id); if(!t) return [{sex:'H',name:''}];
     return t.players.map(pid=>{ const p=P(pid)||{}; return {sex:p.sex==='F'?'F':'H', name:(p.name||'').trim().split(/\s+/)[0]||''}; }); };
   let k=0;
-  const fig = (rank,pp,i,j) => { k++; return `<div class="fw">${figureSVG({jersey:jers[rank], d:-(rank*.17+k*.23), dance:dances[rank][(i+j)%2], flip:(i+j)%2===1, sex:pp.sex, skin:SKINS[(rank*3+k)%SKINS.length], hair:HAIRS[(rank+k*2)%HAIRS.length]})}${pp.name?`<span class="fname">${esc(pp.name)}</span>`:''}</div>`; };
+  const fig = (rank,pp,i,j) => { k++; return `<div class="fw">${figureSVG({jersey:jers[rank], off:rank*700+k*1100, dance:dances[rank][(i+j)%2], flip:(i+j)%2===1, sex:pp.sex, look:rank*3+k, hs:rank+k, hc:rank*2+k})}${pp.name?`<span class="fname">${esc(pp.name)}</span>`:''}</div>`; };
   const col=(rank,ids,medal)=>`<div class="pc r${rank}"><div class="figs">${(ids.length?ids:[null]).map((id,i)=> (id?people(id):[{sex:'H',name:''}]).map((pp,j)=>fig(rank,pp,i,j)).join('')).join('')}</div><div class="pn">${ids.length?ids.map(id=>`<span>${esc(teamName(id))}</span>`).join(''):'<span class="tbd">—</span>'}</div><div class="pb"><span class="md">${medal}</span><b>${rank}</b></div></div>`;
   return `<div class="cele">
     ${shuttleSVG()}
