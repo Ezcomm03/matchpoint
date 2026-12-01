@@ -18,9 +18,8 @@ toute seule à la prochaine ouverture avec du réseau.
 ## Code d'accès des clubs
 
 À la première ouverture, l'appli demande le code d'accès du club. Le code charge le nom,
-le logo et les couleurs du club, et l'appareil reste enregistré. Les fichiers des clubs sont
-dans `clubs/` (nommés par l'empreinte du code : les codes ne sont pas écrits en ligne).
-
+le logo et les couleurs du club, et l'appareil reste enregistré. Les clubs se gèrent dans l'espace admin : **https://ezcomm03.github.io/tournoi-bbc/admin.html**
+(ajout, logo, couleurs, code « SIGLE-123 », suppression). Il faut une clé GitHub limitée au dépôt.
 ## À savoir
 
 - Les tournois sont enregistrés sur chaque appareil (navigateur), pas en ligne.
@@ -38,4 +37,5 @@ dans `clubs/` (nommés par l'empreinte du code : les codes ne sont pas écrits e
 | `manifest.json` | nom et icônes pour l'installation |
 | `sw.js` | installation et fonctionnement hors ligne |
 | `assets/` | logos, fond d'écran, icônes |
+| `admin.html` | espace admin des clubs |
 | `clubs/` | un fichier par club (nom, logo, couleurs) |

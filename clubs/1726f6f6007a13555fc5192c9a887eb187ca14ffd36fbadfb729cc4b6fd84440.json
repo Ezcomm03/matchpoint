@@ -6,5 +6,6 @@
   "c2": "#E0197D",
   "logo": "assets/logo.webp",
   "fond": "assets/fond-ecran.jpg",
-  "logoInvert": true
+  "logoInvert": true,
+  "codePrefix": "BBC"
 }

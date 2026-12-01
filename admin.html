@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin — Clubs</title>
+<style>
+:root{--or:#F28C00;--pink:#E0197D;--ink:#141414;--mut:#6b6b6b;--line:#e7e4df;--bg:#f5f3ef;--ok:#1f9d55;--err:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
+header{background:var(--ink);color:#fff;padding:16px 22px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+header h1{margin:0;font-size:19px}
+header span{color:#aaa;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+h2{font-size:18px;margin:26px 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(.96)}
+.btn.k{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.or{background:var(--or);color:#fff;border-color:var(--or)}
+.btn.red{color:var(--err)}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+input[type=text],input[type=password],input[type=number]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:9px;width:100%;background:#fff}
+input[type=color]{width:54px;height:40px;border:1px solid var(--line);border-radius:9px;padding:3px;background:#fff;cursor:pointer}
+label.f{display:block;font-size:13px;font-weight:600;color:#444;margin:0 0 5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.club{display:flex;flex-direction:column;gap:12px}
+.club .top{display:flex;gap:12px;align-items:center}
+.club .lg{width:54px;height:54px;border-radius:12px;background:#141414;display:grid;place-items:center;flex:none;overflow:hidden}
+.club .lg img{max-width:44px;max-height:44px}
+.club b{font-size:16px}
+.club small{color:var(--mut)}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:800;letter-spacing:2px;background:#f6f6f6;border:1px dashed #ccc;border-radius:10px;padding:8px 12px;text-align:center}
+.sw{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:middle;border:1px solid rgba(0,0,0,.15)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.msg{padding:12px 14px;border-radius:10px;margin:0 0 14px;font-size:14px}
+.msg.ok{background:#e6f6ec;color:#11683a}.msg.err{background:#fdecea;color:var(--err)}.msg.info{background:#fff3e2;color:#8a5200}
+ol li{margin:6px 0}
+/* aperçu */
+.prev{display:grid;grid-template-columns:150px 1fr;border-radius:12px;overflow:hidden;border:1px solid var(--line);min-height:210px}
+.prev .side{background:#141414;color:#fff;padding:14px 10px;display:flex;flex-direction:column;gap:8px}
+.prev .brand{display:flex;gap:8px;align-items:center}
+.prev .brand img{width:34px;height:34px;object-fit:contain}
+.prev .brand b{font-size:13px;display:block}.prev .brand i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:1px}
+.prev .nav{border-radius:8px;padding:7px 9px;font-size:12px;color:#fff}
+.prev .scr{background:#050505 center/cover;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.prev .pod{display:flex;align-items:flex-end;gap:6px}
+.prev .pod div{width:58px;border-radius:6px 6px 0 0;color:#fff;font-weight:900;display:grid;place-items:center;font-size:18px}
+.prev .live{font-size:11px;font-weight:800;color:#fff;padding:4px 9px;border-radius:20px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:10}
+.modal .card{width:100%;max-width:760px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.prev{grid-template-columns:1fr}.prev .side{flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><div><h1>🏸 Espace admin — Clubs</h1><span>Créer les clubs, leurs codes d’accès, logos et couleurs</span></div><div id="hdr"></div></header>
+<main id="app"></main>
+<script>
+'use strict';
+/* L'espace admin enregistre les clubs directement dans le dépôt GitHub de l'appli (dossier clubs/),
+   grâce à une clé GitHub gardée uniquement dans ce navigateur. Sans cette clé, la page ne peut rien modifier.
+   Chaque club = un fichier clubs/<empreinte du code>.json + son logo (et fond d'écran) dans clubs/img/.
+   Les appareils des clubs récupèrent les changements tout seuls (en 1 à 10 minutes). */
+const REPO='Ezcomm03/tournoi-bbc', API='https://api.github.com/repos/'+REPO+'/contents/';
+const TOKK='bbc-admin-token';
+let TOKEN=null; try{ TOKEN=localStorage.getItem(TOKK); }catch(e){}
+let CLUBS=null, busy=false, flash=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function sha256(t){ const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+const b64enc=s=>btoa(unescape(encodeURIComponent(s)));
+const b64dec=s=>decodeURIComponent(escape(atob((s||'').replace(/\n/g,''))));
+
+/* ---------- GitHub ---------- */
+async function gh(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===404 && (!opt.method||opt.method==='GET')) return null;
+  if(r.status===401) throw new Error('Clé GitHub refusée (expirée ou incorrecte). Reconnectez-vous.');
+  if(r.status===403) throw new Error('Cette clé n’a pas le droit de modifier le dépôt (permission « Contents : Read and write » manquante).');
+  if(!r.ok) throw new Error('GitHub a répondu '+r.status);
+  return r.status===204?{}:r.json();
+}
+const putFile=(path,b64,msg,sha)=>gh(path,{method:'PUT',body:JSON.stringify({message:msg,content:b64,...(sha?{sha}:{})})});
+const delFile=async(path,msg)=>{ const f=await gh(path); if(f) await gh(path,{method:'DELETE',body:JSON.stringify({message:msg,sha:f.sha})}); };
+
+/* Retrouve le code d'un club : sigle + 3 chiffres → on essaie les 1000 possibilités */
+async function findCode(prefix,hash){
+  for(let i=0;i<1000;i++){ const d=String(i).padStart(3,'0'); if(await sha256(prefix+d)===hash) return d; }
+  return null;
+}
+async function loadClubs(){
+  const list=await gh('clubs')||[];
+  const out=[];
+  for(const e of list.filter(x=>x.type==='file'&&x.name.endsWith('.json'))){
+    const f=await gh('clubs/'+e.name); let c={}; try{ c=JSON.parse(b64dec(f.content)); }catch(err){}
+    const hash=e.name.replace('.json',''), prefix=c.codePrefix||norm(c.short);
+    const d=await findCode(prefix,hash);
+    out.push({...c, hash, sha:f.sha, path:'clubs/'+e.name, code:d?prefix+'-'+d:null, prefix, digits:d});
+  }
+  CLUBS=out.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+}
+
+/* ---------- Images : réduites avant envoi (logo 512 px en webp, fond 1920 px en jpeg) ---------- */
+function readImg(file,max,type,q){
+  return new Promise((ok,ko)=>{
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ const k=Math.min(1,max/Math.max(im.naturalWidth||max,im.naturalHeight||max)), w=Math.round((im.naturalWidth||max)*k), h=Math.round((im.naturalHeight||max)*k);
+      const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(im,0,0,w,h);
+      const data=cv.toDataURL(type,q); URL.revokeObjectURL(url); ok({data, b64:data.split(',')[1], ext:type==='image/jpeg'?'jpg':(data.startsWith('data:image/webp')?'webp':'png')}); };
+    im.onerror=()=>ko(new Error('Image illisible'));
+    im.src=url;
+  });
+}
+const slug=s=>(s||'club').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'club';
+const RAW='https://raw.githubusercontent.com/'+REPO+'/main/';   // adresse directe : les images sont visibles tout de suite
+const imgURL=p=>!p?'':(/^(data:|https?:)/.test(p)?p:RAW+p);
+
+/* ---------- Affichage ---------- */
+function render(){
+  $('#hdr').innerHTML=TOKEN?'<button class="btn sm" onclick="logout()">Se déconnecter de cet ordinateur</button>':'';
+  const m=flash?`<div class="msg ${flash[0]}">${flash[1]}</div>`:'';
+  if(!TOKEN) return $('#app').innerHTML=m+loginHTML();
+  if(!CLUBS) return $('#app').innerHTML=m+'<div class="card">Chargement des clubs…</div>';
+  $('#app').innerHTML=m+`<div class="row between"><h2 style="margin:6px 0">Clubs <small style="color:var(--mut)">(${CLUBS.length})</small></h2>
+      <div class="row"><button class="btn sm" onclick="refresh()">↻ Actualiser</button><button class="btn or" onclick="edit()">＋ Nouveau club</button></div></div>
+    <div class="clubs">${CLUBS.map((c,i)=>`<div class="card club"><div class="top"><div class="lg">${c.logo?`<img src="${esc(imgURL(c.logo))}" style="${c.logoInvert===false?'':'filter:invert(1)'}" alt="">`:'🏸'}</div>
+        <div><b>${esc(c.name)}</b><br><small>${esc(c.short)}${c.ville?' · '+esc(c.ville):''} · <span class="sw" style="background:${esc(c.c1)}"></span> <span class="sw" style="background:${esc(c.c2)}"></span></small></div></div>
+        <div class="code">${c.code?esc(c.code):'<small style="font-size:12px;letter-spacing:0">ancien code — modifiez le club pour en créer un nouveau</small>'}</div>
+        <div class="row"><button class="btn sm" onclick="edit(${i})">✏️ Modifier</button>${c.code?`<button class="btn sm" onclick="copy('${esc(c.code)}')">📋 Copier le code</button>`:''}<button class="btn sm red" onclick="removeClub(${i})">🗑 Supprimer</button></div></div>`).join('')
+      || '<div class="card">Aucun club pour l’instant.</div>'}</div>
+    <p class="hint" style="margin-top:18px">Les changements arrivent sur les appareils des clubs en 1 à 10 minutes (à la prochaine ouverture de l’appli avec du réseau). Supprimer un club retire son accès : son appli redemandera un code. Ses tournois restent sur ses appareils.</p>`;
+}
+function loginHTML(){
+  return `<div class="card"><h2 style="margin-top:0">Connexion (une seule fois sur cet ordinateur)</h2>
+    <p>L’espace admin enregistre les clubs dans votre dépôt GitHub. Il lui faut une <b>clé GitHub</b> limitée à ce seul dépôt :</p>
+    <ol>
+      <li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → créer une clé (fine-grained token)</a> (connecté à votre compte).</li>
+      <li><b>Token name</b> : <code>Admin tournoi</code> — <b>Expiration</b> : la durée de votre choix (par ex. 1 an).</li>
+      <li><b>Repository access</b> : <i>Only select repositories</i> → choisissez <b>tournoi-bbc</b>.</li>
+      <li><b>Permissions</b> → <i>Repository permissions</i> → <b>Contents</b> : <i>Read and write</i>.</li>
+      <li>Bouton <b>Generate token</b>, puis copiez la clé (elle commence par <code>github_pat_</code>) et collez-la ci-dessous.</li>
+    </ol>
+    <div class="row" style="flex-wrap:nowrap"><input type="password" id="tok" placeholder="github_pat_…" autocomplete="off"><button class="btn k" onclick="login()">Se connecter</button></div>
+    <p class="hint">La clé reste uniquement dans ce navigateur, sur cet ordinateur. Elle ne permet de modifier que le dépôt tournoi-bbc.</p></div>`;
+}
+async function login(){
+  const t=$('#tok').value.trim(); if(!t) return;
+  TOKEN=t; flash=['info','Vérification de la clé…']; render();
+  try{
+    const r=await fetch('https://api.github.com/repos/'+REPO,{headers:{Authorization:'Bearer '+t}});
+    if(!r.ok) throw new Error(r.status===401?'Clé incorrecte ou expirée.':'Cette clé n’a pas accès au dépôt tournoi-bbc.');
+    const j=await r.json(); if(!j.permissions?.push) throw new Error('Cette clé ne peut pas modifier le dépôt : mettez « Contents : Read and write ».');
+    try{ localStorage.setItem(TOKK,t); }catch(e){}
+    flash=null; await refresh();
+  }catch(e){ TOKEN=null; flash=['err',esc(e.message)]; render(); }
+}
+function logout(){ if(!confirm('Oublier la clé GitHub sur cet ordinateur ?')) return; try{ localStorage.removeItem(TOKK); }catch(e){} TOKEN=null; CLUBS=null; flash=null; render(); }
+async function refresh(){ CLUBS=null; render(); try{ await loadClubs(); }catch(e){ flash=['err',esc(e.message)]; CLUBS=CLUBS||[]; } render(); }
+function copy(t){ navigator.clipboard?.writeText(t).then(()=>{ flash=['ok','Code '+esc(t)+' copié.']; render(); }); }
+
+/* ---------- Formulaire club ---------- */
+let F=null;   // club en cours d'édition
+function edit(i){
+  const c=i==null?null:CLUBS[i];
+  F={i, old:c, name:c?.name||'', short:c?.short||'', ville:c?.ville||'', c1:c?.c1||'#F28C00', c2:c?.c2||'#E0197D',
+     logoInvert:c?c.logoInvert!==false:true, digits:c?.digits||freeDigits(norm(c?.short||'')), logo:null, fond:null, dropFond:false};
+  drawForm();
+}
+function freeDigits(prefix){
+  const used=new Set((CLUBS||[]).filter(c=>c.prefix===prefix&&c.digits).map(c=>c.digits));
+  let d; do{ d=String(Math.floor(Math.random()*1000)).padStart(3,'0'); }while(used.has(d)&&used.size<1000); return d;
+}
+function drawForm(){
+  let el=$('#modal'); if(!el){ el=document.createElement('div'); el.id='modal'; el.className='modal'; document.body.appendChild(el); }
+  const logo=F.logo?.data||imgURL(F.old?.logo), fond=F.dropFond?'':(F.fond?.data||imgURL(F.old?.fond));
+  const code=(norm(F.short)||'XXX')+'-'+F.digits;
+  el.innerHTML=`<div class="card"><div class="row between"><h2 style="margin:0">${F.old?'Modifier le club':'Nouveau club'}</h2><button class="btn sm" onclick="closeForm()">✕</button></div>
+    <div class="grid" style="margin-top:14px">
+      <div><label class="f">Nom du club</label><input type="text" value="${esc(F.name)}" oninput="F.name=this.value;upd()" placeholder="Botoret Badminton Club"></div>
+      <div><label class="f">Ville</label><input type="text" value="${esc(F.ville)}" oninput="F.ville=this.value" placeholder="Chauffailles"></div>
+      <div><label class="f">Sigle (début du code d’accès)</label><input type="text" maxlength="6" value="${esc(F.short)}" oninput="F.short=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');this.value=F.short;upd()" placeholder="BBC"></div>
+      <div><label class="f">Code d’accès</label><div class="row" style="flex-wrap:nowrap"><div class="code" id="fcode" style="flex:1">${esc(code)}</div>
+        <input type="number" min="0" max="999" style="width:90px" value="${+F.digits}" oninput="F.digits=String(Math.max(0,Math.min(999,+this.value||0))).padStart(3,'0');upd()" title="Les 3 chiffres"><button class="btn sm" onclick="F.digits=freeDigits(norm(F.short));drawForm()" title="Tirer d’autres chiffres">🎲</button></div></div>
+      <div><label class="f">Couleur principale</label><div class="row"><input type="color" value="${esc(F.c1)}" oninput="F.c1=this.value;upd()"><span class="hint" style="margin:0">boutons, menu, 1re place</span></div></div>
+      <div><label class="f">Couleur secondaire</label><div class="row"><input type="color" value="${esc(F.c2)}" oninput="F.c2=this.value;upd()"><span class="hint" style="margin:0">matchs en direct, 2e place</span></div></div>
+      <div><label class="f">Logo (PNG, WEBP, JPG ou SVG — de préférence sans fond)</label><input type="file" accept="image/*" onchange="pick(this,'logo')">
+        <label class="row" style="margin-top:8px;font-size:13px;flex-wrap:nowrap"><input type="checkbox" ${F.logoInvert?'checked':''} onchange="F.logoInvert=this.checked;upd()"> Logo noir/foncé : l’afficher en blanc sur les fonds sombres</label></div>
+      <div><label class="f">Fond de l’écran public (facultatif)</label><input type="file" accept="image/*" onchange="pick(this,'fond')">
+        ${fond?'<label class="row" style="margin-top:8px;font-size:13px;flex-wrap:nowrap"><input type="checkbox" onchange="F.dropFond=this.checked;drawForm()"> Retirer le fond (fond noir)</label>':''}</div>
+    </div>
+    <h2>Aperçu</h2><div id="prev"></div>
+    <div id="ferr"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" onclick="closeForm()">Annuler</button><button class="btn k" id="fsave" onclick="saveClub()">💾 Enregistrer et mettre en ligne</button></div></div>`;
+  upd();
+}
+function upd(){
+  const logo=F.logo?.data||imgURL(F.old?.logo), fond=F.dropFond?'':(F.fond?.data||imgURL(F.old?.fond));
+  const fc=$('#fcode'); if(fc) fc.textContent=(norm(F.short)||'XXX')+'-'+F.digits;
+  $('#prev').innerHTML=`<div class="prev"><div class="side"><div class="brand">${logo?`<img src="${esc(logo)}" style="${F.logoInvert?'filter:invert(1)':''}" alt="">`:''}<div><b>Tournoi ${esc(F.short||'…')}</b><i style="color:${esc(F.c1)}">ORGANISATION</i></div></div>
+      <div class="nav" style="background:${esc(F.c1)}">📁 Mes tournois</div><div class="nav" style="background:${esc(F.c2)}">📺 Écran public</div></div>
+    <div class="scr" style="${fond?`background-image:url('${esc(fond)}')`:''}"><span class="live" style="background:${esc(F.c2)}">● EN DIRECT</span>
+      <div class="pod"><div style="height:46px;background:linear-gradient(${esc(F.c2)},color-mix(in srgb,${esc(F.c2)} 62%,#000))">2</div><div style="height:66px;background:linear-gradient(${esc(F.c1)},color-mix(in srgb,${esc(F.c1)} 72%,#000))">1</div><div style="height:34px;background:linear-gradient(#5a5a5a,#2d2d2d)">3</div></div></div></div>`;
+}
+async function pick(inp,kind){
+  const f=inp.files[0]; if(!f) return;
+  try{ F[kind]=kind==='logo'?await readImg(f,512,'image/webp',.92):await readImg(f,1920,'image/jpeg',.85); if(kind==='fond') F.dropFond=false; drawForm(); }
+  catch(e){ $('#ferr').innerHTML=`<div class="msg err">${esc(e.message)}</div>`; }
+}
+function closeForm(){ $('#modal')?.remove(); F=null; }
+async function saveClub(){
+  const err=m=>{ $('#ferr').innerHTML=`<div class="msg err" style="margin-top:14px">${esc(m)}</div>`; };
+  if(!F.name.trim()) return err('Indiquez le nom du club.');
+  if(norm(F.short).length<2) return err('Le sigle doit faire au moins 2 lettres.');
+  if(!F.old && !F.logo) return err('Choisissez le logo du club.');
+  const prefix=norm(F.short), hash=await sha256(prefix+F.digits), path='clubs/'+hash+'.json';
+  if((!F.old || F.old.path!==path) && CLUBS.some(c=>c.path===path)) return err('Ce code est déjà utilisé par un autre club : changez les 3 chiffres.');
+  const btn=$('#fsave'); btn.disabled=true; btn.textContent='Envoi en cours…';
+  try{
+    const base='clubs/img/'+slug(prefix)+'-'+Date.now().toString(36);
+    let logo=F.old?.logo, fond=F.dropFond?undefined:F.old?.fond;
+    if(F.logo){ logo=base+'-logo.'+F.logo.ext; await putFile(logo,F.logo.b64,'Logo du club '+F.name); }
+    if(F.fond){ fond=base+'-fond.'+F.fond.ext; await putFile(fond,F.fond.b64,'Fond d’écran du club '+F.name); }
+    const club={name:F.name.trim(), short:prefix, ville:F.ville.trim(), c1:F.c1, c2:F.c2, logo, fond, logoInvert:F.logoInvert, codePrefix:prefix};
+    const same=F.old && F.old.path===path;
+    await putFile(path, b64enc(JSON.stringify(club,null,2)+'\n'), (F.old?'Modification':'Nouveau club')+' : '+club.name, same?F.old.sha:undefined);
+    if(F.old && !same) await delFile(F.old.path,'Ancien code du club '+club.name);
+    // anciennes images remplacées (seulement celles rangées dans clubs/img)
+    for(const [o,n] of [[F.old?.logo,logo],[F.old?.fond,fond]]) if(o && o!==n && o.startsWith('clubs/img/')) await delFile(o,'Ancienne image du club '+club.name);
+    const code=prefix+'-'+F.digits; closeForm();
+    flash=['ok',`✓ ${esc(club.name)} enregistré. Code d’accès : <b style="font-size:17px">${esc(code)}</b> — en ligne d’ici 1 à 10 minutes.`];
+    await refresh();
+  }catch(e){ btn.disabled=false; btn.textContent='💾 Enregistrer et mettre en ligne'; err(e.message); }
+}
+async function removeClub(i){
+  const c=CLUBS[i];
+  if(!confirm(`Supprimer le club « ${c.name} » ?\n\nSon code d’accès ne fonctionnera plus : ses appareils redemanderont un code à la prochaine ouverture (leurs tournois restent enregistrés sur les appareils).`)) return;
+  flash=['info','Suppression…']; render();
+  try{
+    await delFile(c.path,'Suppression du club '+c.name);
+    for(const p of [c.logo,c.fond]) if(p && p.startsWith('clubs/img/')) await delFile(p,'Image du club supprimé '+c.name);
+    flash=['ok','Club « '+esc(c.name)+' » supprimé.']; await refresh();
+  }catch(e){ flash=['err',esc(e.message)]; render(); }
+}
+render();
+if(TOKEN) refresh();
+</script>
+</body>
+</html>

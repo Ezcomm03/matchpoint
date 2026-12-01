@@ -2,7 +2,7 @@
    - la page de l'appli : on prend la version en ligne si possible (pour recevoir les mises à jour),
      sinon la copie gardée en mémoire ;
    - les images (logos, fond, icônes) : copie en mémoire d'abord. */
-const CACHE = 'tournoi-bbc-v4';
+const CACHE = 'tournoi-bbc-v5';
 const FILES = [
   './', './tournoi.html', './manifest.json',
   './assets/logo.webp', './assets/logo-texte.webp', './assets/fond-ecran.jpg',

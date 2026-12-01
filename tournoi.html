@@ -2131,7 +2131,7 @@ function showActivation(msg){
   el.innerHTML=`<div class="act-ic">🏸</div><h2>Bienvenue</h2>
     <p>${msg||'Entrez le code d’accès de votre club pour enregistrer cet appareil.'}</p>
     <form onsubmit="event.preventDefault();clubActivate(this.code.value)">
-      <input name="code" class="act-in" placeholder="Code d’accès" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <input name="code" class="act-in" placeholder="Ex : BBC-123" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button class="ok" type="submit">Valider</button>
     </form>
     <p class="act-err" id="acterr"></p>`;
@@ -2140,7 +2140,7 @@ function showActivation(msg){
 async function clubActivate(code){
   const err=document.getElementById('acterr'), n=normCode(code);
   const fail=m=>{ err.textContent=m; const i=document.querySelector('.act-in'); if(i){ i.classList.remove('err'); void i.offsetWidth; i.classList.add('err'); } };
-  if(n.length<6) return fail('Le code est trop court.');
+  if(n.length<4) return fail('Le code est trop court.');
   if(location.protocol==='file:' || !window.crypto?.subtle) return fail('Ouvrez l’appli par son adresse internet pour l’activer.');
   err.textContent='Vérification…';
   try{
