@@ -94,6 +94,12 @@ td input,td select{padding:6px 8px}
 .pool .t{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:#fff;margin-bottom:6px;border:1px solid #f0ede8;font-size:14px}
 .pool .t select{width:auto;padding:2px 6px;font-size:12px}
 .slot{margin-bottom:22px}
+.jump{position:fixed;right:22px;bottom:22px;z-index:45;display:flex;align-items:center;gap:8px;border:0;border-radius:30px;padding:12px 18px;background:var(--live);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.jump:hover{filter:brightness(1.08)}
+.jump .pulse{background:#fff}
+.m.flash{animation:mflash 1.6s ease-out}
+@keyframes mflash{0%,30%{box-shadow:0 0 0 4px var(--live)}100%{box-shadow:0 0 0 0 transparent}}
+@media(max-width:900px){.jump{bottom:calc(74px + env(safe-area-inset-bottom));right:12px}}
 .slot-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:700}
 .slot-h .time{background:var(--ink);color:#fff;border-radius:8px;padding:4px 10px;font-size:14px}
 .slot-h .line{flex:1;height:1px;background:var(--line)}
@@ -201,11 +207,11 @@ table.pilot tr.shown td{background:var(--or-l)}
 .pin-pad button.ghost{background:none;font-size:15px}
 .lock-scr .lnk{background:none;border:0;color:#999;text-decoration:underline;cursor:pointer;font-size:13px}
 .lock-scr .ok{background:var(--or);color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:700;font-size:16px;cursor:pointer}
-.act{z-index:210;background:radial-gradient(circle at 50% 25%,#173A66,#0A1222 65%)}
-.act .ok{background:#C6F432;color:#0A1222}
-.act .act-in:focus{border-color:#C6F432}
+.lock-scr.act{z-index:210;background:radial-gradient(circle at 50% 25%,#173A66,#0A1222 65%)}
+.lock-scr.act .ok{background:#C6F432;color:#0A1222}
+.lock-scr.act .act-in:focus{border-color:#C6F432}
 .act-logo{width:110px!important;filter:none!important;border-radius:24px}
-.act form{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;max-width:330px}
+.lock-scr.act form{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;max-width:330px}
 .act-in{width:100%;font-size:21px;text-align:center;letter-spacing:2px;padding:14px;border-radius:12px;border:2px solid #444;background:#111;color:#fff;text-transform:uppercase;font-weight:700}
 .act-in:focus{outline:none;border-color:var(--or)}
 .act-in.err{animation:shake .4s;border-color:#e74c3c}
@@ -647,7 +653,11 @@ function generate(){
     if(S.teams.some(t=>t.pool==null || t.pool>=n)) assignPools('snake', true);
     const per = [...Array(n)].map((_,i)=>roundRobin(S.teams.filter(t=>t.pool===i).map(t=>t.id)));
     const maxR = Math.max(...per.map(r=>r.length));
-    for(let r=0;r<maxR;r++) per.forEach((rounds,i)=>(rounds[r]||[]).forEach(([a,b])=>mk({phase:'pool',pool:i,round:r+1,sa:{type:'team',id:a},sb:{type:'team',id:b}})));
+    // ordre alterné entre poules : A1, B1, C1, A2, B2, C2…
+    for(let r=0;r<maxR;r++){
+      const maxJ=Math.max(...per.map(rounds=>(rounds[r]||[]).length));
+      for(let j=0;j<maxJ;j++) per.forEach((rounds,i)=>{ const g=(rounds[r]||[])[j]; if(g) mk({phase:'pool',pool:i,round:r+1,sa:{type:'team',id:g[0]},sb:{type:'team',id:g[1]}}); });
+    }
   }
   if(hasKO()){
     let seeds;
@@ -708,19 +718,35 @@ function schedule(list, startMin){
   const keys = m => [resolve(m.sa), resolve(m.sb)].filter(x=>x && x!=='BYE');
   const pending = [...list];
   const last = {};
+  // Équilibre entre poules : à chaque créneau, on donne les terrains tour à tour à la poule
+  // la moins avancée (proportionnellement à son nombre de matchs), pour que toutes les poules
+  // jouent en même temps au lieu d'en finir une avant de commencer la suivante.
+  const total = {}, placed = {};
+  list.forEach(m=>{ if(m.phase==='pool'){ total[m.pool]=(total[m.pool]||0)+1; placed[m.pool]=0; } });
+  const progress = m => m.phase==='pool' ? placed[m.pool]/total[m.pool] : 0;
   let cur=0, guard=0;
   while(pending.length && guard++<2000){
     const busy=new Set(); let used=0;
+    const inSlot = {};   // matchs de chaque poule déjà placés dans ce créneau
     for(const pass of [0,1]){
-      for(let i=0;i<pending.length && used<courts;i++){
-        const m=pending[i];
-        if(!ready(m,cur)) continue;
-        const k=keys(m);
-        if(k.some(x=>busy.has(x))) continue;
-        if(pass===0 && k.some(x=>last[x]===cur-1)) continue;
+      while(used<courts){
+        let best=-1, bestKey=null;
+        for(let i=0;i<pending.length;i++){
+          const m=pending[i];
+          if(!ready(m,cur)) continue;
+          const k=keys(m);
+          if(k.some(x=>busy.has(x))) continue;
+          if(pass===0 && k.some(x=>last[x]===cur-1)) continue;
+          // priorité : poule la moins servie dans ce créneau, puis la moins avancée, puis l'ordre prévu
+          const key=[m.phase==='pool'?(inSlot[m.pool]||0):0, progress(m), i];
+          if(!bestKey || key[0]<bestKey[0] || (key[0]===bestKey[0] && (key[1]<bestKey[1]-1e-9 || (Math.abs(key[1]-bestKey[1])<1e-9 && key[2]<bestKey[2])))){ best=i; bestKey=key; }
+        }
+        if(best<0) break;
+        const m=pending[best], k=keys(m);
         used++; k.forEach(x=>{busy.add(x); last[x]=cur;});
         slot[m.id]=cur; m.court=used; m.time=startMin+cur*len;
-        pending.splice(i,1); i--;
+        if(m.phase==='pool'){ placed[m.pool]++; inSlot[m.pool]=(inSlot[m.pool]||0)+1; }
+        pending.splice(best,1);
       }
     }
     cur++;
@@ -1622,7 +1648,7 @@ function matchCard(m){
       : `<span>${m.scores[s]?.[side]??''}</span>`).join('')}</div>`;
   const ph = m.phase==='pool' ? poolLabel(m.pool) : (m.third?'3e place':KO_NAMES(m.size));
   const real = m.startedAt ? (m.endedAt ? 'Durée '+Math.max(1,Math.round((m.endedAt-m.startedAt)/60000))+' min' : '<span class="pulse"></span>En cours depuis '+Math.max(0,Math.round((Date.now()-m.startedAt)/60000))+' min') : '';
-  return `<div class="m ${m.status}">
+  return `<div class="m ${m.status}" data-mid="${m.id}">
     <div class="top"><span>${m.status==='todo'?`<select class="csel" title="Changer de terrain" onchange="moveCourt('${m.id}',this.value)">${[...Array(Math.max(1,+c.courts))].map((_,i)=>`<option value="${i+1}" ${m.court===i+1?'selected':''}>T${i+1}</option>`).join('')}</select>`:`<span class="court">T${m.court??'?'}</span>`} &nbsp;M${num(m.id)} · ${ph}</span><span>${m.time!=null?hm(m.time):''}${m.status==='todo'&&delayTxt()&&m.time!=null?` <b style="color:var(--or-d)" title="Heure estimée avec le retard">→ ≈${hm(eta(m))}</b>`:''}</span></div>
     <div class="tm ${m.status==='done'&&r.winner==='a'?'w':''}"><span class="nm ${A&&A!=='BYE'?'':'tbd'}">${esc(sideLabel(m.sa))}</span>${pm(0)}${sc(0)}</div>
     <div class="tm ${m.status==='done'&&r.winner==='b'?'w':''}"><span class="nm ${B&&B!=='BYE'?'':'tbd'}">${esc(sideLabel(m.sb))}</span>${pm(1)}${sc(1)}</div>
@@ -1661,7 +1687,20 @@ function vMatches(){
     ${usesPools()&&poolCount()>1||hasKO()?`<div class="seg">${usesPools()&&poolCount()>1?[...Array(poolCount())].map((_,i)=>`<button class="${mFilter==='p'+i?'on':''}" onclick="mFilter='p${i}';render()">Poule ${POOLN(i)}</button>`).join(''):''}${hasKO()?`<button class="${mFilter==='ko'?'on':''}" onclick="mFilter='ko';render()">Phase finale</button>`:''}</div>`:''}
   </div>
   ${keys.map(k=>`<div class="slot"><div class="slot-h"><span class="time">${hm(k)} – ${hm(k+S.config.duration)}</span><span class="line"></span></div>
-    <div class="matches">${slots[k].sort((a,b)=>a.court-b.court).map(matchCard).join('')}</div></div>`).join('') || '<div class="card empty">Aucun match dans ce filtre.</div>'}`;
+    <div class="matches">${slots[k].sort((a,b)=>a.court-b.court).map(matchCard).join('')}</div></div>`).join('') || '<div class="card empty">Aucun match dans ce filtre.</div>'}
+  ${jumpTarget(list)?`<button class="jump" onclick="jumpLive()" title="Aller directement aux matchs en cours">${live?`<span class="pulse"></span>Matchs en cours (${live})`:'⬇ Prochains matchs'}</button>`:''}`;
+}
+/* Bouton « Matchs en cours » : descend jusqu'au premier match en cours (sinon le prochain à jouer) */
+function jumpTarget(list){
+  const ms=list||playable();
+  return ms.filter(m=>m.status==='live').sort((a,b)=>a.time-b.time)[0] || ms.filter(m=>m.status==='todo').sort((a,b)=>a.time-b.time||a.court-b.court)[0];
+}
+function jumpLive(){
+  const m=jumpTarget([...document.querySelectorAll('.m[data-mid]')].map(e=>M(e.dataset.mid)).filter(Boolean));
+  const el=m && document.querySelector(`.m[data-mid="${m.id}"]`); if(!el) return;
+  const top=el.closest('.slot')||el, bar=document.querySelector('.mtop');
+  window.scrollTo({top: top.getBoundingClientRect().top + scrollY - (bar&&bar.offsetHeight||0) - 12, behavior:'smooth'});
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
 }
 
 function tieText(){
