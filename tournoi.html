@@ -2356,7 +2356,7 @@ async function clubCheck(){
   }catch(e){ /* pas de réseau : on garde le club enregistré */ }
 }
 function clubLeave(){
-  if(!confirm('Retirer le code d’accès de cet appareil ?\n\nLe code du club sera redemandé à la prochaine ouverture. Les tournois enregistrés sur cet appareil sont conservés.')) return;
+  if(!confirm('Changer de club ?\n\nLe code d’accès de ce club est retiré de cet appareil : vous pourrez taper le code d’un autre club. Les tournois enregistrés sur cet appareil sont conservés.')) return;
   localStorage.removeItem(CLUBK); location.reload();
 }
 
