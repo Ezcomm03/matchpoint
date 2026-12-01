@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BADZ</title>
+<title>MatchPoint</title>
 <link rel="icon" href="assets/icon-32.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="BADZ">
+<meta name="apple-mobile-web-app-title" content="MatchPoint">
 <style>
 :root{
   --or:#F28C00; --or-d:color-mix(in srgb,var(--or) 84%,#000); --or-l:color-mix(in srgb,var(--or) 11%,#fff);
@@ -43,6 +43,10 @@ aside .sp{flex:1}
 .aside-tools{display:flex;gap:6px;margin-top:8px}
 .aside-tools button{flex:1;background:#262626;border:0;color:#ccc;border-radius:8px;padding:8px 4px;font-size:12px;cursor:pointer}
 .aside-tools button:hover{background:#333;color:#fff}
+.mp-brand{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 6px 0;border-top:1px solid #2a2a2a;opacity:.8}
+.mp-brand img{width:30px;height:30px;border-radius:8px}
+.mp-brand b{display:block;font-size:13px;color:#fff;letter-spacing:.2px}
+.mp-brand small{display:block;font-size:10.5px;color:#8a8a8a}
 main{padding:30px 38px 80px;max-width:1250px;width:100%}
 h1{font-size:28px;margin:0 0 4px}
 .sub{color:var(--mut);margin:0 0 24px}
@@ -452,7 +456,7 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 <div id="root"></div>
 <script>
 /* =========================================================
-   BADZ — tournois de badminton (EZ COMM)
+   MatchPoint — tournois de badminton (EZ COMM)
    Données stockées dans le navigateur (localStorage).
    ========================================================= */
 const KEY = 'bbc-tournoi-v1';
@@ -492,7 +496,7 @@ function applyClub(){
   c.c2 ? st.setProperty('--pink',c.c2) : st.removeProperty('--pink');
   st.setProperty('--logo-f', c.logoInvert===false ? 'brightness(1)' : 'invert(1)');
   st.setProperty('--bg-img', c.fond ? 'url("'+c.fond+'")' : 'none');
-  if(!SCREEN) document.title = CLUB ? ('Tournoi '+clubShort()).trim() : 'BADZ';
+  if(!SCREEN) document.title = CLUB ? ('Tournoi '+clubShort()).trim() : 'MatchPoint';
 }
 function readIdx(){ return lsGet(IDX) || []; }
 function fix(d){ const b=defaultState(); d.config={...b.config, ...d.config}; d.id=d.id||uid(); d.created=d.created||Date.now(); return d; }
@@ -1253,6 +1257,7 @@ function renderApp(){
         <button onclick="importJSON()" title="Charger un tournoi depuis un fichier">📂 Importer</button>
         <button onclick="newTournament()" title="Créer un nouveau tournoi (l’actuel reste dans Mes tournois)">✨ Nouveau</button>
       </div>
+      <div class="mp-brand" title="MatchPoint — application de tournois de badminton"><img src="assets/matchpoint.svg" alt=""><span><b>MatchPoint</b><small>Tournois de badminton</small></span></div>
     </aside>
     <main>${({screen:vScreen,home:vHome,config:vConfig,players:vPlayers,teams:vTeams,matches:vMatches,standings:vStandings}[S.view]||vConfig)()}</main>
   </div>
@@ -2288,7 +2293,7 @@ const clubFromServer = c => ({id:c.id, name:c.name, short:c.short, ville:c.ville
 function showActivation(msg){
   let el=document.getElementById('act');
   if(!el){ el=document.createElement('div'); el.id='act'; el.className='lock-scr act'; document.body.appendChild(el); }
-  el.innerHTML=`<img class="act-logo" src="assets/badz.svg" alt="BADZ"><h2>Bienvenue sur BADZ</h2>
+  el.innerHTML=`<img class="act-logo" src="assets/matchpoint.svg" alt="MatchPoint"><h2>Bienvenue sur MatchPoint</h2>
     <p>${msg||'Entrez le code d’accès de votre club pour enregistrer cet appareil.'}</p>
     <form onsubmit="event.preventDefault();clubActivate(this.code.value)">
       <input name="code" class="act-in" placeholder="Ex : BBC-123" autocomplete="off" autocapitalize="characters" spellcheck="false">

@@ -1,12 +1,12 @@
-﻿/* Service worker de BADZ : permet d'installer l'appli et de l'utiliser sans réseau.
+﻿/* Service worker de MatchPoint : permet d'installer l'appli et de l'utiliser sans réseau.
    - la page de l'appli : on prend la version en ligne si possible (pour recevoir les mises à jour),
      sinon la copie gardée en mémoire ;
    - les images (logos, fond, icônes) : copie en mémoire d'abord. */
-const CACHE = 'badz-v9';
+const CACHE = 'matchpoint-v10';
 const FILES = [
   './', './tournoi.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-180.png', './assets/icon-32.png',
-  './assets/icon-maskable-512.png', './assets/badz.svg'
+  './assets/icon-maskable-512.png', './assets/matchpoint.svg'
 ];
 
 self.addEventListener('install', e => {

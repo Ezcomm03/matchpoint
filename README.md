@@ -1,4 +1,4 @@
-# BADZ
+# MatchPoint
 
 Application d'organisation de tournois de badminton, éditée par EZ COMM :
 équipes, poules, phase finale, planning des terrains, saisie des scores,
@@ -8,7 +8,7 @@ d'accès, son logo et ses couleurs.
 
 ## Utiliser l'appli
 
-Ouvrir **https://ezcomm03.github.io/badz/**
+Ouvrir **https://ezcomm03.github.io/tournoi-bbc/**
 
 - **Android (Chrome)** : menu ⋮ → « Installer l'application »
 - **iPhone / iPad (Safari)** : Partager → « Sur l'écran d'accueil »

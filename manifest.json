@@ -1,6 +1,6 @@
 {
-  "name": "BADZ — Tournois de badminton",
-  "short_name": "BADZ",
+  "name": "MatchPoint — Tournois de badminton",
+  "short_name": "MatchPoint",
   "description": "Organisation de tournois de badminton : équipes, poules, matchs, scores et écran public.",
   "lang": "fr",
   "start_url": "./tournoi.html",
