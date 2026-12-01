@@ -1494,7 +1494,7 @@ function vHome(){
   <div class="tgrid">${hist.map(card).join('') || '<div class="card empty" style="grid-column:1/-1">Les tournois terminés ou archivés apparaîtront ici.</div>'}</div>
   <div class="card" style="margin-top:22px"><div class="row between"><div class="row" style="gap:14px">${CLUB?.logo?`<img src="${clubLogo()}" alt="" style="width:46px;height:46px;object-fit:contain;${CLUB.logoInvert===false?'':'filter:invert(1) brightness(.15)'}">`:''}<div><h2 style="margin:0 0 4px">🏸 ${esc(CLUB?.name||'Club')}</h2>
     <p style="margin:0;font-size:13px;color:var(--mut)">Cet appareil est enregistré avec le code d’accès du club.${CLUB?.expires?` Abonnement jusqu’au <b>${new Date(CLUB.expires+"T12:00").toLocaleDateString("fr-FR")}</b>.`:""}</p></div></div>
-    <button class="btn ghost sm" onclick="clubLeave()">Retirer le code d’accès de cet appareil</button></div></div>
+    <button class="btn sm" onclick="clubLeave()" title="Retirer le code de ce club et en taper un autre">🔄 Changer de club</button></div></div>
   <div class="card" style="margin-top:14px"><div class="row between"><div><h2 style="margin:0 0 4px">🔒 Code de verrouillage de cet appareil</h2>
     <p style="margin:0;font-size:13px;color:var(--mut)">${pinSet()?'Un code est demandé à l’ouverture de l’appli sur cet appareil. L’écran public reste toujours visible sans code.':'Aucun code : l’appli s’ouvre directement. Chaque appareil (ordinateur, téléphone) choisit son propre code.'}</p></div>
     <div class="row">${pinSet()
