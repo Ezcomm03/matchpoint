@@ -28,7 +28,7 @@ html,body{margin:0;height:100%}
 body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-aside{background:var(--ink);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+aside{background:var(--ink);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;overflow-y:auto;scrollbar-width:thin}
 aside .brand{display:flex;align-items:center;gap:12px;margin:0 6px 22px}
 aside .brand img{width:44px;filter:var(--logo-f)}
 aside .brand b{display:block;font-size:17px;letter-spacing:.3px}
@@ -238,6 +238,7 @@ table.pilot tr.shown td{background:var(--or-l)}
 .act-err{color:#ff9a9a!important;min-height:18px}
 .btn-lock{background:#262626;border:0;color:#ccc;border-radius:8px;padding:8px;font-size:12px;cursor:pointer;margin-top:6px;width:100%}
 .btn-lock:hover{background:#333;color:#fff}
+.btn-out:hover{background:#4a1a1a;color:#ffb3b3}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:99;animation:t .25s}
 @keyframes t{from{opacity:0;transform:translate(-50%,10px)}}
 .estimate{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
@@ -1244,7 +1245,7 @@ function renderApp(){
   document.getElementById('root').innerHTML = `
   <div class="mtop"><img src="${clubLogo()}" alt=""><div class="t"><b>${S.ghost?esc(('Tournoi '+clubShort()).trim()):esc(c.name)}</b><span>${S.ghost?'ORGANISATION':fmtDate(c.date)}</span></div>
     ${canInstall()?'<button onclick="installApp()" title="Installer l’appli">📲</button>':''}
-    ${pinSet()?'<button onclick="lockNow()" title="Verrouiller">🔒</button>':''}<button onclick="go('home')" title="Mes tournois">📁</button>
+    ${pinSet()?'<button onclick="lockNow()" title="Verrouiller">🔒</button>':''}<button onclick="go('home')" title="Mes tournois">📁</button>${CLUB?'<button onclick="clubLeave()" title="Se déconnecter du club">⎋</button>':''}
     ${S.ghost?'':'<button class="mscr" onclick="openScreen()" title="Ouvrir l’écran public">📺</button>'}</div>
   <div class="app ${S.view==='screen'?'with-prev':''}">
     <aside>
@@ -1264,6 +1265,7 @@ function renderApp(){
       </div>
       ${canInstall()?'<button class="btn-install" onclick="installApp()">📲 Installer l’appli</button>':''}
       ${pinSet()?'<button class="btn-lock" onclick="lockNow()">🔒 Verrouiller l’appli</button>':''}
+      ${CLUB?`<button class="btn-lock btn-out" onclick="clubLeave()" title="Quitter ${esc(CLUB.name||'ce club')} sur cet appareil (les tournois sont conservés)">⎋ Se déconnecter</button>`:''}
       <div class="aside-tools">
         <button onclick="exportJSON()" title="Enregistrer ce tournoi dans un fichier">💾 Exporter</button>
         <button onclick="importJSON()" title="Charger un tournoi depuis un fichier">📂 Importer</button>
@@ -2356,7 +2358,7 @@ async function clubCheck(){
   }catch(e){ /* pas de réseau : on garde le club enregistré */ }
 }
 function clubLeave(){
-  if(!confirm('Changer de club ?\n\nLe code d’accès de ce club est retiré de cet appareil : vous pourrez taper le code d’un autre club. Les tournois enregistrés sur cet appareil sont conservés.')) return;
+  if(!confirm('Se déconnecter du club ?\n\nLe code d’accès sera redemandé (le même ou celui d’un autre club). Les tournois enregistrés sur cet appareil sont conservés.')) return;
   localStorage.removeItem(CLUBK); location.reload();
 }
 
