@@ -94,6 +94,13 @@ td input,td select{padding:6px 8px}
 .pool .t{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:#fff;margin-bottom:6px;border:1px solid #f0ede8;font-size:14px}
 .pool .t select{width:auto;padding:2px 6px;font-size:12px}
 .slot{margin-bottom:22px}
+.btn.force{background:#fff4e0;border-color:var(--or);color:var(--or-d)}
+.wo{color:#c0392b;font-weight:700}
+tr.out td{opacity:.55;text-decoration:line-through}
+tr.out td:first-child{text-decoration:none}
+.pick{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.pick .card{width:100%;max-width:420px}
+.tout{color:#c0392b;font-size:12px;font-weight:700;white-space:nowrap}
 .jump{position:fixed;right:22px;bottom:22px;z-index:45;display:flex;align-items:center;gap:8px;border:0;border-radius:30px;padding:12px 18px;background:var(--live);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .jump:hover{filter:brightness(1.08)}
 .jump .pulse{background:#fff}
@@ -591,7 +598,11 @@ function standings(i){
   const ga = (x,y)=> (y.sp-y.sc)-(x.sp-x.sc) || (y.pp-y.pc)-(x.pp-x.pc);
   const base = (x,y)=> y.pts-x.pts || y.v-x.v;
   const end = (x,y)=> (y.pp-x.pp) || String(x.id).localeCompare(String(y.id));   // ensuite : le plus de points marqués
-  const order = S.config.tiebreak==='h2h' ? [base,(x,y)=>h2h(x.id,y.id),ga,end] : [base,ga,(x,y)=>h2h(x.id,y.id),end];
+  // équipe hors course PENDANT la poule (au moins un forfait dans cette poule) : dernière et non qualifiable.
+  // Si elle abandonne plus tard (phase finale), son classement de poule ne bouge pas.
+  Object.values(row).forEach(r=>r.out=isOut(r.id) && poolMatches(i).some(m=>m.wo===r.id));
+  const outLast = (x,y)=> (x.out?1:0)-(y.out?1:0);
+  const order = S.config.tiebreak==='h2h' ? [outLast,base,(x,y)=>h2h(x.id,y.id),ga,end] : [outLast,base,ga,(x,y)=>h2h(x.id,y.id),end];
   return Object.values(row).sort((x,y)=>{ for(const f of order){ const d=f(x,y); if(d) return d; } return 0; });
 }
 
@@ -825,16 +836,16 @@ function simulate(step){
     step==='all' ? true : step==='pool' ? m.phase==='pool' : step==='third' ? m.third : (m.phase==='ko' && !m.third && 'ko'+m.size===step));
   let n=0;
   // plusieurs passages : pour « tout le tournoi », les qualifiés se révèlent au fur et à mesure
-  for(let pass=0; pass<20; pass++){ const l=S.matches.filter(match); if(!l.length) break; l.forEach(simOne); n+=l.length; if(step!=='all') break; }
+  for(let pass=0; pass<20; pass++){ applyOuts(); const l=S.matches.filter(match); if(!l.length) break; l.forEach(simOne); n+=l.length; if(step!=='all') break; }
   save(); render(); toast('🎲 '+n+' match'+(n>1?'s':'')+' simulé'+(n>1?'s':'')+' : '+info[1]);
 }
 function simulatePools(){ simulate('pool'); }
 /* Raison qui empêche de lancer un match (terrain occupé, équipe déjà en jeu), sinon null */
-function blocker(m){
+function blocker(m, ignoreOrder){
   const other = S.matches.find(x=>x.id!==m.id && x.status==='live' && x.court===m.court);
   if(other) return `Terrain ${m.court} occupé : M${num(other.id)} pas encore terminé`;
-  // le match prévu avant sur ce terrain doit être joué d'abord
-  const before = S.matches.filter(x=>x.id!==m.id && !x.bye && x.status==='todo' && x.court===m.court && x.time!=null && m.time!=null && x.time<m.time).sort((a,b)=>a.time-b.time)[0];
+  // le match prévu avant sur ce terrain doit être joué d'abord (sauf lancement forcé)
+  const before = ignoreOrder ? null : S.matches.filter(x=>x.id!==m.id && !x.bye && x.status==='todo' && x.court===m.court && x.time!=null && m.time!=null && x.time<m.time).sort((a,b)=>a.time-b.time)[0];
   if(before) return `Terrain ${m.court} : M${num(before.id)} (${hm(before.time)}) doit être joué avant`;
   const ids=[resolve(m.sa), resolve(m.sb)];
   const busy = S.matches.find(x=>x.id!==m.id && x.status==='live' && [resolve(x.sa),resolve(x.sb)].some(t=>ids.includes(t)));
@@ -873,6 +884,90 @@ function reopen(id){
   m.status='live'; save(); render();
 }
 function cancelLive(id){ const m=M(id); m.status='todo'; m.startedAt=null; save(); render(); }
+
+/* ---------- Lancement forcé ----------
+   - terrain occupé : on propose de lancer le match sur un terrain libre ;
+   - match prévu avant sur le même terrain pas encore joué (joueur absent…) : on peut lancer quand même.
+   Une équipe ou un joueur déjà en train de jouer ne peut jamais être forcé. */
+function freeCourt(m){
+  const busy=new Set(S.matches.filter(x=>x.status==='live').map(x=>x.court));
+  for(let c=1;c<=Math.max(1,+S.config.courts);c++) if(!busy.has(c) && !blocker({...m,court:c},true)) return c;
+  return null;
+}
+function forceOption(m){
+  if(m.status!=='todo' || !blocker(m)) return null;
+  if(S.matches.some(x=>x.id!==m.id && x.status==='live' && x.court===m.court)){ const c=freeCourt(m); return c?{court:c, label:'▶ Lancer sur le terrain '+c}:null; }
+  return blocker(m,true) ? null : {label:'⚡ Lancer quand même'};
+}
+function forceStart(id){
+  const m=M(id), f=forceOption(m); if(!f) return render();
+  if(f.court){ m.court=f.court; }
+  else if(!confirm(`Lancer M${num(id)} maintenant sur le terrain ${m.court} ?\n\nLe match prévu avant sur ce terrain n’a pas encore été joué (joueur absent, retard…). Il restera à jouer et pourra être lancé plus tard.`)) return;
+  m.status='live'; m.startedAt=Date.now(); m.forced=true; save(); render();
+  toast(f.court?`M${num(id)} lancé sur le terrain ${f.court}`:`M${num(id)} lancé (avant le match prévu)`);
+}
+
+/* ---------- Équipe hors course (blessure, absence, abandon) ----------
+   L'équipe garde les résultats déjà joués ; tous ses matchs restants sont perdus par forfait
+   (l'adversaire gagne 21-0 à chaque set nécessaire), elle passe en dernière position de sa poule,
+   ne peut plus se qualifier, et en phase finale son adversaire avance automatiquement. */
+const isOut = id => !!T(id)?.out;
+function forfeit(m, outId){
+  const a=resolve(m.sa), need=Math.ceil((+S.config.bestOf||1)/2), P=+S.config.pointsSet||21;
+  m.woPrev={status:m.status, scores:m.scores, startedAt:m.startedAt||null, endedAt:m.endedAt||null};
+  m.wo=outId; m.abandon = m.status==='live';
+  m.scores=[...Array(need)].map(()=> a===outId ? [0,P] : [P,0]);
+  m.status='done'; m.endedAt=Date.now(); if(!m.startedAt) m.startedAt=null;
+}
+/* Applique les forfaits aux matchs dont une équipe hors course est (ou devient) connue */
+function applyOuts(){
+  if(SCREEN || !S.teams.some(t=>t.out)) return false;
+  let changed=false;
+  for(let pass=0; pass<10; pass++){
+    let n=0;
+    S.matches.forEach(m=>{
+      if(m.bye || m.status!=='todo') return;
+      const a=resolve(m.sa), b=resolve(m.sb); if(!a||!b||a==='BYE'||b==='BYE') return;
+      const out = isOut(a) ? a : isOut(b) ? b : null;
+      if(out){ forfeit(m,out); n++; }
+    });
+    if(!n) break; changed=true;   // un forfait peut révéler l'adversaire du tour suivant
+  }
+  return changed;
+}
+function outPick(mid){
+  const m=M(mid), ids=[resolve(m.sa),resolve(m.sb)].filter(x=>x&&x!=='BYE'&&!isOut(x));
+  let el=document.getElementById('pick'); if(!el){ el=document.createElement('div'); el.id='pick'; el.className='pick'; document.body.appendChild(el); }
+  el.innerHTML=`<div class="card"><h2 style="margin-top:0">🚑 ${m.status==='live'?'Abandon':'Forfait'} — M${num(mid)}</h2>
+    <p class="sub">Quelle équipe ne peut pas ${m.status==='live'?'continuer':'jouer'} (blessure, absence…) ?</p>
+    <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">${ids.map(id=>`<button class="btn" onclick="document.getElementById('pick').remove();withdrawTeam('${id}','${mid}')">${esc(teamName(id))}</button>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" onclick="document.getElementById('pick').remove()">Annuler</button></div></div>`;
+}
+function withdrawTeam(id, mid){
+  const t=T(id); if(!t || t.out) return;
+  const left=S.matches.filter(m=>!m.bye && m.status!=='done' && [resolve(m.sa),resolve(m.sb)].includes(id)).length;
+  if(!confirm(`Mettre « ${teamName(id)} » hors course ?\n\n• Les matchs déjà joués sont conservés.\n• ${left} match(s) restant(s) : perdus par forfait, l’adversaire gagne.\n• L’équipe ne pourra plus se qualifier ; en phase finale, son adversaire avance.\n\nVous pourrez la réintégrer depuis la page Équipes si c’est une erreur.`)) return;
+  t.out=true; t.outAt=Date.now();
+  S.matches.forEach(m=>{ if(!m.bye && m.status==='live' && [resolve(m.sa),resolve(m.sb)].includes(id)) forfeit(m,id); });
+  applyOuts();
+  // les créneaux libérés : on resserre le planning des matchs restants
+  const todo=S.matches.filter(m=>!m.bye && m.status==='todo').sort((a,b)=>(a.time??0)-(b.time??0));
+  if(todo.length) schedule(todo, Math.ceil(Math.max(nowMin(), toMin(S.config.start))/5)*5);
+  save(); render(); toast(`🚑 ${teamName(id)} hors course — planning adapté`);
+}
+/* bouton de la page Équipes (seulement quand les matchs sont générés) */
+const outBtn = t => !S.generated ? '' : t.out
+  ? `<span class="tout">🚑 Hors course</span> <button class="btn ghost sm" onclick="reinstateTeam('${t.id}')" title="Annuler la mise hors course">↩ Réintégrer</button>`
+  : `<button class="btn ghost sm" onclick="withdrawTeam('${t.id}')" title="Blessure, absence : l’équipe perd ses matchs restants par forfait">🚑 Hors course</button>`;
+function reinstateTeam(id){
+  const t=T(id); if(!t?.out) return;
+  const mine=S.matches.filter(m=>m.wo===id);
+  const after=S.matches.filter(x=>x.status!=='todo' && !x.wo && mine.some(m=>depsOf(x).includes(m.id)));
+  if(after.length) return toast(`⛔ Impossible : des matchs qui dépendent de ses forfaits ont déjà été joués (M${after.map(x=>num(x.id)).join(', M')})`);
+  if(!confirm(`Réintégrer « ${teamName(id)} » ?\nSes ${mine.length} match(s) perdu(s) par forfait redeviennent à jouer.`)) return;
+  mine.forEach(m=>{ const p=m.woPrev||{}; m.status=p.status==='live'?'todo':(p.status||'todo'); m.scores=p.scores||[]; m.startedAt=null; m.endedAt=null; delete m.wo; delete m.woPrev; delete m.abandon; });
+  t.out=false; delete t.outAt; save(); render(); toast(teamName(id)+' réintégrée');
+}
 
 /* ---------- Joueurs ---------- */
 function addPlayer(){
@@ -1121,7 +1216,7 @@ const eta = m => m.time + (m.status==='todo' ? delayMin() : 0);
 const delayTxt = () => { const d=delayMin(); return d>=5 ? (d>=60? Math.floor(d/60)+'h'+String(d%60).padStart(2,'0') : d+' min') : ''; };
 const fmtDur = m => Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
 
-function render(){ SCREEN ? renderScreen() : renderApp(); }
+function render(){ if(applyOuts()) save(); SCREEN ? renderScreen() : renderApp(); }
 
 function renderApp(){
   const c=S.config;
@@ -1525,7 +1620,7 @@ function vTeamsDouble(){
       <td><input type="text" placeholder="Joueur 2" value="${esc(b?.name)}" onchange="editPlayer('${b?.id}','name',this.value)"></td>
       <td>${lvlSel('',lv,`onchange="setTeamLevel('${t.id}',this.value)"`)}</td>
       ${usesPools()&&n>1?`<td>${poolSelect(t)}</td>`:''}
-      <td><button class="btn ghost sm" onclick="if(confirm('Supprimer cette équipe ?'))delTeam('${t.id}')" title="Supprimer">✕</button></td></tr>`; };
+      <td style="white-space:nowrap">${outBtn(t)}<button class="btn ghost sm" onclick="if(confirm('Supprimer cette équipe ?'))delTeam('${t.id}')" title="Supprimer">✕</button></td></tr>`; };
   const teamsByPool = usesPools()&&n>1
     ? [...Array(n)].map((_,p)=>({label:'Poule '+POOLN(p), list:S.teams.filter(t=>t.pool===p)})).concat([{label:'Sans poule', list:S.teams.filter(t=>t.pool==null||t.pool>=n)}]).filter(g=>g.list.length)
     : [{label:'', list:S.teams}];
@@ -1609,7 +1704,7 @@ function vTeamsSimple(){
   const n=poolCount();
   const teamRow = t => `<div class="t"><span>${esc(teamName(t.id))} <span class="tag o" title="Niveau cumulé">${teamLevel(t)}</span></span>
      <span class="row" style="gap:4px">${usesPools()&&n>1?`<select onchange="T('${t.id}').pool=+this.value;save();render()">${[...Array(n)].map((_,i)=>`<option value="${i}" ${t.pool===i?'selected':''}>${POOLN(i)}</option>`).join('')}</select>`:''}
-     <button class="btn ghost sm" onclick="delTeam('${t.id}')">✕</button></span></div>`;
+     ${outBtn(t)}<button class="btn ghost sm" onclick="delTeam('${t.id}')">✕</button></span></div>`;
   let body;
   if(usesPools() && S.teams.length){
     body = `<div class="pools">${[...Array(n)].map((_,i)=>{ const l=S.teams.filter(t=>t.pool===i); return `<div class="pool"><h3>${poolLabel(i)}<span class="tag">${l.length} équipes</span></h3>${l.map(teamRow).join('')||'<div class="empty" style="padding:10px">Vide</div>'}</div>`; }).join('')}</div>
@@ -1639,6 +1734,7 @@ function matchCard(m){
   const c=S.config, r=result(m), A=resolve(m.sa), B=resolve(m.sb), known=A&&B&&A!=='BYE'&&B!=='BYE';
   const sets=Math.max(+c.bestOf, m.scores.length);
   const blk = m.status==='todo' && known ? blocker(m) : null;
+  const fo = blk ? forceOption(m) : null;
   const editable = m.status==='live';
   const cs = editable ? curSet(m) : -1;
   const pm = side => editable ? `<span class="pm"><button onclick="bump('${m.id}',${side},-1)" title="Retirer un point">−</button><button class="plus" onclick="bump('${m.id}',${side},1)" title="Ajouter un point (set ${cs+1})">+1</button></span>` : '';
@@ -1652,11 +1748,13 @@ function matchCard(m){
     <div class="top"><span>${m.status==='todo'?`<select class="csel" title="Changer de terrain" onchange="moveCourt('${m.id}',this.value)">${[...Array(Math.max(1,+c.courts))].map((_,i)=>`<option value="${i+1}" ${m.court===i+1?'selected':''}>T${i+1}</option>`).join('')}</select>`:`<span class="court">T${m.court??'?'}</span>`} &nbsp;M${num(m.id)} · ${ph}</span><span>${m.time!=null?hm(m.time):''}${m.status==='todo'&&delayTxt()&&m.time!=null?` <b style="color:var(--or-d)" title="Heure estimée avec le retard">→ ≈${hm(eta(m))}</b>`:''}</span></div>
     <div class="tm ${m.status==='done'&&r.winner==='a'?'w':''}"><span class="nm ${A&&A!=='BYE'?'':'tbd'}">${esc(sideLabel(m.sa))}</span>${pm(0)}${sc(0)}</div>
     <div class="tm ${m.status==='done'&&r.winner==='b'?'w':''}"><span class="nm ${B&&B!=='BYE'?'':'tbd'}">${esc(sideLabel(m.sb))}</span>${pm(1)}${sc(1)}</div>
-    <div class="act"><span class="info">${real}</span>
+    <div class="act"><span class="info">${m.wo?`<span class="wo">🚑 ${m.abandon?'Abandon':'Forfait'} : ${esc(teamName(m.wo))}</span>`:real}</span>
       ${m.status==='todo'&&known&&!blk?`<button class="btn l sm" onclick="startMatch('${m.id}')">▶ Lancer</button>`:''}
       ${blk?`<span class="blk" title="${esc(blk)}">⛔ ${esc(blk)}</span>`:''}
+      ${fo?`<button class="btn sm force" onclick="forceStart('${m.id}')" title="${fo.court?'Le terrain prévu est occupé : lancer ce match sur un terrain libre':'Lancer ce match sans attendre celui prévu avant sur ce terrain'}">${fo.label}</button>`:''}
+      ${(m.status==='todo'&&known)||m.status==='live'?`<button class="btn ghost sm" onclick="outPick('${m.id}')" title="Une équipe ne peut pas jouer ou continuer (blessure, absence)">🚑 ${m.status==='live'?'Abandon':'Forfait'}</button>`:''}
       ${m.status==='live'?`<button class="btn ghost sm" onclick="cancelLive('${m.id}')">Annuler</button><button class="btn g sm" onclick="validate('${m.id}')">✓ Valider</button>`:''}
-      ${m.status==='done'?`<button class="btn ghost sm" onclick="reopen('${m.id}')">✎ Modifier</button>`:''}
+      ${m.status==='done'&&!m.wo?`<button class="btn ghost sm" onclick="reopen('${m.id}')">✎ Modifier</button>`:''}
       ${m.status==='todo'&&!known?`<span style="font-size:12px;color:#aaa">En attente des qualifiés</span>`:''}
     </div></div>`;
 }
@@ -1711,9 +1809,9 @@ function tieText(){
 function rankTable(i, screen){
   const st=standings(i), q=S.config.format==='poolsko'?S.config.qualifiers:0;
   if(screen) return `<table class="stbl"><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>D</th><th>± Sets</th><th>Pts</th></tr>
-    ${st.map((r,k)=>`<tr class="${k<q?'q':''}"><td>${k+1}</td><td>${esc(teamName(r.id))}</td><td>${r.j}</td><td>${r.v}</td><td>${r.d}</td><td>${r.sp-r.sc>0?'+':''}${r.sp-r.sc}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table>`;
+    ${st.map((r,k)=>`<tr class="${k<q&&!r.out?'q':''}${r.out?' out':''}"><td>${k+1}</td><td>${esc(teamName(r.id))}${r.out?' <small>(forfait)</small>':''}</td><td>${r.j}</td><td>${r.v}</td><td>${r.d}</td><td>${r.sp-r.sc>0?'+':''}${r.sp-r.sc}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table>`;
   return `<table class="rank"><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>D</th><th>Sets</th><th>Points</th><th>Diff.</th><th>Pts</th></tr>
-    ${st.map((r,k)=>`<tr class="${k<q?'q':''}"><td>${k+1}</td><td><b>${esc(teamName(r.id))}</b>${k<q?' <span class="tag" style="background:var(--ok-l);color:var(--ok)">Qualifié</span>':''}</td><td>${r.j}</td><td>${r.v}</td><td>${r.d}</td><td>${r.sp}-${r.sc}</td><td>${r.pp}-${r.pc}</td><td>${r.pp-r.pc>0?'+':''}${r.pp-r.pc}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table>`;
+    ${st.map((r,k)=>`<tr class="${k<q&&!r.out?'q':''}${r.out?' out':''}"><td>${k+1}</td><td><b>${esc(teamName(r.id))}</b>${r.out?' <span class="tag" style="background:#fde2e2;color:#c0392b">🚑 Hors course</span>':k<q?' <span class="tag" style="background:var(--ok-l);color:var(--ok)">Qualifié</span>':''}</td><td>${r.j}</td><td>${r.v}</td><td>${r.d}</td><td>${r.sp}-${r.sc}</td><td>${r.pp}-${r.pc}</td><td>${r.pp-r.pc>0?'+':''}${r.pp-r.pc}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table>`;
 }
 function bracket(screen){
   const ko=S.matches.filter(m=>m.phase==='ko'&&!m.third); if(!ko.length) return '';
