@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>MatchPoint — Admin EZ COMM</title>
+<title>MatchPoint · Admin EZ COMM</title>
 <link rel="icon" href="assets/icon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap" rel="stylesheet">
@@ -109,7 +109,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const today=new Date().toISOString().slice(0,10);
 const fmtD=d=>d?new Date(d.length===10?d+'T12:00':d).toLocaleDateString('fr-FR'):'';
-const ago=d=>{ if(!d) return '—'; const m=Math.round((Date.now()-new Date(d))/60000); if(m<2) return 'à l’instant'; if(m<60) return 'il y a '+m+' min'; const h=Math.round(m/60); if(h<24) return 'il y a '+h+' h'; const j=Math.round(h/24); return j<31?'il y a '+j+' j':fmtD(d); };
+const ago=d=>{ if(!d) return '-'; const m=Math.round((Date.now()-new Date(d))/60000); if(m<2) return 'à l’instant'; if(m<60) return 'il y a '+m+' min'; const h=Math.round(m/60); if(h<24) return 'il y a '+h+' h'; const j=Math.round(h/24); return j<31?'il y a '+j+' j':fmtD(d); };
 function status(c){
   if(!c.active) return ['Suspendu','b-err'];
   if(c.expires_on && c.expires_on<today) return ['Échu le '+fmtD(c.expires_on),'b-err'];
@@ -196,7 +196,7 @@ function showDevices(i){
   let el=$('#devmodal'); if(!el){ el=document.createElement('div'); el.id='devmodal'; el.className='modal'; document.body.appendChild(el); }
   el.dataset.id=c.id;
   const ds=[...c.devices].sort((a,b)=>new Date(b.last_seen)-new Date(a.last_seen));
-  el.innerHTML=`<div class="card"><div class="row between"><h2>📱 Appareils — ${esc(c.name)}</h2><button class="btn sm" onclick="closeModal('devmodal')">✕</button></div>
+  el.innerHTML=`<div class="card"><div class="row between"><h2>📱 Appareils · ${esc(c.name)}</h2><button class="btn sm" onclick="closeModal('devmodal')">✕</button></div>
     <p class="hint">Un appareil apparaît ici dès qu’il a tapé le code du club. « Retirer » l’oblige à retaper le code ; « Bloquer » l’empêche d’utiliser l’appli, même avec le code.</p>
     ${ds.length?`<table style="margin-top:10px"><tr><th>Appareil</th><th>Activé le</th><th>Dernière ouverture</th><th>État</th><th></th></tr>
       ${ds.map(d=>`<tr><td>${esc(d.label||'Appareil')}<br><small style="color:var(--mut)">n° ${esc(d.device_id.slice(0,8))}</small></td><td>${fmtD(d.activated_at)}</td><td>${ago(d.last_seen)}</td>
@@ -260,10 +260,10 @@ function drawForm(){
         ${F.old?'<p class="hint">Changer le code n’oblige pas les appareils déjà activés à le retaper.</p>':''}</div>
       <div><label class="f">Couleur principale</label><div class="row"><input type="color" value="${esc(F.c1)}" oninput="F.c1=this.value;upd()"><span class="hint" style="margin:0">boutons, menu, 1re place</span></div></div>
       <div><label class="f">Couleur secondaire</label><div class="row"><input type="color" value="${esc(F.c2)}" oninput="F.c2=this.value;upd()"><span class="hint" style="margin:0">matchs en direct, 2e place</span></div></div>
-      <div><label class="f">Logo (PNG, WEBP, JPG ou SVG — de préférence sans fond)</label><input type="file" accept="image/*" onchange="pick(this,'logo')">
+      <div><label class="f">Logo (PNG, WEBP, JPG ou SVG, de préférence sans fond)</label><input type="file" accept="image/*" onchange="pick(this,'logo')">
         <label class="chk"><input type="checkbox" ${F.logoInvert?'checked':''} onchange="F.logoInvert=this.checked;upd()"> Logo noir/foncé : l’afficher en blanc sur les fonds sombres</label></div>
-      <div><label class="f">Fond de l’écran public (facultatif)</label><input type="file" accept="image/*" onchange="pick(this,'fond')">
-        ${fond?'<label class="chk"><input type="checkbox" onchange="F.dropFond=this.checked;drawForm()"> Retirer le fond (fond noir)</label>':''}</div>
+      <div><label class="f">Fond de l’écran public (facultatif, sinon fond MatchPoint)</label><input type="file" accept="image/*" onchange="pick(this,'fond')">
+        ${fond?'<label class="chk"><input type="checkbox" onchange="F.dropFond=this.checked;drawForm()"> Retirer l’image (fond MatchPoint par défaut)</label>':''}</div>
       <div><label class="f">Échéance de l’abonnement</label><div class="row" style="flex-wrap:nowrap"><input type="date" value="${esc(F.expires)}" onchange="F.expires=this.value">
         <button class="btn sm" onclick="addYear()" title="Un an à partir d’aujourd’hui ou de l’échéance actuelle">+1 an</button><button class="btn sm" onclick="F.expires='';drawForm()">Sans</button></div>
         <p class="hint">Après cette date, l’appli du club redemande un code. Vide = sans limite.</p></div>
@@ -282,7 +282,7 @@ function upd(){
   const fc=$('#fcode'); if(fc) fc.textContent=fCode();
   $('#prev').innerHTML=`<div class="prev"><div class="side"><div class="brand">${logo?`<img src="${esc(logo)}" style="${F.logoInvert?'filter:invert(1)':''}" alt="">`:''}<div><b>Tournoi ${esc(F.short||'…')}</b><i style="color:${esc(F.c1)}">ORGANISATION</i></div></div>
       <div class="nav" style="background:${esc(F.c1)}">📁 Mes tournois</div><div class="nav" style="background:${esc(F.c2)}">📺 Écran public</div></div>
-    <div class="scr" style="${fond?`background-image:url('${esc(fond)}')`:''}"><span class="live" style="background:${esc(F.c2)}">● EN DIRECT</span>
+    <div class="scr" style="background-image:url('${esc(fond||'assets/fond-matchpoint.svg')}')"><span class="live" style="background:${esc(F.c2)}">● EN DIRECT</span>
       <div class="pod"><div style="height:46px;background:linear-gradient(${esc(F.c2)},color-mix(in srgb,${esc(F.c2)} 62%,#000))">2</div><div style="height:66px;background:linear-gradient(${esc(F.c1)},color-mix(in srgb,${esc(F.c1)} 72%,#000))">1</div><div style="height:34px;background:linear-gradient(#5a5a5a,#2d2d2d)">3</div></div></div></div>`;
 }
 async function pick(inp,kind){

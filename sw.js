@@ -2,11 +2,11 @@
    - la page de l'appli : on prend la version en ligne si possible (pour recevoir les mises à jour),
      sinon la copie gardée en mémoire ;
    - les images (logos, fond, icônes) : copie en mémoire d'abord. */
-const CACHE = 'matchpoint-v22';
+const CACHE = 'matchpoint-v23';
 const FILES = [
   './', './tournoi.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-180.png', './assets/icon-32.png',
-  './assets/icon-maskable-512.png', './assets/matchpoint.svg'
+  './assets/icon-maskable-512.png', './assets/fond-matchpoint.svg', './assets/matchpoint.svg'
 ];
 
 self.addEventListener('install', e => {

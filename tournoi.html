@@ -591,7 +591,7 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 <div id="root"></div>
 <script>
 /* =========================================================
-   MatchPoint — tournois de badminton (EZ COMM)
+   MatchPoint, tournois de badminton (EZ COMM)
    Données stockées dans le navigateur (localStorage).
    ========================================================= */
 const KEY = 'bbc-tournoi-v1';
@@ -643,6 +643,7 @@ const IC={
 };
 const ic = (k,cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 const STEP_IC = {config:'calendar', players:'user', teams:'users', matches:'shuttle', standings:'trophy'};
+const FOND_MP='assets/fond-matchpoint.svg';
 const CLUBK='bbc-club';
 let CLUB=lsGet(CLUBK);
 if(CLUB && !CLUB.id) CLUB=null;   // ancien format (avant Supabase) : le code sera redemandé
@@ -655,7 +656,7 @@ function applyClub(){
   c.c1 ? st.setProperty('--or',c.c1) : st.removeProperty('--or');
   c.c2 ? st.setProperty('--pink',c.c2) : st.removeProperty('--pink');
   st.setProperty('--logo-f', c.logoInvert===false ? 'brightness(1)' : 'invert(1)');
-  st.setProperty('--bg-img', c.fond ? 'url("'+c.fond+'")' : 'none');
+  st.setProperty('--bg-img', 'url("'+(c.fond||FOND_MP)+'")');   // pas d'image du club : fond MatchPoint par défaut
   if(!SCREEN) document.title = CLUB ? ('Tournoi '+clubShort()).trim() : 'MatchPoint';
 }
 function readIdx(){ return lsGet(IDX) || []; }
@@ -1102,7 +1103,7 @@ function applyOuts(){
 function outPick(mid){
   const m=M(mid), ids=[resolve(m.sa),resolve(m.sb)].filter(x=>x&&x!=='BYE'&&!isOut(x));
   let el=document.getElementById('pick'); if(!el){ el=document.createElement('div'); el.id='pick'; el.className='pick'; document.body.appendChild(el); }
-  el.innerHTML=`<div class="card"><h2 style="margin-top:0">🚑 ${m.status==='live'?'Abandon':'Forfait'} — M${num(mid)}</h2>
+  el.innerHTML=`<div class="card"><h2 style="margin-top:0">🚑 ${m.status==='live'?'Abandon':'Forfait'} · M${num(mid)}</h2>
     <p class="sub">Quelle équipe ne peut pas ${m.status==='live'?'continuer':'jouer'} (blessure, absence…) ?</p>
     <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">${ids.map(id=>`<button class="btn" onclick="document.getElementById('pick').remove();withdrawTeam('${id}','${mid}')">${esc(teamName(id))}</button>`).join('')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" onclick="document.getElementById('pick').remove()">Annuler</button></div></div>`;
@@ -1117,7 +1118,7 @@ function withdrawTeam(id, mid){
   // les créneaux libérés : on resserre le planning des matchs restants
   const todo=S.matches.filter(m=>!m.bye && m.status==='todo').sort((a,b)=>(a.time??0)-(b.time??0));
   if(todo.length) schedule(todo, Math.ceil(Math.max(nowMin(), toMin(S.config.start))/5)*5);
-  save(); render(); toast(`🚑 ${teamName(id)} hors course — planning adapté`);
+  save(); render(); toast(`🚑 ${teamName(id)} hors course, planning adapté`);
 }
 /* bouton de la page Équipes (seulement quand les matchs sont générés) */
 const outBtn = t => !S.generated ? '' : t.out
@@ -1162,7 +1163,7 @@ function delPlayers(all){
   const ids = all ? [...document.querySelectorAll('.psel')].map(c=>c.value) : [...document.querySelectorAll('.psel:checked')].map(c=>c.value);
   if(!ids.length) return;
   const inT = S.teams.filter(t=>t.players.some(id=>ids.includes(id))).length;
-  if(!confirm('Supprimer '+ids.length+' joueur(s) ?'+(inT?' — '+inT+' équipe(s) contenant ces joueurs seront aussi supprimées.':''))) return;
+  if(!confirm('Supprimer '+ids.length+' joueur(s) ?'+(inT?'\n'+inT+' équipe(s) contenant ces joueurs seront aussi supprimées.':''))) return;
   if(inT && !confirmRegen()) return;
   S.teams=S.teams.filter(t=>!t.players.some(id=>ids.includes(id)));
   S.players=S.players.filter(p=>!ids.includes(p.id)); save(); render(); toast(ids.length+' joueur(s) supprimé(s)');
@@ -1276,7 +1277,7 @@ function newTournament(){
   // on reprend les réglages pratiques du tournoi précédent (terrains, durées, format…)
   ['start','courts','duration','pause','discipline','format','pools','qualifiers','bestOf','pointsSet','winPts','thirdPlace'].forEach(k=>S.config[k]=prev[k]);
   S.config.name='Nouveau tournoi'; S.config.date=today; S.view='config';
-  save(); render(); window.scrollTo(0,0); toast('Nouveau tournoi créé — l’ancien est dans « Mes tournois »');
+  save(); render(); window.scrollTo(0,0); toast('Nouveau tournoi créé. L’ancien est dans « Mes tournois »');
   setTimeout(()=>{ const i=document.querySelector('input[type=text]'); i&&(i.focus(), i.select()); },50);
 }
 function openT(id){
@@ -1388,7 +1389,7 @@ function renderApp(){
     ? [['config','Tournoi'],['players','Joueurs'],['teams','Participants'],['matches','Matchs & scores'],['standings','Classements']]
     : [['config','Tournoi'],['teams','Équipes'],['matches','Matchs & scores'],['standings','Classements']];
   const done={config:true, players:S.players.length>=2, teams:S.teams.length>=2, matches:S.generated && playable().every(m=>m.status==='done'), standings:false};
-  document.title = (c.name||'Tournoi')+' — Organisation';
+  document.title = (c.name||'Tournoi')+' · Organisation';
   document.getElementById('root').innerHTML = `
   <div class="mtop"><img src="${clubLogo()}" alt=""><div class="t"><b>${S.ghost?esc(('Tournoi '+clubShort()).trim()):esc(c.name)}</b><span>${S.ghost?'ORGANISATION':fmtDate(c.date)}</span></div>
     ${canInstall()?`<button onclick="installApp()" title="Installer l’appli">${ic('phone')}</button>`:''}
@@ -1406,7 +1407,7 @@ function renderApp(){
       <button class="btn-screen" onclick="openScreen()">${ic('monitor')}Ouvrir l’écran public</button>
       ${S.ghost?'':`<button class="nav ${S.view==='screen'?'on':''}" style="margin-top:6px" onclick="go('screen')">${ic('sliders')}<span class="nl">Piloter l’écran</span></button>`}
       <div class="scr-ctl" ${S.view==='screen'?'style="display:none"':''}>
-        <small>Défilement — ${esc(curScreen().name)}</small>
+        <small>Défilement · ${esc(curScreen().name)}</small>
         <select onchange="screenPick(this.value||null, true)">
           <option value="">🔄 Rotation automatique</option>
           ${screenChoices().map(([k,l])=>`<option value="${k}" ${SC().lock===k?'selected':''}>🔒 ${esc(l)}</option>`).join('')}
@@ -1420,7 +1421,7 @@ function renderApp(){
         <button onclick="newTournament()" title="Créer un nouveau tournoi (l’actuel reste dans Mes tournois)">${ic('plus')}Nouveau</button>
         ${CLUB?`<button class="out" onclick="clubLeave()" title="Se déconnecter de ${esc(CLUB.name||'ce club')} sur cet appareil (les tournois sont conservés)">${ic('logout')}Quitter</button>`:''}
       </div>
-      <div class="mp-brand" title="MatchPoint — application de tournois de badminton">${mpLogo('dark')}</div>
+      <div class="mp-brand" title="MatchPoint, application de tournois de badminton">${mpLogo('dark')}</div>
     </aside>
     <main>${({screen:vScreen,home:vHome,settings:vSettings,config:vConfig,players:vPlayers,teams:vTeams,matches:vMatches,standings:vStandings}[S.view]||vConfig)()}</main>
   </div>
@@ -1629,7 +1630,7 @@ function vHome(){
       <div class="tm2" style="margin-top:8px">👥 ${e.teams||0} équipe${(e.teams||0)>1?'s':''} · 🏸 ${e.done||0}/${e.total||0} matchs${e.champion?` · 🏆 <b style="color:var(--or-d)">${esc(e.champion)}</b>`:''}</div>
       ${e.total?`<div class="pbar"><i style="width:${pct}%"></i></div>`:''}
       <div class="row" style="margin-top:12px;gap:6px">
-        <button class="btn ${open?'k':'p'} sm" onclick="openT('${e.id}')">${open?'✓ Ouvert — continuer':'Ouvrir'}</button>
+        <button class="btn ${open?'k':'p'} sm" onclick="openT('${e.id}')">${open?'✓ Ouvert, continuer':'Ouvrir'}</button>
         <button class="btn sm" onclick="dupT('${e.id}')" title="Nouveau tournoi avec les mêmes équipes et réglages, sans résultats">⧉ Dupliquer</button>
         <button class="btn sm" onclick="exportJSON('${e.id}')" title="Télécharger ce tournoi dans un fichier">💾</button>
         <button class="btn sm" onclick="archT('${e.id}',${!e.archived})">${e.archived?'↩ Désarchiver':'🗄 Archiver'}</button>
@@ -1713,8 +1714,8 @@ function vConfig(){
     <div class="estimate">
       <div><small>Équipes</small><b>${e.teams}</b></div>
       <div><small>Matchs</small><b>${e.matches}</b></div>
-      <div><small>Durée estimée</small><b>${e.matches?fmtDur(e.dur):'—'}</b></div>
-      <div><small>Fin estimée</small><b>${e.matches?hm(e.end):'—'}</b></div>
+      <div><small>Durée estimée</small><b>${e.matches?fmtDur(e.dur):'-'}</b></div>
+      <div><small>Fin estimée</small><b>${e.matches?hm(e.end):'-'}</b></div>
     </div>
     <div class="grid g2" style="margin-top:14px;align-items:end">
       <label class="f">Départage des égalités en poule<select onchange="setC('tiebreak',this.value)">
@@ -1734,7 +1735,7 @@ function vPlayers(){
   const nH=PL.filter(p=>p.sex==='H').length, nF=PL.length-nH;
   return `
   ${S.config.discipline!=='simple'?`<button class="btn ghost sm" onclick="go('teams')" style="margin-bottom:10px">← Retour aux équipes</button>`:''}
-  <h1>${S.config.discipline==='simple'?'Joueurs':'Joueurs individuels'}</h1><p class="sub">${PL.length} inscrit${PL.length>1?'s':''} · ${nH} homme${nH>1?'s':''} · ${nF} femme${nF>1?'s':''}${S.config.discipline!=='simple'?' — inscrivez ici des joueurs seuls, puis formez les équipes automatiquement (équilibrées ou tirage au sort).':''}</p>
+  <h1>${S.config.discipline==='simple'?'Joueurs':'Joueurs individuels'}</h1><p class="sub">${PL.length} inscrit${PL.length>1?'s':''} · ${nH} homme${nH>1?'s':''} · ${nF} femme${nF>1?'s':''}${S.config.discipline!=='simple'?'. Inscrivez ici des joueurs seuls, puis formez les équipes automatiquement (équilibrées ou tirage au sort).':''}</p>
   <div class="card"><h2>Ajouter un joueur</h2>
     <form class="row" onsubmit="event.preventDefault();addPlayer()">
       <input id="pName" type="text" placeholder="Nom du joueur" style="flex:2;min-width:180px" autofocus>
@@ -1795,8 +1796,8 @@ function vTeamsDouble(){
     <form onsubmit="event.preventDefault();addTeam()">
       <div class="grid addf" style="grid-template-columns:1.1fr 1fr 1fr auto auto;align-items:end">
         <label class="f"><span>Nom d’équipe <span style="font-weight:400">(facultatif)</span></span><input id="eName" type="text" placeholder="ex : Les Volants Fous" autofocus></label>
-        <label class="f">Joueur 1 — prénom nom<input id="eP1" type="text" placeholder="ex : Marie Dupont"></label>
-        <label class="f">Joueur 2 — prénom nom<input id="eP2" type="text" placeholder="ex : Paul Martin"></label>
+        <label class="f">Joueur 1 (prénom nom)<input id="eP1" type="text" placeholder="ex : Marie Dupont"></label>
+        <label class="f">Joueur 2 (prénom nom)<input id="eP2" type="text" placeholder="ex : Paul Martin"></label>
         <label class="f">Niveau${lvlSel('eLvl',3)}</label>
         <button class="btn p" style="height:43px">Ajouter</button>
       </div>
@@ -1936,7 +1937,7 @@ function vMatches(){
   const fl=[['all','Tous'],['todo','À jouer'],['live','En cours'],['done','Terminés']];
   return `
   <div class="row between"><div><h1>Matchs & scores</h1><p class="sub">${esc(S.config.name)} · ${new Date(S.config.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p></div>
-  <div class="row">${simSteps().length?`<select class="btn simsel" title="Pour tester : remplit des matchs avec des scores au hasard" onchange="simulate(this.value)"><option value="">🎲 Simuler…</option>${simSteps().map(([k,l,n,ok])=>`<option value="${k}">${l} (${n} match${n>1?'s':''})${ok?'':' — en attente'}</option>`).join('')}</select>`:''}<button class="btn" onclick="replan()" title="Recalcule l'horaire des matchs non commencés à partir de maintenant">🕒 Replanifier</button><button class="btn l" onclick="openScreen()">📺 Écran public</button></div></div>
+  <div class="row">${simSteps().length?`<select class="btn simsel" title="Pour tester : remplit des matchs avec des scores au hasard" onchange="simulate(this.value)"><option value="">🎲 Simuler…</option>${simSteps().map(([k,l,n,ok])=>`<option value="${k}">${l} (${n} match${n>1?'s':''})${ok?'':', en attente'}</option>`).join('')}</select>`:''}<button class="btn" onclick="replan()" title="Recalcule l'horaire des matchs non commencés à partir de maintenant">🕒 Replanifier</button><button class="btn l" onclick="openScreen()">📺 Écran public</button></div></div>
   <div class="stats">
     <div class="stat"><small>Progression</small><b>${done} / ${all.length}</b></div>
     <div class="stat"><small>En cours</small><b style="color:var(--live)">${live}</b></div>
@@ -2206,7 +2207,7 @@ function celebrationHTML(){
     return t.players.map(pid=>{ const p=P(pid)||{}; return {sex:p.sex==='F'?'F':'H', name:(p.name||'').trim().split(/\s+/)[0]||''}; }); };
   let k=0;
   const fig = (rank,pp,i,j) => { k++; return `<div class="fw">${figureSVG({jersey:jers[rank], off:rank*700+k*1100, dance:dances[rank][(i+j)%2], flip:(i+j)%2===1, sex:pp.sex, look:rank*3+k, hs:rank+k, hc:rank*2+k})}${pp.name?`<span class="fname">${esc(pp.name)}</span>`:''}</div>`; };
-  const col=(rank,ids,medal)=>`<div class="pc r${rank}"><div class="figs">${(ids.length?ids:[null]).map((id,i)=> (id?people(id):[{sex:'H',name:''}]).map((pp,j)=>fig(rank,pp,i,j)).join('')).join('')}</div><div class="pn">${ids.length?ids.map(id=>`<span>${esc(teamName(id))}</span>`).join(''):'<span class="tbd">—</span>'}</div><div class="pb"><span class="md">${medal}</span><b>${rank}</b></div></div>`;
+  const col=(rank,ids,medal)=>`<div class="pc r${rank}"><div class="figs">${(ids.length?ids:[null]).map((id,i)=> (id?people(id):[{sex:'H',name:''}]).map((pp,j)=>fig(rank,pp,i,j)).join('')).join('')}</div><div class="pn">${ids.length?ids.map(id=>`<span>${esc(teamName(id))}</span>`).join(''):'<span class="tbd">-</span>'}</div><div class="pb"><span class="md">${medal}</span><b>${rank}</b></div></div>`;
   return `<div class="cele">
     ${shuttleSVG()}
     <div class="c-top"><div class="c-cup">🏆</div><div class="c-l">Vainqueur du tournoi</div><div class="c-name">${esc(teamName(p.first))}</div><div class="c-t">${esc(S.config.name)}</div></div>
@@ -2238,7 +2239,7 @@ function renderScreen(){
 /* Contenu complet de l'écran public (utilisé par l'écran et par l'éditeur) */
 function screenHTML(){
   const c=S.config, all=playable(), done=all.filter(m=>m.status==='done').length;
-  if(SCREEN) document.title=(c.name||'Tournoi')+' — Écran';
+  if(SCREEN) document.title=(c.name||'Tournoi')+' · Écran';
   const courts=[...Array(Math.max(1,+c.courts))].map((_,i)=>{
     const n=i+1;
     const live=all.find(m=>m.court===n&&m.status==='live');
@@ -2294,7 +2295,7 @@ function screenHTML(){
     <div class="scr-h"><img src="${clubLogo()}" alt=""><div class="tt"><b>${esc(c.name)}</b><span>${new Date(c.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>
       <div class="clock" id="clk">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div></div>
     <div class="scr-b free">${widgets().map(widget).join('')}</div>
-    <div class="scr-f">${screensList().length>1?`<span class="sname">📺 ${esc(curScreen().name)}</span>`:''}<span><b>${done}</b> / ${all.length} matchs joués</span><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div><span>Fin prévue <b>${all.length?hm(estimate().end):'—'}</b>${delayTxt()?` <span class="late">retard ≈ ${delayTxt()}</span>`:''}</span></div>
+    <div class="scr-f">${screensList().length>1?`<span class="sname">📺 ${esc(curScreen().name)}</span>`:''}<span><b>${done}</b> / ${all.length} matchs joués</span><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div><span>Fin prévue <b>${all.length?hm(estimate().end):'-'}</b>${delayTxt()?` <span class="late">retard ≈ ${delayTxt()}</span>`:''}</span></div>
     ${SCREEN && celebrating() ? celebrationHTML() : ''}
   </div>`;
 }
@@ -2444,7 +2445,7 @@ function vSettings(){
       <div><label>Logo du club</label><input type="file" accept="image/*" onchange="sfPick(this,'logo')">
         <label class="chk"><input type="checkbox" ${f.logoInvert?'checked':''} onchange="SF.logoInvert=this.checked;sfPrev()"> Logo noir/foncé : l’afficher en blanc sur les fonds sombres</label></div>
       <div><label>Fond de l’écran public</label><input type="file" accept="image/*" onchange="sfPick(this,'fond')">
-        ${fond?'<label class="chk"><input type="checkbox" '+(f.dropFond?'checked':'')+' onchange="SF.dropFond=this.checked;render()"> Retirer le fond (fond noir)</label>':''}</div>
+        ${fond?'<label class="chk"><input type="checkbox" '+(f.dropFond?'checked':'')+' onchange="SF.dropFond=this.checked;render()"> Retirer l’image (fond MatchPoint par défaut)</label>':''}</div>
     </div>
     <label style="margin-top:16px">Aperçu</label><div id="sfprev"></div>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" onclick="sfInit();render()">Annuler les changements</button><button class="btn p" ${f.busy?'disabled':''} onclick="sfSave()">${f.busy?'Enregistrement…':'💾 Enregistrer pour tout le club'}</button></div>`
@@ -2452,7 +2453,7 @@ function vSettings(){
       <p class="hint">Le logo et les couleurs de votre club sont gérés par EZ COMM. Contactez-les pour les modifier.</p>`}
   </div>
   <div class="card set"><h2>📱 Cet appareil</h2>
-    <div class="kv"><span>Club</span><b>${esc(c.name)}</b><span>Abonnement</span><b>${exp?'jusqu’au '+exp:'actif'}</b><span>Appareil</span><b>${esc(deviceLabel())}</b><span>Enregistré depuis</span><b>${c.since?new Date(c.since).toLocaleDateString('fr-FR'):'—'}</b></div>
+    <div class="kv"><span>Club</span><b>${esc(c.name)}</b><span>Abonnement</span><b>${exp?'jusqu’au '+exp:'actif'}</b><span>Appareil</span><b>${esc(deviceLabel())}</b><span>Enregistré depuis</span><b>${c.since?new Date(c.since).toLocaleDateString('fr-FR'):'-'}</b></div>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="clubLeave()">⎋ Se déconnecter / changer de club</button>${canInstall()?'<button class="btn" onclick="installApp()">📲 Installer l’appli sur cet appareil</button>':''}</div></div>`:''}
   <div class="card set"><h2>🎨 Apparence</h2>
     <p class="sub">Mode clair, mode sombre (bleu marine), ou automatique selon le réglage de l’appareil. L’écran public reste toujours sombre.</p>
@@ -2466,7 +2467,7 @@ function vSettings(){
 function sfPrev(){
   const el=document.getElementById('sfprev'); if(!el||!SF) return;
   const logo=SF.logo?.data||clubLogo(), fond=SF.dropFond?'':(SF.fond?.data||CLUB?.fond||'');
-  const fondUrl=fond&&!/^(data:|https?:)/.test(fond)?fond:fond;
+  const fondUrl=fond||FOND_MP;
   el.innerHTML=`<div class="pv"><div class="pvside"><div class="pvbrand"><img src="${esc(logo)}" style="${SF.logoInvert?'filter:invert(1)':''}" alt=""><div><b>Tournoi ${esc(SF.short||'…')}</b><i style="color:${esc(SF.c1)}">ORGANISATION</i></div></div>
       <div class="pvnav" style="background:${esc(SF.c1)}">📁 Mes tournois</div><div class="pvnav" style="background:${esc(SF.c2)}">📺 Écran public</div></div>
     <div class="pvscr" style="${fondUrl?`background-image:url('${esc(fondUrl)}')`:''}"><span class="pvlive" style="background:${esc(SF.c2)}">● EN DIRECT</span>
