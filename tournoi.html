@@ -52,6 +52,29 @@ aside .sp{flex:1}
 .mp-txt small{display:block;font-weight:800;letter-spacing:.3em;font-size:.5em;text-transform:uppercase;margin-top:.35em;white-space:nowrap}
 .mp-logo.color{color:#3D54F5;--cork:#DDFB54}.mp-logo.color small{color:#11172B}
 .mp-logo.dark{color:#fff;--cork:#DDFB54}.mp-logo.dark small{color:#c9cfe0}
+/* Page Paramètres */
+.card.set{margin-bottom:16px}
+.card.set h2{margin:0 0 6px}
+.card.set .sub{margin:0 0 12px}
+.setgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.setgrid label,.card.set>label{display:block;font-size:13px;font-weight:600;color:#444;margin:0 0 5px}
+.setgrid input[type=color]{width:56px;height:40px;padding:3px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.chk{display:flex!important;gap:8px;align-items:center;font-weight:400!important;margin-top:8px!important}
+.chk input{width:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px}
+.kv span{color:var(--mut)}
+.about{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;flex-wrap:wrap}
+.pv{display:grid;grid-template-columns:150px 1fr;border-radius:12px;overflow:hidden;border:1px solid var(--line);min-height:180px}
+.pvside{background:#141414;color:#fff;padding:14px 10px;display:flex;flex-direction:column;gap:8px}
+.pvbrand{display:flex;gap:8px;align-items:center}
+.pvbrand img{width:34px;height:34px;object-fit:contain}
+.pvbrand b{font-size:13px;display:block}.pvbrand i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:1px}
+.pvnav{border-radius:8px;padding:7px 9px;font-size:12px;color:#fff}
+.pvscr{background:#050505 center/cover;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.pvpod{display:flex;align-items:flex-end;gap:6px}
+.pvpod div{width:58px;border-radius:6px 6px 0 0;color:#fff;font-weight:900;display:grid;place-items:center;font-size:18px}
+.pvlive{font-size:11px;font-weight:800;color:#fff;padding:4px 9px;border-radius:20px}
+@media(max-width:700px){.setgrid{grid-template-columns:1fr}.pv{grid-template-columns:1fr}.pvside{flex-direction:row;flex-wrap:wrap}}
 .mp-brand{margin-top:12px;padding:12px 6px 0;border-top:1px solid #2a2a2a;font-size:11px;opacity:.85}
 main{padding:30px 38px 80px;max-width:1250px;width:100%}
 h1{font-size:28px;margin:0 0 4px}
@@ -1192,7 +1215,7 @@ function setC(k,v){
   if((k==='format'||k==='pools') && usesPools()) assignPools('snake', true);
   save(); render();
 }
-function go(v){ if(S.ghost && v!=='home'){ toast('Créez d’abord un tournoi'); v='home'; } S.view=v; save(); render(); window.scrollTo(0,0); }
+function go(v){ if(v==='settings') SF=null; if(S.ghost && v!=='home' && v!=='settings'){ toast('Créez d’abord un tournoi'); v='home'; } S.view=v; save(); render(); window.scrollTo(0,0); }
 
 /* ===================== RENDU ===================== */
 const playable = () => S.matches.filter(m=>!m.bye);
@@ -1245,13 +1268,14 @@ function renderApp(){
   document.getElementById('root').innerHTML = `
   <div class="mtop"><img src="${clubLogo()}" alt=""><div class="t"><b>${S.ghost?esc(('Tournoi '+clubShort()).trim()):esc(c.name)}</b><span>${S.ghost?'ORGANISATION':fmtDate(c.date)}</span></div>
     ${canInstall()?'<button onclick="installApp()" title="Installer l’appli">📲</button>':''}
-    ${pinSet()?'<button onclick="lockNow()" title="Verrouiller">🔒</button>':''}<button onclick="go('home')" title="Mes tournois">📁</button>${CLUB?'<button onclick="clubLeave()" title="Se déconnecter du club">⎋</button>':''}
+    ${pinSet()?'<button onclick="lockNow()" title="Verrouiller">🔒</button>':''}<button onclick="go('home')" title="Mes tournois">📁</button><button onclick="go('settings')" title="Paramètres">⚙</button>${CLUB?'<button onclick="clubLeave()" title="Se déconnecter du club">⎋</button>':''}
     ${S.ghost?'':'<button class="mscr" onclick="openScreen()" title="Ouvrir l’écran public">📺</button>'}</div>
   <div class="app ${S.view==='screen'?'with-prev':''}">
     <aside>
       <div class="brand"><img src="${clubLogo()}" alt=""><div><b>${esc(('Tournoi '+clubShort()).trim())}</b><span>ORGANISATION</span></div></div>
       <button class="nav ${S.view==='home'?'on':''}" onclick="go('home')"><span class="n">📁</span>Mes tournois <span class="cnt">${readIdx().length}</span></button>
-      ${S.ghost?'':`<div class="curT" ${S.view==='home'?'style="opacity:.45"':''}><small>Tournoi ouvert</small><b>${esc(c.name)}</b><span>${fmtDate(c.date)}${S.archived?' · archivé':''}</span></div>`}
+      <button class="nav ${S.view==='settings'?'on':''}" onclick="go('settings')"><span class="n">⚙</span>Paramètres</button>
+      ${S.ghost?'':`<div class="curT" ${S.view==='home'||S.view==='settings'?'style="opacity:.45"':''}><small>Tournoi ouvert</small><b>${esc(c.name)}</b><span>${fmtDate(c.date)}${S.archived?' · archivé':''}</span></div>`}
       ${S.ghost?'':steps.map(([k,l],i)=>`<button class="nav ${S.view===k||(k==='teams'&&S.view==='players'&&c.discipline!=='simple')?'on':''} ${done[k]&&S.view!==k?'done':''}" onclick="go('${k}')"><span class="n">${done[k]&&S.view!==k?'✓':i+1}</span>${l}</button>`).join('')}
       <div class="sp"></div>
       <button class="btn-screen" onclick="openScreen()">📺 Ouvrir l’écran public</button>
@@ -1273,12 +1297,13 @@ function renderApp(){
       </div>
       <div class="mp-brand" title="MatchPoint — application de tournois de badminton">${mpLogo('dark')}</div>
     </aside>
-    <main>${({screen:vScreen,home:vHome,config:vConfig,players:vPlayers,teams:vTeams,matches:vMatches,standings:vStandings}[S.view]||vConfig)()}</main>
+    <main>${({screen:vScreen,home:vHome,settings:vSettings,config:vConfig,players:vPlayers,teams:vTeams,matches:vMatches,standings:vStandings}[S.view]||vConfig)()}</main>
   </div>
   ${S.ghost?'':`<nav class="mnav">${steps.map(([k,l])=>`<button class="${S.view===k||(k==='teams'&&S.view==='players'&&c.discipline!=='simple')?'on':''}" onclick="go('${k}')"><i>${({config:'⚙️',players:'👤',teams:'👥',matches:'🏸',standings:'🏆'})[k]}</i>${({config:'Tournoi',players:'Joueurs',teams:c.discipline==='simple'?'Inscrits':'Équipes',matches:'Matchs',standings:'Classements'})[k]}</button>`).join('')}<button class="${S.view==='screen'?'on':''}" onclick="go('screen')"><i>🎛</i>Écran</button></nav>`}`;
   // nouvel onglet (menu, bouton « Générer les matchs », changement de tournoi…) : on repart en haut de la page
   if(S.view!==lastView+'' || S.id!==lastViewId){ window.scrollTo(0,0); lastView=S.view; lastViewId=S.id; }
   syncPreview();
+  if(S.view==='settings') sfPrev();
 }
 let lastView='', lastViewId='';
 
@@ -1494,14 +1519,7 @@ function vHome(){
   <div class="tgrid">${cur.map(card).join('') || `<div class="card empty" style="grid-column:1/-1;padding:40px"><div style="font-size:40px">🏸</div><b style="font-size:18px;color:var(--ink)">${idx.length?'Aucun tournoi en cours':'Aucun tournoi pour l’instant'}</b><br><br><button class="btn p big" onclick="newTournament()">＋ Créer un tournoi</button></div>`}</div>
   <h2 style="margin-top:26px">🗂 Historique <span class="tag">${hist.length}</span></h2>
   <div class="tgrid">${hist.map(card).join('') || '<div class="card empty" style="grid-column:1/-1">Les tournois terminés ou archivés apparaîtront ici.</div>'}</div>
-  <div class="card" style="margin-top:22px"><div class="row between"><div class="row" style="gap:14px">${CLUB?.logo?`<img src="${clubLogo()}" alt="" style="width:46px;height:46px;object-fit:contain;${CLUB.logoInvert===false?'':'filter:invert(1) brightness(.15)'}">`:''}<div><h2 style="margin:0 0 4px">🏸 ${esc(CLUB?.name||'Club')}</h2>
-    <p style="margin:0;font-size:13px;color:var(--mut)">Cet appareil est enregistré avec le code d’accès du club.${CLUB?.expires?` Abonnement jusqu’au <b>${new Date(CLUB.expires+"T12:00").toLocaleDateString("fr-FR")}</b>.`:""}</p></div></div>
-    <button class="btn sm" onclick="clubLeave()" title="Retirer le code de ce club et en taper un autre">🔄 Changer de club</button></div></div>
-  <div class="card" style="margin-top:14px"><div class="row between"><div><h2 style="margin:0 0 4px">🔒 Code de verrouillage de cet appareil</h2>
-    <p style="margin:0;font-size:13px;color:var(--mut)">${pinSet()?'Un code est demandé à l’ouverture de l’appli sur cet appareil. L’écran public reste toujours visible sans code.':'Aucun code : l’appli s’ouvre directement. Chaque appareil (ordinateur, téléphone) choisit son propre code.'}</p></div>
-    <div class="row">${pinSet()
-      ? `<label class="row" style="gap:6px;font-size:13px">Verrouillage auto <select style="width:auto" onchange="pinAuto(this.value)">${[[0,'jamais'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 h']].map(([v,l])=>`<option value="${v}" ${(lsGet(PINK).auto||0)==v?'selected':''}>${l}</option>`).join('')}</select></label><button class="btn sm" onclick="pinChange()">Changer le code</button><button class="btn ghost sm" style="color:#c0392b" onclick="pinRemove()">Retirer</button>`
-      : '<button class="btn k" onclick="pinSetup()">🔒 Définir un code</button>'}</div></div></div>
+  <div class="card" style="margin-top:22px"><div class="row between"><div><h2 style="margin:0 0 4px">⚙ Paramètres</h2><p style="margin:0;font-size:13px;color:var(--mut)">Logo, nom et couleurs du club, cet appareil, code de verrouillage, sauvegardes.</p></div><button class="btn" onclick="go('settings')">Ouvrir les paramètres →</button></div></div>
   <p class="hint" style="margin-top:22px">💡 Les tournois sont enregistrés dans ce navigateur, sur cet ordinateur. Pensez à cliquer régulièrement sur <b>« Sauvegarder tout l’historique »</b> et à ranger le fichier dans votre dossier du club : il permet de tout récupérer sur un autre ordinateur (bouton Importer).</p>`;
 }
 
@@ -2270,6 +2288,94 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 
+/* ---------- Page « Paramètres » ----------
+   Identité du club (enregistrée en ligne pour tous les appareils du club), cet appareil,
+   code de verrouillage, sauvegardes. La configuration des tournois reste dans « Tournoi ». */
+let SF=null;   // brouillon du formulaire « Mon club »
+function sfInit(){ const c=CLUB||{}; SF={name:c.name||'', short:c.short||'', ville:c.ville||'', c1:c.c1||C1(), c2:c.c2||C2(), logoInvert:c.logoInvert!==false, logo:null, fond:null, dropFond:false, busy:false}; }
+function pinCard(){
+  return `<div class="card set"><h2>🔒 Code de verrouillage (facultatif)</h2>
+    <p class="sub">${pinSet()?'Un code est demandé à l’ouverture de l’appli sur cet appareil. L’écran public reste toujours visible sans code.':'Pour empêcher une autre personne d’utiliser l’appli sur cet appareil (téléphone prêté…). Chaque appareil choisit son propre code.'}</p>
+    <div class="row">${pinSet()
+      ? `<label class="row" style="gap:6px;font-size:13px">Verrouillage auto <select style="width:auto" onchange="pinAuto(this.value)">${[[0,'jamais'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 h']].map(([v,l])=>`<option value="${v}" ${(lsGet(PINK).auto||0)==v?'selected':''}>${l}</option>`).join('')}</select></label><button class="btn sm" onclick="pinChange()">Changer le code</button><button class="btn ghost sm" style="color:#c0392b" onclick="pinRemove()">Retirer</button>`
+      : '<button class="btn" onclick="pinSetup()">🔒 Définir un code</button>'}</div></div>`;
+}
+function vSettings(){
+  if(CLUB && !SF) sfInit();
+  const c=CLUB, edit=c && c.canEdit!==false, f=SF||{};
+  const logo=f.logo?.data||clubLogo(), fond=f.dropFond?'':(f.fond?.data||c?.fond||'');
+  const exp=c?.expires?new Date(c.expires+'T12:00').toLocaleDateString('fr-FR'):'';
+  return `<h1>Paramètres</h1><p class="sub">Votre club, cet appareil et vos sauvegardes. Les réglages d’un tournoi (terrains, horaires, format…) sont dans <b>Tournoi</b>.</p>
+  ${c?`<div class="card set"><div class="row between"><h2>🏸 Mon club</h2>${edit?'<span class="tag">Visible sur tous les appareils du club</span>':''}</div>
+    ${edit?`<div class="setgrid">
+      <div><label>Nom du club</label><input type="text" value="${esc(f.name)}" oninput="SF.name=this.value;sfPrev()" maxlength="80"></div>
+      <div><label>Sigle (affiché « Tournoi … »)</label><input type="text" value="${esc(f.short)}" maxlength="6" oninput="SF.short=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');this.value=SF.short;sfPrev()"></div>
+      <div><label>Ville</label><input type="text" value="${esc(f.ville)}" oninput="SF.ville=this.value" maxlength="60"></div>
+      <div class="row" style="gap:18px"><div><label>Couleur principale</label><input type="color" value="${esc(f.c1)}" oninput="SF.c1=this.value;sfPrev()"></div><div><label>Couleur secondaire</label><input type="color" value="${esc(f.c2)}" oninput="SF.c2=this.value;sfPrev()"></div></div>
+      <div><label>Logo du club</label><input type="file" accept="image/*" onchange="sfPick(this,'logo')">
+        <label class="chk"><input type="checkbox" ${f.logoInvert?'checked':''} onchange="SF.logoInvert=this.checked;sfPrev()"> Logo noir/foncé : l’afficher en blanc sur les fonds sombres</label></div>
+      <div><label>Fond de l’écran public</label><input type="file" accept="image/*" onchange="sfPick(this,'fond')">
+        ${fond?'<label class="chk"><input type="checkbox" '+(f.dropFond?'checked':'')+' onchange="SF.dropFond=this.checked;render()"> Retirer le fond (fond noir)</label>':''}</div>
+    </div>
+    <label style="margin-top:16px">Aperçu</label><div id="sfprev"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" onclick="sfInit();render()">Annuler les changements</button><button class="btn p" ${f.busy?'disabled':''} onclick="sfSave()">${f.busy?'Enregistrement…':'💾 Enregistrer pour tout le club'}</button></div>`
+    :`<div class="row" style="gap:14px"><img src="${clubLogo()}" alt="" style="width:54px;height:54px;object-fit:contain;background:#141414;border-radius:12px;padding:6px;${c.logoInvert===false?'':'filter:invert(1)'}"><div><b style="font-size:17px">${esc(c.name)}</b><br><span class="sub">${esc(c.ville||'')}</span></div></div>
+      <p class="hint">Le logo et les couleurs de votre club sont gérés par EZ COMM. Contactez-les pour les modifier.</p>`}
+  </div>
+  <div class="card set"><h2>📱 Cet appareil</h2>
+    <div class="kv"><span>Club</span><b>${esc(c.name)}</b><span>Abonnement</span><b>${exp?'jusqu’au '+exp:'actif'}</b><span>Appareil</span><b>${esc(deviceLabel())}</b><span>Enregistré depuis</span><b>${c.since?new Date(c.since).toLocaleDateString('fr-FR'):'—'}</b></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="clubLeave()">⎋ Se déconnecter / changer de club</button>${canInstall()?'<button class="btn" onclick="installApp()">📲 Installer l’appli sur cet appareil</button>':''}</div></div>`:''}
+  ${pinCard()}
+  <div class="card set"><h2>💾 Sauvegardes</h2>
+    <p class="sub">Les tournois sont enregistrés sur cet appareil. Une sauvegarde régulière permet de tout récupérer sur un autre appareil.</p>
+    <div class="row"><button class="btn" onclick="exportAll()">💾 Sauvegarder tout l’historique</button><button class="btn" onclick="importJSON()">📂 Importer un fichier</button></div></div>
+  <div class="card set about">${mpLogo('color')}<span class="sub">Une application EZ COMM</span></div>`;
+}
+function sfPrev(){
+  const el=document.getElementById('sfprev'); if(!el||!SF) return;
+  const logo=SF.logo?.data||clubLogo(), fond=SF.dropFond?'':(SF.fond?.data||CLUB?.fond||'');
+  const fondUrl=fond&&!/^(data:|https?:)/.test(fond)?fond:fond;
+  el.innerHTML=`<div class="pv"><div class="pvside"><div class="pvbrand"><img src="${esc(logo)}" style="${SF.logoInvert?'filter:invert(1)':''}" alt=""><div><b>Tournoi ${esc(SF.short||'…')}</b><i style="color:${esc(SF.c1)}">ORGANISATION</i></div></div>
+      <div class="pvnav" style="background:${esc(SF.c1)}">📁 Mes tournois</div><div class="pvnav" style="background:${esc(SF.c2)}">📺 Écran public</div></div>
+    <div class="pvscr" style="${fondUrl?`background-image:url('${esc(fondUrl)}')`:''}"><span class="pvlive" style="background:${esc(SF.c2)}">● EN DIRECT</span>
+      <div class="pvpod"><div style="height:46px;background:linear-gradient(${esc(SF.c2)},color-mix(in srgb,${esc(SF.c2)} 62%,#000))">2</div><div style="height:66px;background:linear-gradient(${esc(SF.c1)},color-mix(in srgb,${esc(SF.c1)} 72%,#000))">1</div><div style="height:34px;background:linear-gradient(#5a5a5a,#2d2d2d)">3</div></div></div></div>`;
+}
+/* image réduite et encodée (le logo et le fond sont stockés avec la fiche du club) */
+function sfImg(file,max,type,q,limit){
+  return new Promise((ok,ko)=>{
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ let m=max, data;
+      for(let t=0;t<6;t++){ const W=im.naturalWidth||m, H=im.naturalHeight||m, k=Math.min(1,m/Math.max(W,H));
+        const cv=document.createElement('canvas'); cv.width=Math.round(W*k); cv.height=Math.round(H*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+        data=cv.toDataURL(type,q); if(data.length<=limit) break; m=Math.round(m*.8); q=Math.max(.5,q-.08); }
+      URL.revokeObjectURL(url); data.length<=limit?ok({data}):ko(new Error('Image trop lourde')); };
+    im.onerror=()=>{ URL.revokeObjectURL(url); ko(new Error('Image illisible')); };
+    im.src=url;
+  });
+}
+async function sfPick(inp,kind){
+  const f=inp.files[0]; if(!f) return;
+  try{ SF[kind]=kind==='logo'?await sfImg(f,384,'image/webp',.9,380000):await sfImg(f,1600,'image/jpeg',.78,1100000); if(kind==='fond') SF.dropFond=false; render(); }
+  catch(e){ toast('⚠ '+e.message); }
+}
+async function sfSave(){
+  if(!CLUB||!SF) return;
+  if(!SF.name.trim()) return toast('Indiquez le nom du club');
+  if(SF.short.length<2) return toast('Le sigle doit faire au moins 2 caractères');
+  const data={name:SF.name.trim(), short:SF.short, ville:SF.ville.trim(), c1:SF.c1, c2:SF.c2, logoInvert:SF.logoInvert};
+  if(SF.logo) data.logo=SF.logo.data;
+  if(SF.dropFond) data.fond=''; else if(SF.fond) data.fond=SF.fond.data;
+  SF.busy=true; render();
+  try{
+    const r=await rpc('badz_update_club',{p_club:CLUB.id, p_device:deviceId(), p_data:data});
+    SF.busy=false;
+    if(r.error){ render(); if(['inactive','expired','blocked','removed','unknown'].includes(r.error)) return clubRevoke(r.error);
+      return toast(r.error==='locked'?'Modification bloquée par EZ COMM':r.error==='image'?'Image refusée (trop lourde ?)':'Valeurs incorrectes'); }
+    CLUB={...clubFromServer(r.club), since:CLUB.since}; lsSet(CLUBK,CLUB); applyClub(); sfInit(); render();
+    toast('✓ Club enregistré : les autres appareils le recevront à leur prochaine ouverture');
+  }catch(e){ SF.busy=false; render(); toast('Pas de connexion internet : réessayez plus tard'); }
+}
+
 /* ---------- Code d'accès du club ----------
    Les clubs sont gérés par EZ COMM dans l'espace admin (base Supabase). L'appareil envoie le code
    au serveur, qui renvoie le nom, le logo et les couleurs du club et enregistre l'appareil.
@@ -2303,7 +2409,7 @@ const CLUB_ERR={
   too_many:'Trop d’essais. Patientez 15 minutes avant de réessayer.',
   device:'Appareil non reconnu, réessayez.'
 };
-const clubFromServer = c => ({id:c.id, name:c.name, short:c.short, ville:c.ville, c1:c.c1, c2:c.c2, logo:c.logo, fond:c.fond, logoInvert:c.logoInvert, expires:c.expires});
+const clubFromServer = c => ({id:c.id, name:c.name, short:c.short, ville:c.ville, c1:c.c1, c2:c.c2, logo:c.logo, fond:c.fond, logoInvert:c.logoInvert, expires:c.expires, ver:c.ver||'', canEdit:c.canEdit!==false});
 function showActivation(msg){
   let el=document.getElementById('act');
   if(!el){ el=document.createElement('div'); el.id='act'; el.className='lock-scr act'; document.body.appendChild(el); }
@@ -2333,12 +2439,9 @@ async function clubActivate(code){
 }
 function showWelcome(){
   const el=document.getElementById('act'); if(!el) return render();
-  const askPin = !SCREEN && !pinSet();
   el.innerHTML=`<img src="${clubLogo()}" alt=""><h2>${esc(CLUB.name||'')}</h2>
     <p>✓ Cet appareil est enregistré : le code d’accès ne sera plus demandé.</p>
-    ${askPin?`<p>Pour que personne d’autre ne puisse utiliser l’appli sur cet appareil, vous pouvez aussi choisir un code PIN.</p>
-      <button class="ok" onclick="clubDone(true)">🔒 Choisir un code PIN</button><button class="lnk" onclick="clubDone()">Plus tard</button>`
-    :`<button class="ok" onclick="clubDone()">Commencer</button>`}`;
+    <button class="ok" onclick="clubDone()">Commencer</button>`;
 }
 function clubDone(pin){ document.getElementById('act')?.remove(); render(); if(pin) pinSetup(); }
 function clubRevoke(reason){
@@ -2351,8 +2454,9 @@ async function clubCheck(){
   // abonnement échu : vérifiable même sans réseau
   if(CLUB.expires && CLUB.expires < today) return clubRevoke('expired');
   try{
-    const r=await rpc('badz_check_device',{p_club:CLUB.id, p_device:deviceId()});
+    const r=await rpc('badz_check_device',{p_club:CLUB.id, p_device:deviceId(), p_ver:CLUB.ver||null});
     if(r.error) return clubRevoke(r.error);
+    if(r.same) return;
     const next={...clubFromServer(r.club), since:CLUB.since};
     if(JSON.stringify(next)!==JSON.stringify(CLUB)){ CLUB=next; lsSet(CLUBK,CLUB); applyClub(); render(); }
   }catch(e){ /* pas de réseau : on garde le club enregistré */ }
