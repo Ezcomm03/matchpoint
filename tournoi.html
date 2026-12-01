@@ -302,11 +302,23 @@ table.pilot tr.shown td{background:var(--or-l)}
   .sub{margin-bottom:14px}
   .card{padding:14px;border-radius:12px}
   .g2,.g3,.g4,.estimate{grid-template-columns:1fr 1fr}
-  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .stat{padding:10px 12px}.stat b{font-size:20px}
   .row.between>div:first-child{min-width:0}
-  .toolbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
-  .seg{flex:none}
+  .row.between>.row{width:100%}
+  .simsel{flex:1 1 100%;width:100%;min-width:0;max-width:100%}
+  /* filtres : tout reste visible, sur plusieurs lignes si besoin */
+  .toolbar{flex-wrap:wrap;gap:8px}
+  .seg{flex-wrap:wrap;max-width:100%}
+  .seg button{padding:7px 10px}
+  /* ajout d'équipe : 2 colonnes */
+  .addf{grid-template-columns:1fr 1fr!important}
+  .addf>:first-child{grid-column:1/-1}
+  /* classements : on retire les colonnes de détail (sets, points) */
+  .rank td:nth-child(2){min-width:0}
+  .rank th:nth-child(6),.rank td:nth-child(6),.rank th:nth-child(7),.rank td:nth-child(7){display:none}
+  .rank th,.rank td{padding:7px 4px}
+  .card:has(> .pilot),.card:has(> .rank){overflow-x:auto}
   .matches{grid-template-columns:1fr}
   .m{padding:12px}
   .m .tm .nm{font-size:16px;white-space:normal}
@@ -1668,7 +1680,7 @@ function vTeamsDouble(){
 
   <div class="card" style="border:2px solid var(--or)"><h2>➕ Ajouter une équipe</h2>
     <form onsubmit="event.preventDefault();addTeam()">
-      <div class="grid" style="grid-template-columns:1.1fr 1fr 1fr auto auto;align-items:end">
+      <div class="grid addf" style="grid-template-columns:1.1fr 1fr 1fr auto auto;align-items:end">
         <label class="f"><span>Nom d’équipe <span style="font-weight:400">(facultatif)</span></span><input id="eName" type="text" placeholder="ex : Les Volants Fous" autofocus></label>
         <label class="f">Joueur 1 — prénom nom<input id="eP1" type="text" placeholder="ex : Marie Dupont"></label>
         <label class="f">Joueur 2 — prénom nom<input id="eP2" type="text" placeholder="ex : Paul Martin"></label>
