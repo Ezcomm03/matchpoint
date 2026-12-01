@@ -8,7 +8,7 @@ d'accès, son logo et ses couleurs.
 
 ## Utiliser l'appli
 
-Ouvrir **https://ezcomm03.github.io/tournoi-bbc/**
+Ouvrir **https://ezcomm03.github.io/matchpoint/**
 
 - **Android (Chrome)** : menu ⋮ → « Installer l'application »
 - **iPhone / iPad (Safari)** : Partager → « Sur l'écran d'accueil »
