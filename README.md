@@ -6,7 +6,7 @@ classements et écran public pour la salle.
 
 ## Utiliser l'appli
 
-Ouvrir l'adresse GitHub Pages du dépôt (`https://<compte>.github.io/<dépôt>/`).
+Ouvrir **https://ezcomm03.github.io/tournoi-bbc/**
 
 - **Android (Chrome)** : menu ⋮ → « Installer l'application »
 - **iPhone / iPad (Safari)** : Partager → « Sur l'écran d'accueil »
