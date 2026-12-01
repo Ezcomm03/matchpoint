@@ -229,6 +229,8 @@ table.pilot tr.shown td{background:var(--or-l)}
 .lock-scr.act .act-in{background:#0b1020;border-color:#2b3566}
 .lock-scr.act .act-in:focus{border-color:#3D54F5}
 .act-brand{font-size:21px;margin-bottom:8px}
+.act-admin{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));font-size:12px;color:#7c86b0;text-decoration:none;padding:6px 10px;border-radius:8px}
+.act-admin:hover{color:#fff;background:rgba(255,255,255,.08)}
 .lock-scr.act form{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;max-width:330px}
 .act-in{width:100%;font-size:21px;text-align:center;letter-spacing:2px;padding:14px;border-radius:12px;border:2px solid #444;background:#111;color:#fff;text-transform:uppercase;font-weight:700}
 .act-in:focus{outline:none;border-color:var(--or)}
@@ -2309,7 +2311,8 @@ function showActivation(msg){
       <input name="code" class="act-in" placeholder="Ex : BBC-123" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button class="ok" type="submit">Valider</button>
     </form>
-    <p class="act-err" id="acterr"></p>`;
+    <p class="act-err" id="acterr"></p>
+    <a class="act-admin" href="admin.html" title="Réservé à EZ COMM">🔐 Espace admin</a>`;
   setTimeout(()=>el.querySelector('input')?.focus(),60);
 }
 async function clubActivate(code){
