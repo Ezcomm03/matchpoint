@@ -6,21 +6,23 @@
 <meta name="robots" content="noindex">
 <title>MatchPoint — Admin EZ COMM</title>
 <link rel="icon" href="assets/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{--ink:#0A1222;--navy:#173A66;--lime:#C6F432;--mut:#64748b;--line:#e2e8f0;--bg:#f4f6fa;--ok:#15803d;--err:#c0392b;--warn:#b45309}
+:root{--ink:#11172B;--navy:#1f2a6b;--blue:#3D54F5;--lime:#DDFB54;--mut:#64748b;--line:#e2e8f0;--bg:#F5F7FC;--ok:#15803d;--err:#c0392b;--warn:#b45309}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
-header{background:linear-gradient(120deg,var(--navy),var(--ink));color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+header{background:var(--ink);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
 header h1{margin:0;font-size:19px;display:flex;align-items:center;gap:10px}
-header h1 img{width:34px;border-radius:8px}
+header h1 .adm{font-size:13px;font-weight:600;color:#9aa3c7;border-left:1px solid #2b3566;padding-left:14px;margin-left:4px}
 header small{color:#9fb3cc;font-weight:400;font-size:13px}
 main{max-width:1080px;margin:0 auto;padding:22px 16px 60px}
 h2{font-size:18px;margin:0}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
 .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
 .btn:hover{filter:brightness(.96)}
-.btn.k{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.k{background:var(--blue);color:#fff;border-color:var(--blue)}
 .btn.lime{background:var(--lime);border-color:var(--lime)}
 .btn.red{color:var(--err)}
 .btn.sm{padding:6px 11px;font-size:13px}
@@ -57,7 +59,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
 th{font-size:12px;color:var(--mut);font-weight:600}
 .login{max-width:400px;margin:40px auto;text-align:center}
-.login img{width:96px;border-radius:22px}
+.login .mp-logo{font-size:19px;margin:6px 0 4px}
+/* Logo MatchPoint (volant + nom + signature) — palette : bleu #3D54F5, citron #DDFB54, marine #11172B, clair #F5F7FC */
+.mp-logo{display:inline-flex;align-items:center;gap:.5em;line-height:1;text-align:left}
+.mp-mark{height:2.7em;width:auto;flex:none}
+.mp-txt b{display:block;font-family:Outfit,system-ui,sans-serif;font-weight:800;font-style:italic;letter-spacing:-.03em;font-size:1.75em}
+.mp-txt small{display:block;font-weight:800;letter-spacing:.3em;font-size:.5em;text-transform:uppercase;margin-top:.35em;white-space:nowrap}
+.mp-logo.color{color:#3D54F5;--cork:#DDFB54}.mp-logo.color small{color:#11172B}
+.mp-logo.dark{color:#fff;--cork:#DDFB54}.mp-logo.dark small{color:#c9cfe0}
 .login form{display:flex;flex-direction:column;gap:10px;text-align:left;margin-top:18px}
 .pwbox{position:relative}
 .pwbox input{padding-right:46px}
@@ -80,7 +89,7 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 </style>
 </head>
 <body>
-<header><h1><img src="assets/matchpoint.svg" alt="">MatchPoint · Espace admin <small>EZ COMM</small></h1><div id="hdr"></div></header>
+<header><h1><span style="font-size:13px">${0}</span><span class="adm">Espace admin · EZ COMM</span></h1><div id="hdr"></div></header>
 <main id="app"></main>
 <script>
 'use strict';
@@ -88,6 +97,9 @@ th{font-size:12px;color:var(--mut);font-weight:600}
    Les données sont dans la base Supabase de MatchPoint ; seuls les comptes admin peuvent les lire ou les modifier. */
 const SUPA_URL='https://lpsmhdayeyientehymft.supabase.co', SUPA_KEY='sb_publishable_ag5wEU6KM1FgfcWnGQ58mw_vo6xzGyk';
 const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+const MP_MARK=`<svg class="mp-mark" viewBox="-8 -8 309 263" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="12" stroke-linejoin="round"><path d="M6 9 L80 6 L106 169 L82 169 Z"/><path d="M110 6 L126 6 L146 38 L166 6 L182 6 L166 169 L126 169 Z"/><path d="M287 9 L213 6 L187 169 L211 169 Z"/></g><path d="M96 190 H190 V196 A47 50 0 0 1 96 196 Z" fill="var(--cork,currentColor)"/></svg>`;
+const mpLogo = (cls='') => `<span class="mp-logo ${cls}">${MP_MARK}<span class="mp-txt"><b>MatchPoint</b><small>Tournois de badminton</small></span></span>`;
+document.querySelector('header h1 span').innerHTML=mpLogo('dark');
 let USER=null, CLUBS=null, flash=null, filter='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -146,7 +158,7 @@ async function refresh(){
 function render(){
   $('#hdr').innerHTML=USER?`<div class="row"><small style="color:#9fb3cc">${esc(USER.email)}</small><button class="btn sm" onclick="logout()">Se déconnecter</button></div>`:'';
   const m=flash?`<div class="msg ${flash[0]}">${flash[1]}</div>`:'';
-  if(!USER) return $('#app').innerHTML=`<div class="login card"><img src="assets/matchpoint.svg" alt=""><h2 style="margin-top:12px">Espace admin MatchPoint</h2>
+  if(!USER) return $('#app').innerHTML=`<div class="login card">${mpLogo('color')}<h2 style="margin-top:14px">Espace admin</h2>
     <p class="hint">Réservé à EZ COMM</p>${m}
     <form onsubmit="login(event)"><label class="f">E-mail</label><input type="email" id="em" autocomplete="username" required>
       <label class="f">Mot de passe</label><div class="pwbox"><input type="password" id="pw" autocomplete="current-password" required><button type="button" class="eye" onclick="togglePw(this)" title="Afficher le mot de passe" aria-label="Afficher le mot de passe">👁</button></div>

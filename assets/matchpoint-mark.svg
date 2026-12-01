@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 309 263">
+  <!-- MatchPoint : volant stylisé (3 plumes + bouchon). Couleur = currentColor (plumes) et --cork (bouchon). -->
+  <g fill="currentColor" stroke="currentColor" stroke-width="12" stroke-linejoin="round">
+    <path d="M6 9 L80 6 L106 169 L82 169 Z"/>
+    <path d="M110 6 L126 6 L146 38 L166 6 L182 6 L166 169 L126 169 Z"/>
+    <path d="M287 9 L213 6 L187 169 L211 169 Z"/>
+  </g>
+  <path d="M96 190 H190 V196 A47 50 0 0 1 96 196 Z" fill="var(--cork, currentColor)"/>
+</svg>

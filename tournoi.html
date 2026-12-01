@@ -6,6 +6,8 @@
 <title>MatchPoint</title>
 <link rel="icon" href="assets/icon-32.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="theme-color" content="#141414">
 <meta name="mobile-web-app-capable" content="yes">
@@ -43,10 +45,14 @@ aside .sp{flex:1}
 .aside-tools{display:flex;gap:6px;margin-top:8px}
 .aside-tools button{flex:1;background:#262626;border:0;color:#ccc;border-radius:8px;padding:8px 4px;font-size:12px;cursor:pointer}
 .aside-tools button:hover{background:#333;color:#fff}
-.mp-brand{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 6px 0;border-top:1px solid #2a2a2a;opacity:.8}
-.mp-brand img{width:30px;height:30px;border-radius:8px}
-.mp-brand b{display:block;font-size:13px;color:#fff;letter-spacing:.2px}
-.mp-brand small{display:block;font-size:10.5px;color:#8a8a8a}
+/* Logo MatchPoint (volant + nom + signature) — palette : bleu #3D54F5, citron #DDFB54, marine #11172B, clair #F5F7FC */
+.mp-logo{display:inline-flex;align-items:center;gap:.5em;line-height:1;text-align:left}
+.mp-mark{height:2.7em;width:auto;flex:none}
+.mp-txt b{display:block;font-family:Outfit,system-ui,sans-serif;font-weight:800;font-style:italic;letter-spacing:-.03em;font-size:1.75em}
+.mp-txt small{display:block;font-weight:800;letter-spacing:.3em;font-size:.5em;text-transform:uppercase;margin-top:.35em;white-space:nowrap}
+.mp-logo.color{color:#3D54F5;--cork:#DDFB54}.mp-logo.color small{color:#11172B}
+.mp-logo.dark{color:#fff;--cork:#DDFB54}.mp-logo.dark small{color:#c9cfe0}
+.mp-brand{margin-top:12px;padding:12px 6px 0;border-top:1px solid #2a2a2a;font-size:11px;opacity:.85}
 main{padding:30px 38px 80px;max-width:1250px;width:100%}
 h1{font-size:28px;margin:0 0 4px}
 .sub{color:var(--mut);margin:0 0 24px}
@@ -218,10 +224,11 @@ table.pilot tr.shown td{background:var(--or-l)}
 .pin-pad button.ghost{background:none;font-size:15px}
 .lock-scr .lnk{background:none;border:0;color:#999;text-decoration:underline;cursor:pointer;font-size:13px}
 .lock-scr .ok{background:var(--or);color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:700;font-size:16px;cursor:pointer}
-.lock-scr.act{z-index:210;background:radial-gradient(circle at 50% 25%,#173A66,#0A1222 65%)}
-.lock-scr.act .ok{background:#C6F432;color:#0A1222}
-.lock-scr.act .act-in:focus{border-color:#C6F432}
-.act-logo{width:110px!important;filter:none!important;border-radius:24px}
+.lock-scr.act{z-index:210;background:radial-gradient(circle at 50% 20%,#1f2a6b,#11172B 62%)}
+.lock-scr.act .ok{background:#DDFB54;color:#11172B}
+.lock-scr.act .act-in{background:#0b1020;border-color:#2b3566}
+.lock-scr.act .act-in:focus{border-color:#3D54F5}
+.act-brand{font-size:21px;margin-bottom:8px}
 .lock-scr.act form{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;max-width:330px}
 .act-in{width:100%;font-size:21px;text-align:center;letter-spacing:2px;padding:14px;border-radius:12px;border:2px solid #444;background:#111;color:#fff;text-transform:uppercase;font-weight:700}
 .act-in:focus{outline:none;border-color:var(--or)}
@@ -483,6 +490,9 @@ const IDX = 'bbc-tournois-index', ACT = 'bbc-tournoi-actif', TK = id => 'bbc-tou
 const lsGet = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
 /* Club de cet appareil (enregistré avec le code d'accès) : nom, logo, couleurs */
+/* Logo MatchPoint (dessin vectoriel du volant + nom) */
+const MP_MARK=`<svg class="mp-mark" viewBox="-8 -8 309 263" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="12" stroke-linejoin="round"><path d="M6 9 L80 6 L106 169 L82 169 Z"/><path d="M110 6 L126 6 L146 38 L166 6 L182 6 L166 169 L126 169 Z"/><path d="M287 9 L213 6 L187 169 L211 169 Z"/></g><path d="M96 190 H190 V196 A47 50 0 0 1 96 196 Z" fill="var(--cork,currentColor)"/></svg>`;
+const mpLogo = (cls='') => `<span class="mp-logo ${cls}">${MP_MARK}<span class="mp-txt"><b>MatchPoint</b><small>Tournois de badminton</small></span></span>`;
 const CLUBK='bbc-club';
 let CLUB=lsGet(CLUBK);
 if(CLUB && !CLUB.id) CLUB=null;   // ancien format (avant Supabase) : le code sera redemandé
@@ -1257,7 +1267,7 @@ function renderApp(){
         <button onclick="importJSON()" title="Charger un tournoi depuis un fichier">📂 Importer</button>
         <button onclick="newTournament()" title="Créer un nouveau tournoi (l’actuel reste dans Mes tournois)">✨ Nouveau</button>
       </div>
-      <div class="mp-brand" title="MatchPoint — application de tournois de badminton"><img src="assets/matchpoint.svg" alt=""><span><b>MatchPoint</b><small>Tournois de badminton</small></span></div>
+      <div class="mp-brand" title="MatchPoint — application de tournois de badminton">${mpLogo('dark')}</div>
     </aside>
     <main>${({screen:vScreen,home:vHome,config:vConfig,players:vPlayers,teams:vTeams,matches:vMatches,standings:vStandings}[S.view]||vConfig)()}</main>
   </div>
@@ -2293,7 +2303,7 @@ const clubFromServer = c => ({id:c.id, name:c.name, short:c.short, ville:c.ville
 function showActivation(msg){
   let el=document.getElementById('act');
   if(!el){ el=document.createElement('div'); el.id='act'; el.className='lock-scr act'; document.body.appendChild(el); }
-  el.innerHTML=`<img class="act-logo" src="assets/matchpoint.svg" alt="MatchPoint"><h2>Bienvenue sur MatchPoint</h2>
+  el.innerHTML=`<div class="act-brand">${mpLogo('dark')}</div><h2>Bienvenue</h2>
     <p>${msg||'Entrez le code d’accès de votre club pour enregistrer cet appareil.'}</p>
     <form onsubmit="event.preventDefault();clubActivate(this.code.value)">
       <input name="code" class="act-in" placeholder="Ex : BBC-123" autocomplete="off" autocapitalize="characters" spellcheck="false">
