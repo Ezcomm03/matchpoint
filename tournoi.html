@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tournoi BBC</title>
+<title>Tournoi</title>
 <link rel="icon" href="assets/icon-32.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -11,13 +11,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tournoi BBC">
+<meta name="apple-mobile-web-app-title" content="Tournoi">
 <style>
 :root{
-  --or:#F28C00; --or-d:#d27800; --or-l:#fff3e2;
-  --pink:#E0197D; --pink-d:#a3125b;
+  --or:#F28C00; --or-d:color-mix(in srgb,var(--or) 84%,#000); --or-l:color-mix(in srgb,var(--or) 11%,#fff);
+  --pink:#E0197D; --pink-d:color-mix(in srgb,var(--pink) 72%,#000);
+  --logo-f:invert(1); --bg-img:none;
   --ink:#141414; --mut:#6b6b6b; --line:#e7e4df;
-  --bg:#f5f3ef; --card:#fff; --ok:#1f9d55; --ok-l:#e6f6ec; --live:#E0197D;
+  --bg:#f5f3ef; --card:#fff; --ok:#1f9d55; --ok-l:#e6f6ec; --live:var(--pink);
   --r:14px;
 }
 *{box-sizing:border-box}
@@ -27,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
 aside{background:var(--ink);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
 aside .brand{display:flex;align-items:center;gap:12px;margin:0 6px 22px}
-aside .brand img{width:44px;filter:invert(1)}
+aside .brand img{width:44px;filter:var(--logo-f)}
 aside .brand b{display:block;font-size:17px;letter-spacing:.3px}
 aside .brand span{font-size:12px;color:var(--or);font-weight:700;letter-spacing:1.5px}
 .nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;cursor:pointer;color:#cfcfcf;border:0;background:none;text-align:left;width:100%}
@@ -152,14 +153,14 @@ td input,td select{padding:6px 8px}
 .stab.add{background:none;border-style:dashed;color:var(--pink)}
 #edSlot{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25);user-select:none}
 /* écran public dessiné dans l'éditeur : mêmes règles que body.screen, à taille fixe */
-.edScr{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;--u:12.8px;color:#fff;font-size:calc(1.25*var(--u));background:#050505 url(assets/fond-ecran.jpg) center/cover;overflow:hidden;pointer-events:none}
+.edScr{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;--u:12.8px;color:#fff;font-size:calc(1.25*var(--u));background:#050505 var(--bg-img) center/cover;overflow:hidden;pointer-events:none}
 .edScr::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.82));z-index:0}
 .edScr .scr{width:1280px;height:720px}
 .edScr th{text-transform:none;letter-spacing:0}
 #ovl{position:absolute;z-index:5}
 .ow{position:absolute;border:2px dashed rgba(255,255,255,.55);border-radius:8px;cursor:grab;touch-action:none;transition:left .3s cubic-bezier(.2,.8,.2,1),top .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),border-color .15s,background .15s}
-.ow:hover{border:2px solid var(--or);background:rgba(242,140,0,.10)}
-.ow.drag{cursor:grabbing;transition:none;z-index:99!important;border:2px solid var(--or);background:rgba(242,140,0,.25);box-shadow:0 12px 30px rgba(0,0,0,.5);transform:scale(1.02)}
+.ow:hover{border:2px solid var(--or);background:color-mix(in srgb,var(--or) 10%,transparent)}
+.ow.drag{cursor:grabbing;transition:none;z-index:99!important;border:2px solid var(--or);background:color-mix(in srgb,var(--or) 25%,transparent);box-shadow:0 12px 30px rgba(0,0,0,.5);transform:scale(1.02)}
 #ovl.dragging .ow:not(.drag){animation:wiggle .35s ease-in-out infinite alternate}
 @keyframes wiggle{from{transform:rotate(-.4deg)}to{transform:rotate(.4deg)}}
 .edScr .scr-b.free>.panel{transition:left .3s cubic-bezier(.2,.8,.2,1),top .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
@@ -186,7 +187,7 @@ table.pilot tr.shown td{background:var(--or-l)}
 .blk{font-size:12px;color:#b03a2e;background:#fdecea;border-radius:6px;padding:4px 8px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Verrouillage par code */
 .lock-scr{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 25%,#3a1028,#0a0a0a 65%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}
-.lock-scr img{width:84px;filter:invert(1)}
+.lock-scr img{width:84px;filter:var(--logo-f)}
 .lock-scr h2{margin:0;font-size:22px}
 .lock-scr p{margin:0;color:#bbb;font-size:14px;max-width:320px}
 .pin-dots{display:flex;gap:14px;height:20px}
@@ -200,6 +201,13 @@ table.pilot tr.shown td{background:var(--or-l)}
 .pin-pad button.ghost{background:none;font-size:15px}
 .lock-scr .lnk{background:none;border:0;color:#999;text-decoration:underline;cursor:pointer;font-size:13px}
 .lock-scr .ok{background:var(--or);color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:700;font-size:16px;cursor:pointer}
+.act{z-index:210}
+.act-ic{font-size:58px}
+.act form{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;max-width:330px}
+.act-in{width:100%;font-size:21px;text-align:center;letter-spacing:2px;padding:14px;border-radius:12px;border:2px solid #444;background:#111;color:#fff;text-transform:uppercase;font-weight:700}
+.act-in:focus{outline:none;border-color:var(--or)}
+.act-in.err{animation:shake .4s;border-color:#e74c3c}
+.act-err{color:#ff9a9a!important;min-height:18px}
 .btn-lock{background:#262626;border:0;color:#ccc;border-radius:8px;padding:8px;font-size:12px;cursor:pointer;margin-top:6px;width:100%}
 .btn-lock:hover{background:#333;color:#fff}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:99;animation:t .25s}
@@ -227,7 +235,7 @@ table.pilot tr.shown td{background:var(--or-l)}
   aside{display:none}
   main{padding:14px 12px calc(84px + env(safe-area-inset-bottom));max-width:100%}
   .mtop{display:flex;position:sticky;top:0;z-index:40;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-  .mtop img{width:30px;filter:invert(1)}
+  .mtop img{width:30px;filter:var(--logo-f)}
   .mtop .t{flex:1;min-width:0;line-height:1.15}
   .mtop .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mtop .t span{font-size:11px;color:var(--or);font-weight:700;letter-spacing:.5px}
@@ -237,7 +245,7 @@ table.pilot tr.shown td{background:var(--or-l)}
   .mnav button{flex:1;background:none;border:0;color:#aaa;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;padding:5px 2px;border-radius:10px;cursor:pointer}
   .mnav button i{font-style:normal;font-size:20px;line-height:1}
   .mnav button.on{color:#fff;background:#2a2a2a}
-  .mnav button.on i{filter:drop-shadow(0 0 6px rgba(242,140,0,.8))}
+  .mnav button.on i{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--or) 80%,transparent))}
   h1{font-size:22px}
   .sub{margin-bottom:14px}
   .card{padding:14px;border-radius:12px}
@@ -272,11 +280,11 @@ table.pilot tr.shown td{background:var(--or-l)}
 }
 
 /* ============ ÉCRAN PUBLIC ============ */
-body.screen{--u:min(1vw,1.78vh);background:#050505 url(assets/fond-ecran.jpg) center/cover fixed;color:#fff;overflow:hidden;font-size:calc(1.25*var(--u))}
+body.screen{--u:min(1vw,1.78vh);background:#050505 var(--bg-img) center/cover fixed;color:#fff;overflow:hidden;font-size:calc(1.25*var(--u))}
 body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.82));z-index:0}
 .scr{position:relative;z-index:1;height:100vh;width:100vw;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding:calc(1.6*var(--u)) calc(2.2*var(--u));gap:calc(1.4*var(--u))}
 .scr-h{display:flex;align-items:center;gap:calc(1.4*var(--u))}
-.scr-h img{height:calc(5.2*var(--u));filter:invert(1) drop-shadow(0 0 calc(1*var(--u)) rgba(224,25,125,.6))}
+.scr-h img{height:calc(5.2*var(--u));filter:var(--logo-f) drop-shadow(0 0 calc(1*var(--u)) color-mix(in srgb,var(--pink) 60%,transparent))}
 .scr-h .tt{flex:1}
 .scr-h .tt b{font-size:calc(2.6*var(--u));display:block;line-height:1.1;text-transform:uppercase;letter-spacing:calc(.1*var(--u))}
 .scr-h .tt span{color:var(--or);font-weight:700;font-size:calc(1.2*var(--u));letter-spacing:calc(.2*var(--u));text-transform:uppercase}
@@ -326,7 +334,7 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .courts.dense .crt .pl .s i{min-width:calc(1.8*var(--u))}
 .courts.c1{grid-template-columns:1fr}
 .crt{min-width:0;min-height:0;overflow:hidden;justify-content:safe center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:calc(1*var(--u));padding:calc(.9*var(--u)) calc(1.1*var(--u));display:flex;flex-direction:column;gap:calc(.4*var(--u))}
-.crt.live{border-color:var(--pink);background:linear-gradient(135deg,rgba(224,25,125,.25),rgba(224,25,125,.05))}
+.crt.live{border-color:var(--pink);background:linear-gradient(135deg,color-mix(in srgb,var(--pink) 25%,transparent),color-mix(in srgb,var(--pink) 5%,transparent))}
 .crt .hd{display:flex;justify-content:space-between;align-items:center;font-size:calc(.95*var(--u));font-weight:700;text-transform:uppercase;letter-spacing:calc(.1*var(--u))}
 .crt .hd{gap:calc(.6*var(--u))}
 .crt .hd .cn{background:var(--or);padding:calc(.15*var(--u)) calc(.7*var(--u));border-radius:calc(.4*var(--u));white-space:nowrap;flex:none}
@@ -384,7 +392,7 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .scr-f .late{background:var(--or);color:#fff;font-weight:700;padding:calc(.15*var(--u)) calc(.6*var(--u));border-radius:calc(.4*var(--u));margin-left:calc(.4*var(--u))}
 /* Cérémonie de fin */
 .cele{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(2*var(--u)) calc(3*var(--u)) 0;
-  background:radial-gradient(ellipse at 50% 30%,rgba(242,140,0,.35),transparent 55%),linear-gradient(180deg,rgba(10,0,8,.92),rgba(0,0,0,.97));animation:celeIn 1s ease-out}
+  background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--or) 35%,transparent),transparent 55%),linear-gradient(180deg,rgba(10,0,8,.92),rgba(0,0,0,.97));animation:celeIn 1s ease-out}
 @keyframes celeIn{from{opacity:0;transform:scale(1.05)}}
 .c-top{text-align:center;display:flex;flex-direction:column;align-items:center}
 .c-cup{font-size:calc(9*var(--u));line-height:1;filter:drop-shadow(0 0 calc(2*var(--u)) rgba(255,200,60,.8));animation:cup 2.4s ease-in-out infinite}
@@ -403,8 +411,8 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .pb{border-radius:calc(.8*var(--u)) calc(.8*var(--u)) 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:calc(.8*var(--u));box-shadow:inset 0 calc(.4*var(--u)) 0 rgba(255,255,255,.25)}
 .pb .md{font-size:calc(3.2*var(--u));line-height:1}
 .pb b{font-size:calc(3.6*var(--u));font-weight:900;color:rgba(255,255,255,.9)}
-.pc.r1 .pb{height:calc(11.5*var(--u));background:linear-gradient(180deg,#F28C00,#b35f00)}
-.pc.r2 .pb{height:calc(8.5*var(--u));background:linear-gradient(180deg,#E0197D,#8f0f50)}
+.pc.r1 .pb{height:calc(11.5*var(--u));background:linear-gradient(180deg,var(--or),color-mix(in srgb,var(--or) 72%,#000))}
+.pc.r2 .pb{height:calc(8.5*var(--u));background:linear-gradient(180deg,var(--pink),color-mix(in srgb,var(--pink) 62%,#000))}
 .pc.r3 .pb{height:calc(6.2*var(--u));background:linear-gradient(180deg,#5a5a5a,#2d2d2d)}
 .figs{display:flex;justify-content:center;align-items:flex-end;gap:calc(.6*var(--u));height:calc(17*var(--u));margin-bottom:calc(-.2*var(--u))}
 .fw{height:100%;display:flex;flex-direction:column;align-items:center;min-width:0}
@@ -445,7 +453,7 @@ const nowMin = () => { const d = new Date(); return d.getHours()*60+d.getMinutes
 
 function defaultState(){
   return {
-    config:{ name:'Tournoi du BBC', date:today, start:'09:00', courts:4, duration:20, pause:5,
+    config:{ name:defaultTName(), date:today, start:'09:00', courts:4, duration:20, pause:5,
       discipline:'double', format:'poolsko', pools:2, qualifiers:2, bestOf:1, pointsSet:21, winPts:2,
       teamMode:'balanced', thirdPlace:true, tiebreak:'ga' },
     players:[], teams:[], matches:[], generated:false, view:'config'
@@ -455,6 +463,21 @@ function defaultState(){
 const IDX = 'bbc-tournois-index', ACT = 'bbc-tournoi-actif', TK = id => 'bbc-tournoi-'+id;
 const lsGet = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
+/* Club de cet appareil (enregistré avec le code d'accès) : nom, logo, couleurs */
+const CLUBK='bbc-club';
+let CLUB=lsGet(CLUBK);
+const clubShort = () => CLUB?.short || '';
+const clubLogo = () => CLUB?.logo || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const C1 = () => CLUB?.c1 || '#F28C00', C2 = () => CLUB?.c2 || '#E0197D';
+const defaultTName = () => CLUB?.short ? 'Tournoi du '+CLUB.short : 'Nouveau tournoi';
+function applyClub(){
+  const st=document.documentElement.style, c=CLUB||{};
+  c.c1 ? st.setProperty('--or',c.c1) : st.removeProperty('--or');
+  c.c2 ? st.setProperty('--pink',c.c2) : st.removeProperty('--pink');
+  st.setProperty('--logo-f', c.logoInvert===false ? 'brightness(1)' : 'invert(1)');
+  st.setProperty('--bg-img', c.fond ? 'url("'+c.fond+'")' : 'none');
+  if(!SCREEN) document.title = ('Tournoi '+clubShort()).trim();
+}
 function readIdx(){ return lsGet(IDX) || []; }
 function fix(d){ const b=defaultState(); d.config={...b.config, ...d.config}; d.id=d.id||uid(); d.created=d.created||Date.now(); return d; }
 function load(){
@@ -939,7 +962,7 @@ function exportJSON(id){
 }
 function exportAll(){
   const all = readIdx().map(e=>lsGet(TK(e.id))).filter(Boolean);
-  download({type:'bbc-historique', exported:Date.now(), tournois:all}, 'historique_tournois_BBC_'+today);
+  download({type:'bbc-historique', exported:Date.now(), tournois:all}, 'historique_tournois_'+(clubShort()||'club')+'_'+today);
   toast(all.length+' tournoi(s) sauvegardé(s) dans un seul fichier');
 }
 function importJSON(){
@@ -1079,13 +1102,13 @@ function renderApp(){
   const done={config:true, players:S.players.length>=2, teams:S.teams.length>=2, matches:S.generated && playable().every(m=>m.status==='done'), standings:false};
   document.title = (c.name||'Tournoi')+' — Organisation';
   document.getElementById('root').innerHTML = `
-  <div class="mtop"><img src="assets/logo.webp" alt=""><div class="t"><b>${S.ghost?'Tournoi BBC':esc(c.name)}</b><span>${S.ghost?'ORGANISATION':fmtDate(c.date)}</span></div>
+  <div class="mtop"><img src="${clubLogo()}" alt=""><div class="t"><b>${S.ghost?esc(('Tournoi '+clubShort()).trim()):esc(c.name)}</b><span>${S.ghost?'ORGANISATION':fmtDate(c.date)}</span></div>
     ${canInstall()?'<button onclick="installApp()" title="Installer l’appli">📲</button>':''}
     ${pinSet()?'<button onclick="lockNow()" title="Verrouiller">🔒</button>':''}<button onclick="go('home')" title="Mes tournois">📁</button>
     ${S.ghost?'':'<button class="mscr" onclick="openScreen()" title="Ouvrir l’écran public">📺</button>'}</div>
   <div class="app ${S.view==='screen'?'with-prev':''}">
     <aside>
-      <div class="brand"><img src="assets/logo.webp" alt=""><div><b>Tournoi BBC</b><span>ORGANISATION</span></div></div>
+      <div class="brand"><img src="${clubLogo()}" alt=""><div><b>${esc(('Tournoi '+clubShort()).trim())}</b><span>ORGANISATION</span></div></div>
       <button class="nav ${S.view==='home'?'on':''}" onclick="go('home')"><span class="n">📁</span>Mes tournois <span class="cnt">${readIdx().length}</span></button>
       ${S.ghost?'':`<div class="curT" ${S.view==='home'?'style="opacity:.45"':''}><small>Tournoi ouvert</small><b>${esc(c.name)}</b><span>${fmtDate(c.date)}${S.archived?' · archivé':''}</span></div>`}
       ${S.ghost?'':steps.map(([k,l],i)=>`<button class="nav ${S.view===k||(k==='teams'&&S.view==='players'&&c.discipline!=='simple')?'on':''} ${done[k]&&S.view!==k?'done':''}" onclick="go('${k}')"><span class="n">${done[k]&&S.view!==k?'✓':i+1}</span>${l}</button>`).join('')}
@@ -1328,7 +1351,10 @@ function vHome(){
   <div class="tgrid">${cur.map(card).join('') || `<div class="card empty" style="grid-column:1/-1;padding:40px"><div style="font-size:40px">🏸</div><b style="font-size:18px;color:var(--ink)">${idx.length?'Aucun tournoi en cours':'Aucun tournoi pour l’instant'}</b><br><br><button class="btn p big" onclick="newTournament()">＋ Créer un tournoi</button></div>`}</div>
   <h2 style="margin-top:26px">🗂 Historique <span class="tag">${hist.length}</span></h2>
   <div class="tgrid">${hist.map(card).join('') || '<div class="card empty" style="grid-column:1/-1">Les tournois terminés ou archivés apparaîtront ici.</div>'}</div>
-  <div class="card" style="margin-top:22px"><div class="row between"><div><h2 style="margin:0 0 4px">🔒 Code de verrouillage de cet appareil</h2>
+  <div class="card" style="margin-top:22px"><div class="row between"><div class="row" style="gap:14px">${CLUB?.logo?`<img src="${clubLogo()}" alt="" style="width:46px;height:46px;object-fit:contain;${CLUB.logoInvert===false?'':'filter:invert(1) brightness(.15)'}">`:''}<div><h2 style="margin:0 0 4px">🏸 ${esc(CLUB?.name||'Club')}</h2>
+    <p style="margin:0;font-size:13px;color:var(--mut)">Cet appareil est enregistré avec le code d’accès du club.</p></div></div>
+    <button class="btn ghost sm" onclick="clubLeave()">Retirer le code d’accès de cet appareil</button></div></div>
+  <div class="card" style="margin-top:14px"><div class="row between"><div><h2 style="margin:0 0 4px">🔒 Code de verrouillage de cet appareil</h2>
     <p style="margin:0;font-size:13px;color:var(--mut)">${pinSet()?'Un code est demandé à l’ouverture de l’appli sur cet appareil. L’écran public reste toujours visible sans code.':'Aucun code : l’appli s’ouvre directement. Chaque appareil (ordinateur, téléphone) choisit son propre code.'}</p></div>
     <div class="row">${pinSet()
       ? `<label class="row" style="gap:6px;font-size:13px">Verrouillage auto <select style="width:auto" onchange="pinAuto(this.value)">${[[0,'jamais'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[60,'1 h']].map(([v,l])=>`<option value="${v}" ${(lsGet(PINK).auto||0)==v?'selected':''}>${l}</option>`).join('')}</select></label><button class="btn sm" onclick="pinChange()">Changer le code</button><button class="btn ghost sm" style="color:#c0392b" onclick="pinRemove()">Retirer</button>`
@@ -1836,7 +1862,7 @@ let figN=0;
 function figureSVG(o={}){
   const id='cf'+(++figN), F=o.sex==='F', dance=CKEYS[o.dance]?o.dance:'siu';
   const [skin,shade]=LOOKS[(o.look||0)%LOOKS.length], hc=HAIRC[(o.hc||0)%HAIRC.length];
-  const color=o.jersey||'#F28C00', dark=darker(color), ink='#263137';
+  const color=o.jersey||C1(), dark=darker(color), ink='#263137';
   const racket=()=>{ let st=''; for(let x=-17;x<=17;x+=6) st+=`<path d="M${x} 94V158"/>`; for(let y=100;y<=154;y+=7) st+=`<path d="M-23 ${y}H23"/>`;
     return `<g data-part="racket"><path d="M0 6V92" stroke="#303c47" stroke-width="4"/><path d="M0 7V29" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M-4 13H4M-4 20H4M-4 26H4" stroke="#d4dae0" stroke-width="1.4"/><ellipse cy="126" rx="23" ry="32" fill="#f5f9f4" fill-opacity=".7" stroke="#24333c" stroke-width="5"/><ellipse cy="126" rx="19" ry="28" fill="none" stroke="${color}" stroke-width="2"/><g clip-path="url(#${id}s)" stroke="#77898c" stroke-width=".8">${st}</g></g>`; };
   const arm=side=>{ const right=side==='r';
@@ -1852,7 +1878,7 @@ function figureSVG(o={}){
     ? `<path d="M311 143Q302 137 306 128Q298 119 309 113Q304 100 318 100Q318 88 332 94Q342 81 352 92Q366 82 372 95Q388 90 389 104Q402 108 394 120Q399 135 387 143L382 122L371 116L358 123L344 116L328 125L318 145Z" fill="${hc}" stroke="${ink}" stroke-width="4"/>`
     : `<path d="M310 143Q299 124 310 112L308 101L326 100L335 88L346 94L360 86L371 98L385 98L384 111Q399 121 389 144L380 121L363 118L346 124L332 117L320 129L318 149Z" fill="${hc}" stroke="${ink}" stroke-width="4"/><path d="M320 111L332 107L340 101M350 111L361 102L371 108" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="4" stroke-linecap="round"/>`;
   /* joueuse : queue de cheval (derrière la tête), chouchou rose, cils */
-  const pony = F ? `<path d="M378 112Q414 112 414 150Q414 186 398 202Q402 170 390 150Q384 138 372 130Z" fill="${hc}" stroke="${ink}" stroke-width="4"/><circle cx="381" cy="117" r="7" fill="#E0197D" stroke="${ink}" stroke-width="2.5"/>` : '';
+  const pony = F ? `<path d="M378 112Q414 112 414 150Q414 186 398 202Q402 170 390 150Q384 138 372 130Z" fill="${hc}" stroke="${ink}" stroke-width="4"/><circle cx="381" cy="117" r="7" fill="${C2()}" stroke="${ink}" stroke-width="2.5"/>` : '';
   const lashes = F ? `<path d="M326 147L322 142M330 145L328 140M371 147L375 142M367 145L369 140" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="327" cy="166" rx="6" ry="3.5" fill="#ff8fa3" opacity=".45"/><ellipse cx="374" cy="166" rx="6" ry="3.5" fill="#ff8fa3" opacity=".45"/>` : '';
   return `<svg class="fig cfig" data-dance="${dance}" data-off="${Math.round(o.off||0)}" viewBox="190 -30 320 600" style="${o.flip?'transform:scaleX(-1)':''}" aria-hidden="true">
     <defs><clipPath id="${id}s"><ellipse cy="126" rx="18" ry="27"/></clipPath></defs>
@@ -1870,10 +1896,10 @@ function figureSVG(o={}){
       ${arm('l')}${arm('r')}</g></svg>`;
 }
 /* Volant qui traverse l'écran */
-const shuttleSVG = () => `<svg class="shuttle" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 15 L22 6 L22 24 Z" fill="#fff" opacity=".9"/><path d="M10 13 L22 9 M10 17 L22 21 M11 15 H22" stroke="#ccc" stroke-width=".8"/><circle cx="6" cy="15" r="4.2" fill="#F28C00"/></svg>`;
+const shuttleSVG = () => `<svg class="shuttle" viewBox="0 0 30 30" aria-hidden="true"><path d="M6 15 L22 6 L22 24 Z" fill="#fff" opacity=".9"/><path d="M10 13 L22 9 M10 17 L22 21 M11 15 H22" stroke="#ccc" stroke-width=".8"/><circle cx="6" cy="15" r="4.2" fill="${C1()}"/></svg>`;
 function celebrationHTML(){
   const p=podium(); if(!p) return '';
-  const jers={1:'#F28C00',2:'#E0197D',3:'#8a8f98'}, dances={1:['siu','dance'],2:['open','cross'],3:['cross','open']};
+  const jers={1:C1(),2:C2(),3:'#8a8f98'}, dances={1:['siu','dance'],2:['open','cross'],3:['cross','open']};
   const people = id => { const t=T(id); if(!t) return [{sex:'H',name:''}];
     return t.players.map(pid=>{ const p=P(pid)||{}; return {sex:p.sex==='F'?'F':'H', name:(p.name||'').trim().split(/\s+/)[0]||''}; }); };
   let k=0;
@@ -1890,7 +1916,7 @@ function ensureConfetti(on){
   let el=document.getElementById('confetti');
   if(on && !el){
     el=document.createElement('div'); el.id='confetti';
-    const cols=['#F28C00','#E0197D','#ffffff','#ffd34d','#7dffb0','#ff5fa8'];
+    const cols=[C1(),C2(),'#ffffff','#ffd34d','#7dffb0','#ff5fa8'];
     el.innerHTML=[...Array(160)].map(()=>{ const w=.4+Math.random()*.7, d=4+Math.random()*5;
       return `<i style="left:${Math.random()*100}%;width:${w}vw;height:${w*1.8}vw;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${d}s;animation-delay:-${Math.random()*d}s;--dx:${(Math.random()*30-15).toFixed(1)}vw;--rot:${Math.floor(Math.random()*1080-540)}deg;border-radius:${Math.random()<.3?'50%':'2px'}"></i>`; }).join('');
     document.body.appendChild(el);
@@ -1963,7 +1989,7 @@ function screenHTML(){
   };
   const d=new Date();
   return `<div class="scr">
-    <div class="scr-h"><img src="assets/logo.webp" alt=""><div class="tt"><b>${esc(c.name)}</b><span>${new Date(c.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>
+    <div class="scr-h"><img src="${clubLogo()}" alt=""><div class="tt"><b>${esc(c.name)}</b><span>${new Date(c.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>
       <div class="clock" id="clk">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div></div>
     <div class="scr-b free">${widgets().map(widget).join('')}</div>
     <div class="scr-f">${screensList().length>1?`<span class="sname">📺 ${esc(curScreen().name)}</span>`:''}<span><b>${done}</b> / ${all.length} matchs joués</span><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div><span>Fin prévue <b>${all.length?hm(estimate().end):'—'}</b>${delayTxt()?` <span class="late">retard ≈ ${delayTxt()}</span>`:''}</span></div>
@@ -2020,7 +2046,7 @@ function showLock(msg){
   let el=document.getElementById('lock'); if(!el){ el=document.createElement('div'); el.id='lock'; el.className='lock-scr'; document.body.appendChild(el); }
   const titles={unlock:['Appli verrouillée','Entrez le code de cet appareil'], new:['Choisir un code','4 à 8 chiffres. Il sera demandé à l’ouverture de l’appli sur cet appareil.'], confirm:['Confirmer le code','Tapez le même code une seconde fois'], old:['Code actuel','Entrez le code actuel pour continuer']};
   const [t,sub]=titles[pinMode]; const max=pinMode==='unlock'||pinMode==='old'?8:8;
-  el.innerHTML=`<img src="assets/logo.webp" alt=""><h2>${t}</h2><p>${msg||sub}</p>
+  el.innerHTML=`<img src="${clubLogo()}" alt=""><h2>${t}</h2><p>${msg||sub}</p>
     <div class="pin-dots" id="pdots">${[...Array(Math.max(4,pinBuf.length))].map((_,i)=>`<i class="${i<pinBuf.length?'on':''}"></i>`).join('')}</div>
     <div class="pin-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pinKey('${n}')">${n}</button>`).join('')}
       <button class="ghost" onclick="pinKey('del')">⌫</button><button onclick="pinKey('0')">0</button>
@@ -2085,9 +2111,78 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 
+/* ---------- Code d'accès du club ----------
+   Chaque club reçoit un code d'accès. Son fichier (nom, logo, couleurs) est rangé en ligne dans
+   clubs/<empreinte du code>.json : le code lui-même n'est écrit nulle part.
+   Une fois le code tapé, l'appareil est enregistré : le code n'est plus redemandé.
+   À chaque ouverture avec du réseau, on revérifie le club : logo et couleurs mis à jour,
+   ou accès retiré si le club a été supprimé (les tournois de l'appareil sont conservés). */
+const normCode = c => (c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function sha256(t){ const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+async function clubFetch(hash){
+  const r=await fetch('clubs/'+hash+'.json',{cache:'no-store'});
+  if(r.status===404) return null;
+  if(!r.ok) throw new Error('réseau');
+  return r.json();
+}
+function showActivation(msg){
+  let el=document.getElementById('act');
+  if(!el){ el=document.createElement('div'); el.id='act'; el.className='lock-scr act'; document.body.appendChild(el); }
+  el.innerHTML=`<div class="act-ic">🏸</div><h2>Bienvenue</h2>
+    <p>${msg||'Entrez le code d’accès de votre club pour enregistrer cet appareil.'}</p>
+    <form onsubmit="event.preventDefault();clubActivate(this.code.value)">
+      <input name="code" class="act-in" placeholder="Code d’accès" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="ok" type="submit">Valider</button>
+    </form>
+    <p class="act-err" id="acterr"></p>`;
+  setTimeout(()=>el.querySelector('input')?.focus(),60);
+}
+async function clubActivate(code){
+  const err=document.getElementById('acterr'), n=normCode(code);
+  const fail=m=>{ err.textContent=m; const i=document.querySelector('.act-in'); if(i){ i.classList.remove('err'); void i.offsetWidth; i.classList.add('err'); } };
+  if(n.length<6) return fail('Le code est trop court.');
+  if(location.protocol==='file:' || !window.crypto?.subtle) return fail('Ouvrez l’appli par son adresse internet pour l’activer.');
+  err.textContent='Vérification…';
+  try{
+    const hash=await sha256(n), c=await clubFetch(hash);
+    if(!c) return fail('Code inconnu. Vérifiez-le et réessayez.');
+    CLUB={...c, hash, since:Date.now()}; lsSet(CLUBK,CLUB); applyClub();
+    if(!S.teams.length && /^(Tournoi( du)?\b|Nouveau tournoi$)/.test(S.config.name||'')){ S.config.name=defaultTName(); save(); }
+    showWelcome();
+  }catch(e){ fail('Pas de connexion internet. Réessayez quand l’appareil est connecté.'); }
+}
+function showWelcome(){
+  const el=document.getElementById('act'); if(!el) return render();
+  const askPin = !SCREEN && !pinSet();
+  el.innerHTML=`<img src="${clubLogo()}" alt=""><h2>${esc(CLUB.name||'')}</h2>
+    <p>✓ Cet appareil est enregistré : le code d’accès ne sera plus demandé.</p>
+    ${askPin?`<p>Pour que personne d’autre ne puisse utiliser l’appli sur cet appareil, vous pouvez aussi choisir un code PIN.</p>
+      <button class="ok" onclick="clubDone(true)">🔒 Choisir un code PIN</button><button class="lnk" onclick="clubDone()">Plus tard</button>`
+    :`<button class="ok" onclick="clubDone()">Commencer</button>`}`;
+}
+function clubDone(pin){ document.getElementById('act')?.remove(); render(); if(pin) pinSetup(); }
+async function clubCheck(){
+  if(!CLUB?.hash || location.protocol==='file:') return;
+  try{
+    const c=await clubFetch(CLUB.hash);
+    if(!c){
+      CLUB=null; localStorage.removeItem(CLUBK); applyClub();
+      return showActivation('L’accès de cet appareil n’est plus valide. Entrez un nouveau code d’accès (les tournois enregistrés ici sont conservés).');
+    }
+    const next={...c, hash:CLUB.hash, since:CLUB.since};
+    if(JSON.stringify(next)!==JSON.stringify(CLUB)){ CLUB=next; lsSet(CLUBK,CLUB); applyClub(); render(); }
+  }catch(e){ /* pas de réseau : on garde le club enregistré */ }
+}
+function clubLeave(){
+  if(!confirm('Retirer le code d’accès de cet appareil ?\n\nLe code du club sera redemandé à la prochaine ouverture. Les tournois enregistrés sur cet appareil sont conservés.')) return;
+  localStorage.removeItem(CLUBK); location.reload();
+}
+
 /* ---------- Démarrage ---------- */
+applyClub();
 if(SCREEN){
   renderScreen();
+  if(!CLUB) showActivation(); else clubCheck();
   setInterval(screenTick, 200);
   setInterval(renderScreen, 30000); // recalcul régulier du retard et des horaires
   window.addEventListener('storage', e=>{ if(e.key===ACT || e.key===TK(S.id)) reloadState(); });
@@ -2100,7 +2195,8 @@ if(SCREEN){
   document.addEventListener('dblclick',()=>{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); });
 } else {
   renderApp();
-  if(!isUnlocked()){ pinMode='unlock'; showLock(); }
+  if(!CLUB) showActivation();
+  else { if(!isUnlocked()){ pinMode='unlock'; showLock(); } clubCheck(); }
   window.addEventListener('storage', e=>{ if(e.key===TK(S.id)){ const a=document.activeElement; if(!a||a===document.body) reloadState(); } });
   setInterval(()=>{ if(S.view==='matches' && S.generated && !(document.activeElement && document.activeElement.tagName==='INPUT')) render(); }, 30000);
 }

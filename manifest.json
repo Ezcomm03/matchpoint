@@ -1,6 +1,6 @@
 {
-  "name": "Tournoi BBC — Botoret Badminton Club",
-  "short_name": "Tournoi BBC",
+  "name": "Tournoi Badminton",
+  "short_name": "Tournoi",
   "description": "Organisation de tournois de badminton : équipes, poules, matchs, scores et écran public.",
   "lang": "fr",
   "start_url": "./tournoi.html",

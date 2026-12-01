@@ -2,7 +2,7 @@
    - la page de l'appli : on prend la version en ligne si possible (pour recevoir les mises à jour),
      sinon la copie gardée en mémoire ;
    - les images (logos, fond, icônes) : copie en mémoire d'abord. */
-const CACHE = 'tournoi-bbc-v3';
+const CACHE = 'tournoi-bbc-v4';
 const FILES = [
   './', './tournoi.html', './manifest.json',
   './assets/logo.webp', './assets/logo-texte.webp', './assets/fond-ecran.jpg',
@@ -22,7 +22,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const isPage = req.mode === 'navigate' || req.url.endsWith('.html') || req.url.endsWith('/');
+  // pages et fichiers des clubs : version en ligne d'abord (mises à jour, accès retiré)
+  const isPage = req.mode === 'navigate' || req.url.endsWith('.html') || req.url.endsWith('/') || req.url.includes('/clubs/');
   if (isPage) {
     e.respondWith(
       fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })

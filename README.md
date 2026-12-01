@@ -15,6 +15,12 @@ Ouvrir **https://ezcomm03.github.io/tournoi-bbc/**
 L'appli fonctionne aussi sans réseau une fois installée, et se met à jour
 toute seule à la prochaine ouverture avec du réseau.
 
+## Code d'accès des clubs
+
+À la première ouverture, l'appli demande le code d'accès du club. Le code charge le nom,
+le logo et les couleurs du club, et l'appareil reste enregistré. Les fichiers des clubs sont
+dans `clubs/` (nommés par l'empreinte du code : les codes ne sont pas écrits en ligne).
+
 ## À savoir
 
 - Les tournois sont enregistrés sur chaque appareil (navigateur), pas en ligne.
@@ -32,3 +38,4 @@ toute seule à la prochaine ouverture avec du réseau.
 | `manifest.json` | nom et icônes pour l'installation |
 | `sw.js` | installation et fonctionnement hors ligne |
 | `assets/` | logos, fond d'écran, icônes |
+| `clubs/` | un fichier par club (nom, logo, couleurs) |
