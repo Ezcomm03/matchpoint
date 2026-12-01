@@ -6,6 +6,9 @@
 <title>MatchPoint</title>
 <link rel="icon" href="assets/icon-32.png">
 <link rel="manifest" href="manifest.json">
+<script>/* thème clair / sombre / automatique, choisi dans Paramètres */
+(function(){ try{ var t=localStorage.getItem('bbc-theme')||'light';
+  if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dk'); }catch(e){} })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -118,6 +121,45 @@ body:not(.screen) .card,body:not(.screen) .stat,body:not(.screen) .m{border-colo
 body:not(.screen) .seg{background:#e6eaf5}
 body:not(.screen) .seg button.on{color:var(--mp-blue)}
 body:not(.screen) .btn:not(.p):not(.l):not(.g):not(.k):not(.ghost):not(.force){background:#e6eaf5}
+/* ===== Mode sombre (bleu marine MatchPoint) — l'écran public n'est pas concerné ===== */
+html.dk body:not(.screen){--bg:#0e1426;--card:#161e36;--ink:#e8ecf8;--mut:#98a2c4;--line:#27315a;--mp-light:#0c1122;--mp-line:#27315a;
+  --ok-l:rgba(46,190,110,.15);--or-l:color-mix(in srgb,var(--or) 15%,#161e36);color-scheme:dark;color:var(--ink)}
+html.dk body:not(.screen){background-color:#0c1122}
+html.dk body:not(.screen) h1{color:#fff}
+html.dk body:not(.screen) .card,html.dk body:not(.screen) .stat,html.dk body:not(.screen) .m,html.dk body:not(.screen) .tcard{box-shadow:0 1px 2px rgba(0,0,0,.3),0 12px 28px -16px rgba(0,0,0,.6)}
+html.dk .m,html.dk .tcard,html.dk .bm,html.dk .choice,html.dk .pool .t,html.dk .seg button.on,html.dk .stab.on{background:var(--card)}
+html.dk .m.done{background:linear-gradient(180deg,#131a30,#141b31)}
+html.dk .m.done::before{background:#2b365e}
+html.dk .m.final{background:linear-gradient(180deg,#2a2615,#161e36)}
+html.dk body:not(.screen) input[type=text],html.dk body:not(.screen) input[type=number],html.dk body:not(.screen) input[type=date],html.dk body:not(.screen) input[type=time],html.dk body:not(.screen) select,html.dk body:not(.screen) textarea,html.dk .setgrid input[type=color]{background:#0f1529;color:var(--ink);border-color:#2b3664}
+html.dk body:not(.screen) .btn:not(.p):not(.l):not(.g):not(.k):not(.ghost):not(.force),html.dk body:not(.screen) .seg,html.dk .stab,html.dk .simsel,html.dk .m .pm button:not(.plus){background:#222c4d;color:var(--ink)}
+html.dk .seg button{color:#9aa4c6}
+html.dk body:not(.screen) .seg button.on{background:#33407a;color:#fff;box-shadow:none}
+html.dk .btn.k{background:#3D54F5;color:#fff}
+html.dk .btn.ghost:hover{background:#222c4d;color:#fff}
+html.dk .btn.force{background:#2c2414}
+html.dk td{border-bottom-color:#212a4b}
+html.dk .bm div+div{border-top-color:#27315a}
+html.dk .tag{background:#27315a;color:#d5dbf0}
+html.dk .tag.H{background:#1f2d5c;color:#a9c1ff}
+html.dk .pool{background:#121a31}
+html.dk .rank tr.q td{background:rgba(46,190,110,.10)}
+html.dk .estimate div{background:#1b2341}
+html.dk .blk{background:rgba(231,76,60,.15);color:#ff9d93}
+html.dk .hint{color:#ffcf8a}
+html.dk .toast{background:#e8ecf8;color:#11172b}
+html.dk .m .csel option{color:#000;background:#fff}
+html.dk .choice:hover{border-color:var(--or)}
+/* décor : halo citron plus discret sur fond sombre */
+html.dk body:not(.screen) .app::after{opacity:.09;filter:invert(1)}
+.card.soft{background:#fbfaf8}
+html.dk .card.soft{background:#131a30}
+html.dk .setgrid label,html.dk .card.set>label,html.dk body:not(.screen) label{color:#b4bcda}
+.grph td{background:#f8f6f2;font-weight:700;font-size:13px}
+html.dk .grph td{background:#1b2341;color:#cfd6ee}
+html.dk .slot-h .time{background:#0a0f1f;color:#fff;border:1px solid #2b3664}
+html.dk body:not(.screen)::before{content:"";position:fixed;inset:0;background:rgba(12,17,34,.5);pointer-events:none;z-index:0}
+html.dk .m::after{opacity:.35}
 .mp-brand{margin-top:12px;padding:12px 6px 0;border-top:1px solid #2a2a2a;font-size:11px;opacity:.85}
 main{padding:30px 38px 80px;max-width:1250px;width:100%}
 h1{font-size:28px;margin:0 0 4px}
@@ -1778,11 +1820,11 @@ function vTeamsDouble(){
         <button class="btn ghost sm" style="color:#c0392b" onclick="delTeams(true)">🗑 Tout supprimer (${nT} équipe${nT>1?'s':''})</button>
       </div><div class="tscroll"><table>
       <tr><th style="width:30px"><input type="checkbox" title="Tout sélectionner" onchange="document.querySelectorAll('.tsel').forEach(c=>c.checked=this.checked);tSelCount()"></th><th>#</th><th>Nom d’équipe</th><th>Joueur 1</th><th>Joueur 2</th><th>Niveau</th>${usesPools()&&n>1?'<th>Poule</th>':''}<th></th></tr>
-      ${teamsByPool.map(g=>(g.label?`<tr><td colspan="8" style="background:#f8f6f2;font-weight:700;font-size:13px">${g.label} · ${g.list.length} équipe${g.list.length>1?'s':''}</td></tr>`:'')+g.list.map(t=>row(t,k++)).join('')).join('')}
+      ${teamsByPool.map(g=>(g.label?`<tr class="grph"><td colspan="8">${g.label} · ${g.list.length} équipe${g.list.length>1?'s':''}</td></tr>`:'')+g.list.map(t=>row(t,k++)).join('')).join('')}
     </table></div>`:`<div class="empty">Aucune équipe pour l’instant.<br>Saisissez vos équipes ci-dessus, ou collez une liste.</div>`}
   </div>
 
-  <div class="card" style="background:#fbfaf8"><h2>🎲 Vous n’avez pas d’équipes toutes faites ?</h2>
+  <div class="card soft"><h2>🎲 Vous n’avez pas d’équipes toutes faites ?</h2>
     <p style="margin:0 0 12px;color:var(--mut);font-size:14px">Inscrivez des joueurs seuls, et l’application forme les équipes pour vous (équilibrées par niveau ou par tirage au sort).
     ${free.length?`<br><b style="color:var(--or-d)">${free.length} joueur${free.length>1?'s':''} seul${free.length>1?'s':''} (saisi${free.length>1?'s':''} dans « Joueurs individuels ») ${free.length>1?'sont':'est'} en attente, sans équipe.</b> Ils ne participent pas au tournoi tant qu’ils ne sont pas mis en équipe. S’ils ne servent à rien, effacez-les.`:''}</p>
     <div class="row"><button class="btn" onclick="go('players')">👤 Inscrire des joueurs seuls${S.players.filter(p=>!p.fromTeam).length?` (${S.players.filter(p=>!p.fromTeam).length})`:''}</button>
@@ -2376,6 +2418,10 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
    code de verrouillage, sauvegardes. La configuration des tournois reste dans « Tournoi ». */
 let SF=null;   // brouillon du formulaire « Mon club »
 function sfInit(){ const c=CLUB||{}; SF={name:c.name||'', short:c.short||'', ville:c.ville||'', c1:c.c1||C1(), c2:c.c2||C2(), logoInvert:c.logoInvert!==false, logo:null, fond:null, dropFond:false, busy:false}; }
+const themePref = () => { try{ return localStorage.getItem('bbc-theme')||'light'; }catch(e){ return 'light'; } };
+function applyTheme(){ const t=themePref(); document.documentElement.classList.toggle('dk', t==='dark' || (t==='auto' && matchMedia('(prefers-color-scheme: dark)').matches)); }
+function setTheme(t){ try{ localStorage.setItem('bbc-theme',t); }catch(e){} applyTheme(); render(); }
+try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(themePref()==='auto') applyTheme(); }); }catch(e){}
 function pinCard(){
   return `<div class="card set"><h2>🔒 Code de verrouillage (facultatif)</h2>
     <p class="sub">${pinSet()?'Un code est demandé à l’ouverture de l’appli sur cet appareil. L’écran public reste toujours visible sans code.':'Pour empêcher une autre personne d’utiliser l’appli sur cet appareil (téléphone prêté…). Chaque appareil choisit son propre code.'}</p>
@@ -2408,6 +2454,9 @@ function vSettings(){
   <div class="card set"><h2>📱 Cet appareil</h2>
     <div class="kv"><span>Club</span><b>${esc(c.name)}</b><span>Abonnement</span><b>${exp?'jusqu’au '+exp:'actif'}</b><span>Appareil</span><b>${esc(deviceLabel())}</b><span>Enregistré depuis</span><b>${c.since?new Date(c.since).toLocaleDateString('fr-FR'):'—'}</b></div>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="clubLeave()">⎋ Se déconnecter / changer de club</button>${canInstall()?'<button class="btn" onclick="installApp()">📲 Installer l’appli sur cet appareil</button>':''}</div></div>`:''}
+  <div class="card set"><h2>🎨 Apparence</h2>
+    <p class="sub">Mode clair, mode sombre (bleu marine), ou automatique selon le réglage de l’appareil. L’écran public reste toujours sombre.</p>
+    <div class="seg">${[['light','☀️ Clair'],['dark','🌙 Sombre'],['auto','🖥 Automatique']].map(([k,l])=>`<button class="${themePref()===k?'on':''}" onclick="setTheme('${k}')">${l}</button>`).join('')}</div></div>
   ${pinCard()}
   <div class="card set"><h2>💾 Sauvegardes</h2>
     <p class="sub">Les tournois sont enregistrés sur cet appareil. Une sauvegarde régulière permet de tout récupérer sur un autre appareil.</p>
