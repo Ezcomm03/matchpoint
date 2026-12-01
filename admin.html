@@ -231,6 +231,8 @@ const bucketPath=u=>decodeURIComponent(u.split('/storage/v1/object/public/badz-l
 
 /* ---------- Formulaire club ---------- */
 let F=null;
+/* la colonne club_edit n'existe qu'après la mise à jour n°2 de la base */
+const hasEdit = () => (CLUBS||[]).some(c=>'club_edit' in c);
 function splitCode(code){ const n=norm(code), m=n.match(/^([A-Z0-9]*?)(\d{3})$/); return m?[m[1],m[2]]:[n,'000']; }
 function freeDigits(prefix){
   const used=new Set((CLUBS||[]).map(c=>norm(c.code)));
@@ -266,7 +268,7 @@ function drawForm(){
         <button class="btn sm" onclick="addYear()" title="Un an à partir d’aujourd’hui ou de l’échéance actuelle">+1 an</button><button class="btn sm" onclick="F.expires='';drawForm()">Sans</button></div>
         <p class="hint">Après cette date, l’appli du club redemande un code. Vide = sans limite.</p></div>
       <div><label class="f">Accès</label><label class="chk" style="margin-top:0"><input type="checkbox" ${F.active?'checked':''} onchange="F.active=this.checked"> Club actif (décocher = suspendre l’accès)</label>
-        <label class="chk"><input type="checkbox" ${F.clubEdit?'checked':''} onchange="F.clubEdit=this.checked"> Le club peut modifier son nom, logo et couleurs dans l’appli (Paramètres)</label>
+        ${hasEdit()?`<label class="chk"><input type="checkbox" ${F.clubEdit?'checked':''} onchange="F.clubEdit=this.checked"> Le club peut modifier son nom, logo et couleurs dans l’appli (Paramètres)</label>`:''}
         <label class="f" style="margin-top:10px">Note interne (facultatif)</label><textarea oninput="F.note=this.value" placeholder="Contact, tarif, facture…">${esc(F.note)}</textarea></div>
     </div>
     <h2 style="margin:18px 0 10px">Aperçu</h2><div id="prev"></div>
@@ -303,7 +305,7 @@ async function saveClub(){
     if(F.logo) logo=await upload(F.logo,base+'-logo');
     if(F.fond) fond=await upload(F.fond,base+'-fond');
     const row={name:F.name.trim(), short:norm(F.short), ville:F.ville.trim(), c1:F.c1, c2:F.c2, logo_url:logo, fond_url:fond,
-      logo_invert:F.logoInvert, code, expires_on:F.expires||null, active:F.active, club_edit:F.clubEdit, note:F.note.trim()};
+      logo_invert:F.logoInvert, code, expires_on:F.expires||null, active:F.active, ...(hasEdit()?{club_edit:F.clubEdit}:{}), note:F.note.trim()};
     const {error}=await (F.old ? sb.from('badz_clubs').update(row).eq('id',F.old.id) : sb.from('badz_clubs').insert(row));
     if(error) throw new Error(/duplicate|unique/i.test(error.message)?'Ce code est déjà utilisé par un autre club.':error.message);
     const gone=[[F.old?.logo_url,logo],[F.old?.fond_url,fond]].filter(([o,n])=>o&&o!==n&&inBucket(o)).map(([o])=>bucketPath(o));

@@ -447,7 +447,7 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
   background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--or) 35%,transparent),transparent 55%),linear-gradient(180deg,rgba(10,0,8,.92),rgba(0,0,0,.97));animation:celeIn 1s ease-out}
 @keyframes celeIn{from{opacity:0;transform:scale(1.05)}}
 .c-top{text-align:center;display:flex;flex-direction:column;align-items:center}
-.c-cup{font-size:calc(9*var(--u));line-height:1;filter:drop-shadow(0 0 calc(2*var(--u)) rgba(255,200,60,.8));animation:cup 2.4s ease-in-out infinite}
+.c-cup{font-size:calc(7.5*var(--u));line-height:1;filter:drop-shadow(0 0 calc(2*var(--u)) rgba(255,200,60,.8));animation:cup 2.4s ease-in-out infinite}
 @keyframes cup{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(calc(-.8*var(--u))) rotate(4deg) scale(1.06)}}
 .c-l{margin-top:calc(.6*var(--u));font-size:calc(1.5*var(--u));font-weight:800;letter-spacing:.35em;text-transform:uppercase;color:var(--or)}
 .c-name{font-size:calc(5.2*var(--u));font-weight:900;line-height:1.05;text-transform:uppercase;letter-spacing:.03em;background:linear-gradient(90deg,#ffd34d,#fff,#ffd34d);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 3s linear infinite;max-width:90vw}
@@ -460,9 +460,9 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .pn{display:flex;flex-direction:column;gap:calc(.2*var(--u));margin-bottom:calc(.6*var(--u));font-weight:800;font-size:calc(1.5*var(--u))}
 .pc.r1 .pn{font-size:calc(2*var(--u));color:#ffd34d}
 .pn .tbd{color:#777}
-.pb{border-radius:calc(.8*var(--u)) calc(.8*var(--u)) 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:calc(.8*var(--u));box-shadow:inset 0 calc(.4*var(--u)) 0 rgba(255,255,255,.25)}
-.pb .md{font-size:calc(3.2*var(--u));line-height:1}
-.pb b{font-size:calc(3.6*var(--u));font-weight:900;color:rgba(255,255,255,.9)}
+.pb{border-radius:calc(.8*var(--u)) calc(.8*var(--u)) 0 0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:calc(.6*var(--u));align-content:flex-start;padding-top:calc(.6*var(--u));align-items:flex-start;box-shadow:inset 0 calc(.4*var(--u)) 0 rgba(255,255,255,.25)}
+.pb .md{font-size:calc(3*var(--u));line-height:1.15}
+.pb b{font-size:calc(3.6*var(--u));line-height:1;font-weight:900;color:rgba(255,255,255,.9)}
 .pc.r1 .pb{height:calc(11.5*var(--u));background:linear-gradient(180deg,var(--or),color-mix(in srgb,var(--or) 72%,#000))}
 .pc.r2 .pb{height:calc(8.5*var(--u));background:linear-gradient(180deg,var(--pink),color-mix(in srgb,var(--pink) 62%,#000))}
 .pc.r3 .pb{height:calc(6.2*var(--u));background:linear-gradient(180deg,#5a5a5a,#2d2d2d)}
@@ -2373,7 +2373,7 @@ async function sfSave(){
       return toast(r.error==='locked'?'Modification bloquée par EZ COMM':r.error==='image'?'Image refusée (trop lourde ?)':'Valeurs incorrectes'); }
     CLUB={...clubFromServer(r.club), since:CLUB.since}; lsSet(CLUBK,CLUB); applyClub(); sfInit(); render();
     toast('✓ Club enregistré : les autres appareils le recevront à leur prochaine ouverture');
-  }catch(e){ SF.busy=false; render(); toast('Pas de connexion internet : réessayez plus tard'); }
+  }catch(e){ SF.busy=false; render(); toast(String(e.message).includes('404')?'Enregistrement pas encore disponible : EZ COMM doit mettre à jour le serveur':'Pas de connexion internet : réessayez plus tard'); }
 }
 
 /* ---------- Code d'accès du club ----------
