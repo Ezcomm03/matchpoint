@@ -82,6 +82,37 @@ aside .sp{flex:1}
 .pvpod div{width:58px;border-radius:6px 6px 0 0;color:#fff;font-weight:900;display:grid;place-items:center;font-size:18px}
 .pvlive{font-size:11px;font-weight:800;color:#fff;padding:4px 9px;border-radius:20px}
 @media(max-width:700px){.setgrid{grid-template-columns:1fr}.pv{grid-template-columns:1fr}.pvside{flex-direction:row;flex-wrap:wrap}}
+/* ===== Habillage MatchPoint des pages (fonds et cartes) ===== */
+:root{--mp-blue:#3D54F5;--mp-lime:#DDFB54;--mp-navy:#11172B;--mp-light:#F5F7FC;--mp-line:#e2e7f3}
+body:not(.screen){background:
+  radial-gradient(1000px 460px at 105% -12%, color-mix(in srgb,var(--mp-blue) 20%,transparent), transparent 70%),
+  radial-gradient(760px 420px at 28% 112%, color-mix(in srgb,var(--mp-lime) 38%,transparent), transparent 70%),
+  var(--mp-light) fixed}
+body:not(.screen) main{position:relative;z-index:1}
+/* filigrane : le volant MatchPoint, très léger, en bas à droite */
+body:not(.screen) .app::after{content:'';position:fixed;right:-70px;bottom:-60px;width:460px;height:400px;background:url(assets/matchpoint-mark.svg) no-repeat center/contain;opacity:.06;pointer-events:none;z-index:0}
+body:not(.screen) h1{color:var(--mp-navy);letter-spacing:-.01em}
+body:not(.screen) main>h1::after,body:not(.screen) main>.row>div>h1::after,body:not(.screen) main>div>h1::after{content:"";display:block;width:46px;height:5px;border-radius:5px;margin-top:8px;background:linear-gradient(90deg,var(--mp-blue),var(--mp-lime))}
+/* cartes : bord bleuté, ombre douce, liseré MatchPoint en haut */
+body:not(.screen) .card,body:not(.screen) .stat,body:not(.screen) .m{border-color:var(--mp-line);box-shadow:0 1px 2px rgba(17,23,43,.04),0 10px 26px -16px rgba(17,23,43,.18)}
+.stat{position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--mp-blue),var(--mp-lime))}
+.m{overflow:hidden}
+.m::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--mp-blue),color-mix(in srgb,var(--mp-blue) 25%,var(--mp-lime)))}
+.m.done{background:linear-gradient(180deg,#fbfcff,#fff)}
+.m.done::before{background:#d9dfee}
+.m.live::before{height:4px;background:linear-gradient(90deg,var(--live),var(--mp-blue))}
+.m.ko::before{background:linear-gradient(90deg,var(--mp-navy),var(--mp-blue))}
+.m.final{border-color:#e9c46a!important;background:linear-gradient(180deg,#fffbea,#fff)}
+.m.final::before{height:4px;background:linear-gradient(90deg,#f6c445,var(--mp-lime),#f6c445)}
+/* créneaux horaires : pastille marine avec point citron, ligne bleue qui s'efface */
+.slot-h .time{background:var(--mp-navy);box-shadow:0 6px 14px -8px rgba(17,23,43,.6)}
+.slot-h .time::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mp-lime);margin-right:7px;vertical-align:1px}
+.slot-h .line{background:linear-gradient(90deg,color-mix(in srgb,var(--mp-blue) 40%,transparent),transparent)}
+/* filtres et boutons gris : teinte bleutée */
+body:not(.screen) .seg{background:#e6eaf5}
+body:not(.screen) .seg button.on{color:var(--mp-blue)}
+body:not(.screen) .btn:not(.p):not(.l):not(.g):not(.k):not(.ghost):not(.force){background:#e6eaf5}
 .mp-brand{margin-top:12px;padding:12px 6px 0;border-top:1px solid #2a2a2a;font-size:11px;opacity:.85}
 main{padding:30px 38px 80px;max-width:1250px;width:100%}
 h1{font-size:28px;margin:0 0 4px}
@@ -1825,7 +1856,7 @@ function matchCard(m){
       : `<span>${m.scores[s]?.[side]??''}</span>`).join('')}</div>`;
   const ph = m.phase==='pool' ? poolLabel(m.pool) : (m.third?'3e place':KO_NAMES(m.size));
   const real = m.startedAt ? (m.endedAt ? 'Durée '+Math.max(1,Math.round((m.endedAt-m.startedAt)/60000))+' min' : '<span class="pulse"></span>En cours depuis '+Math.max(0,Math.round((Date.now()-m.startedAt)/60000))+' min') : '';
-  return `<div class="m ${m.status}" data-mid="${m.id}">
+  return `<div class="m ${m.status} ${m.phase==='ko'?'ko':''} ${m.phase==='ko'&&m.size===1&&!m.third?'final':''}" data-mid="${m.id}">
     <div class="top"><span>${m.status==='todo'?`<select class="csel" title="Changer de terrain" onchange="moveCourt('${m.id}',this.value)">${[...Array(Math.max(1,+c.courts))].map((_,i)=>`<option value="${i+1}" ${m.court===i+1?'selected':''}>T${i+1}</option>`).join('')}</select>`:`<span class="court">T${m.court??'?'}</span>`} &nbsp;M${num(m.id)} · ${ph}</span><span>${m.time!=null?hm(m.time):''}${m.status==='todo'&&delayTxt()&&m.time!=null?` <b style="color:var(--or-d)" title="Heure estimée avec le retard">→ ≈${hm(eta(m))}</b>`:''}</span></div>
     <div class="tm ${m.status==='done'&&r.winner==='a'?'w':''}"><span class="nm ${A&&A!=='BYE'?'':'tbd'}">${esc(sideLabel(m.sa))}</span>${pm(0)}${sc(0)}</div>
     <div class="tm ${m.status==='done'&&r.winner==='b'?'w':''}"><span class="nm ${B&&B!=='BYE'?'':'tbd'}">${esc(sideLabel(m.sb))}</span>${pm(1)}${sc(1)}</div>
