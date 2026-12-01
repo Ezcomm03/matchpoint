@@ -1,12 +1,14 @@
-# Tournoi BBC
+# BADZ
 
-Application d'organisation de tournois de badminton du Botoret Badminton Club :
+Application d'organisation de tournois de badminton, éditée par EZ COMM :
 équipes, poules, phase finale, planning des terrains, saisie des scores,
-classements et écran public pour la salle.
+classements et écran public pour la salle. Chaque club client a son code
+d'accès, son logo et ses couleurs.
+
 
 ## Utiliser l'appli
 
-Ouvrir **https://ezcomm03.github.io/tournoi-bbc/**
+Ouvrir **https://ezcomm03.github.io/badz/**
 
 - **Android (Chrome)** : menu ⋮ → « Installer l'application »
 - **iPhone / iPad (Safari)** : Partager → « Sur l'écran d'accueil »
@@ -18,7 +20,7 @@ toute seule à la prochaine ouverture avec du réseau.
 ## Code d'accès des clubs
 
 À la première ouverture, l'appli demande le code d'accès du club. Le code charge le nom,
-le logo et les couleurs du club, et l'appareil reste enregistré. Les clubs se gèrent dans l'espace admin : **https://ezcomm03.github.io/tournoi-bbc/admin.html**
+le logo et les couleurs du club, et l'appareil reste enregistré. Les clubs se gèrent dans l'espace admin : **https://ezcomm03.github.io/badz/admin.html**
 (ajout, logo, couleurs, code « SIGLE-123 », suppression). Il faut une clé GitHub limitée au dépôt.
 ## À savoir
 

@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>EZ COMM — Admin clubs</title>
+<title>BADZ — Admin EZ COMM</title>
+<link rel="icon" href="assets/icon-32.png">
 <style>
 :root{--or:#F28C00;--pink:#E0197D;--ink:#141414;--mut:#6b6b6b;--line:#e7e4df;--bg:#f5f3ef;--ok:#1f9d55;--err:#c0392b}
 *{box-sizing:border-box}
@@ -58,7 +59,7 @@ ol li{margin:6px 0}
 </style>
 </head>
 <body>
-<header><div><h1>EZ COMM · Espace admin</h1><span>Clubs clients de l’appli tournoi : codes d’accès, logos et couleurs</span></div><div id="hdr"></div></header>
+<header><div><h1><img src="assets/badz.svg" alt="" style="width:30px;vertical-align:-8px;border-radius:7px;margin-right:8px">BADZ · Espace admin EZ COMM</h1><span>Clubs clients : codes d’accès, logos et couleurs</span></div><div id="hdr"></div></header>
 <main id="app"></main>
 <script>
 'use strict';
@@ -66,7 +67,7 @@ ol li{margin:6px 0}
    grâce à une clé GitHub gardée uniquement dans ce navigateur. Sans cette clé, la page ne peut rien modifier.
    Chaque club = un fichier clubs/<empreinte du code>.json + son logo (et fond d'écran) dans clubs/img/.
    Les appareils des clubs récupèrent les changements tout seuls (en 1 à 10 minutes). */
-const REPO='Ezcomm03/tournoi-bbc', API='https://api.github.com/repos/'+REPO+'/contents/';
+const REPO='Ezcomm03/badz', API='https://api.github.com/repos/'+REPO+'/contents/';
 const TOKK='bbc-admin-token';
 let TOKEN=null; try{ TOKEN=localStorage.getItem(TOKK); }catch(e){}
 let CLUBS=null, busy=false, flash=null;
@@ -142,19 +143,19 @@ function loginHTML(){
     <ol>
       <li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → créer une clé (fine-grained token)</a> (connecté à votre compte).</li>
       <li><b>Token name</b> : <code>Admin tournoi</code> — <b>Expiration</b> : la durée de votre choix (par ex. 1 an).</li>
-      <li><b>Repository access</b> : <i>Only select repositories</i> → choisissez <b>tournoi-bbc</b>.</li>
+      <li><b>Repository access</b> : <i>Only select repositories</i> → choisissez <b>badz</b>.</li>
       <li><b>Permissions</b> → <i>Repository permissions</i> → <b>Contents</b> : <i>Read and write</i>.</li>
       <li>Bouton <b>Generate token</b>, puis copiez la clé (elle commence par <code>github_pat_</code>) et collez-la ci-dessous.</li>
     </ol>
     <div class="row" style="flex-wrap:nowrap"><input type="password" id="tok" placeholder="github_pat_…" autocomplete="off"><button class="btn k" onclick="login()">Se connecter</button></div>
-    <p class="hint">La clé reste uniquement dans ce navigateur, sur cet ordinateur. Elle ne permet de modifier que le dépôt tournoi-bbc.</p></div>`;
+    <p class="hint">La clé reste uniquement dans ce navigateur, sur cet ordinateur. Elle ne permet de modifier que le dépôt badz.</p></div>`;
 }
 async function login(){
   const t=$('#tok').value.trim(); if(!t) return;
   TOKEN=t; flash=['info','Vérification de la clé…']; render();
   try{
     const r=await fetch('https://api.github.com/repos/'+REPO,{headers:{Authorization:'Bearer '+t}});
-    if(!r.ok) throw new Error(r.status===401?'Clé incorrecte ou expirée.':'Cette clé n’a pas accès au dépôt tournoi-bbc.');
+    if(!r.ok) throw new Error(r.status===401?'Clé incorrecte ou expirée.':'Cette clé n’a pas accès au dépôt badz.');
     const j=await r.json(); if(!j.permissions?.push) throw new Error('Cette clé ne peut pas modifier le dépôt : mettez « Contents : Read and write ».');
     try{ localStorage.setItem(TOKK,t); }catch(e){}
     flash=null; await refresh();

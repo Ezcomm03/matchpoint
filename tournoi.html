@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tournoi</title>
+<title>BADZ</title>
 <link rel="icon" href="assets/icon-32.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tournoi">
+<meta name="apple-mobile-web-app-title" content="BADZ">
 <style>
 :root{
   --or:#F28C00; --or-d:color-mix(in srgb,var(--or) 84%,#000); --or-l:color-mix(in srgb,var(--or) 11%,#fff);
@@ -201,8 +201,10 @@ table.pilot tr.shown td{background:var(--or-l)}
 .pin-pad button.ghost{background:none;font-size:15px}
 .lock-scr .lnk{background:none;border:0;color:#999;text-decoration:underline;cursor:pointer;font-size:13px}
 .lock-scr .ok{background:var(--or);color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:700;font-size:16px;cursor:pointer}
-.act{z-index:210}
-.act-ic{font-size:58px}
+.act{z-index:210;background:radial-gradient(circle at 50% 25%,#173A66,#0A1222 65%)}
+.act .ok{background:#C6F432;color:#0A1222}
+.act .act-in:focus{border-color:#C6F432}
+.act-logo{width:110px!important;filter:none!important;border-radius:24px}
 .act form{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;max-width:330px}
 .act-in{width:100%;font-size:21px;text-align:center;letter-spacing:2px;padding:14px;border-radius:12px;border:2px solid #444;background:#111;color:#fff;text-transform:uppercase;font-weight:700}
 .act-in:focus{outline:none;border-color:var(--or)}
@@ -437,7 +439,7 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 <div id="root"></div>
 <script>
 /* =========================================================
-   Tournoi de badminton — BBC
+   BADZ — tournois de badminton (EZ COMM)
    Données stockées dans le navigateur (localStorage).
    ========================================================= */
 const KEY = 'bbc-tournoi-v1';
@@ -476,7 +478,7 @@ function applyClub(){
   c.c2 ? st.setProperty('--pink',c.c2) : st.removeProperty('--pink');
   st.setProperty('--logo-f', c.logoInvert===false ? 'brightness(1)' : 'invert(1)');
   st.setProperty('--bg-img', c.fond ? 'url("'+c.fond+'")' : 'none');
-  if(!SCREEN) document.title = ('Tournoi '+clubShort()).trim();
+  if(!SCREEN) document.title = CLUB ? ('Tournoi '+clubShort()).trim() : 'BADZ';
 }
 function readIdx(){ return lsGet(IDX) || []; }
 function fix(d){ const b=defaultState(); d.config={...b.config, ...d.config}; d.id=d.id||uid(); d.created=d.created||Date.now(); return d; }
@@ -2128,7 +2130,7 @@ async function clubFetch(hash){
 function showActivation(msg){
   let el=document.getElementById('act');
   if(!el){ el=document.createElement('div'); el.id='act'; el.className='lock-scr act'; document.body.appendChild(el); }
-  el.innerHTML=`<div class="act-ic">🏸</div><h2>Bienvenue</h2>
+  el.innerHTML=`<img class="act-logo" src="assets/badz.svg" alt="BADZ"><h2>Bienvenue sur BADZ</h2>
     <p>${msg||'Entrez le code d’accès de votre club pour enregistrer cet appareil.'}</p>
     <form onsubmit="event.preventDefault();clubActivate(this.code.value)">
       <input name="code" class="act-in" placeholder="Ex : BBC-123" autocomplete="off" autocapitalize="characters" spellcheck="false">
