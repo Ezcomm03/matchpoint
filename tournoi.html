@@ -468,6 +468,7 @@ const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return
 /* Club de cet appareil (enregistré avec le code d'accès) : nom, logo, couleurs */
 const CLUBK='bbc-club';
 let CLUB=lsGet(CLUBK);
+if(CLUB && !CLUB.id) CLUB=null;   // ancien format (avant Supabase) : le code sera redemandé
 const clubShort = () => CLUB?.short || '';
 const clubLogo = () => CLUB?.logo || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const C1 = () => CLUB?.c1 || '#F28C00', C2 = () => CLUB?.c2 || '#E0197D';
@@ -1354,7 +1355,7 @@ function vHome(){
   <h2 style="margin-top:26px">🗂 Historique <span class="tag">${hist.length}</span></h2>
   <div class="tgrid">${hist.map(card).join('') || '<div class="card empty" style="grid-column:1/-1">Les tournois terminés ou archivés apparaîtront ici.</div>'}</div>
   <div class="card" style="margin-top:22px"><div class="row between"><div class="row" style="gap:14px">${CLUB?.logo?`<img src="${clubLogo()}" alt="" style="width:46px;height:46px;object-fit:contain;${CLUB.logoInvert===false?'':'filter:invert(1) brightness(.15)'}">`:''}<div><h2 style="margin:0 0 4px">🏸 ${esc(CLUB?.name||'Club')}</h2>
-    <p style="margin:0;font-size:13px;color:var(--mut)">Cet appareil est enregistré avec le code d’accès du club.</p></div></div>
+    <p style="margin:0;font-size:13px;color:var(--mut)">Cet appareil est enregistré avec le code d’accès du club.${CLUB?.expires?` Abonnement jusqu’au <b>${new Date(CLUB.expires+"T12:00").toLocaleDateString("fr-FR")}</b>.`:""}</p></div></div>
     <button class="btn ghost sm" onclick="clubLeave()">Retirer le code d’accès de cet appareil</button></div></div>
   <div class="card" style="margin-top:14px"><div class="row between"><div><h2 style="margin:0 0 4px">🔒 Code de verrouillage de cet appareil</h2>
     <p style="margin:0;font-size:13px;color:var(--mut)">${pinSet()?'Un code est demandé à l’ouverture de l’appli sur cet appareil. L’écran public reste toujours visible sans code.':'Aucun code : l’appli s’ouvre directement. Chaque appareil (ordinateur, téléphone) choisit son propre code.'}</p></div>
@@ -2114,19 +2115,39 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
 }
 
 /* ---------- Code d'accès du club ----------
-   Chaque club reçoit un code d'accès. Son fichier (nom, logo, couleurs) est rangé en ligne dans
-   clubs/<empreinte du code>.json : le code lui-même n'est écrit nulle part.
-   Une fois le code tapé, l'appareil est enregistré : le code n'est plus redemandé.
-   À chaque ouverture avec du réseau, on revérifie le club : logo et couleurs mis à jour,
-   ou accès retiré si le club a été supprimé (les tournois de l'appareil sont conservés). */
+   Les clubs sont gérés par EZ COMM dans l'espace admin (base Supabase). L'appareil envoie le code
+   au serveur, qui renvoie le nom, le logo et les couleurs du club et enregistre l'appareil.
+   Le code n'est jamais lisible depuis l'appli. Une fois activé, le code n'est plus redemandé.
+   À chaque ouverture avec du réseau, on revérifie : club suspendu, abonnement échu,
+   appareil bloqué ou retiré → le code est redemandé (les tournois de l'appareil sont conservés). */
+const SUPA_URL='https://lpsmhdayeyientehymft.supabase.co', SUPA_KEY='sb_publishable_ag5wEU6KM1FgfcWnGQ58mw_vo6xzGyk';
 const normCode = c => (c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-async function sha256(t){ const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
-async function clubFetch(hash){
-  const r=await fetch('clubs/'+hash+'.json',{cache:'no-store'});
-  if(r.status===404) return null;
-  if(!r.ok) throw new Error('réseau');
+function deviceId(){
+  let d=lsGet('bbc-device');
+  if(!d){ d=(crypto.randomUUID?crypto.randomUUID():uid()+uid()+uid()+Date.now().toString(36)); lsSet('bbc-device',d); }
+  return d;
+}
+function deviceLabel(){
+  const u=navigator.userAgent;
+  const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Téléphone Android':'Tablette Android'):/Windows/.test(u)?'PC Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Appareil';
+  const br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/Firefox|FxiOS/.test(u)?'Firefox':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';
+  return os+(br?' · '+br:'')+(matchMedia('(display-mode: standalone)').matches?' (appli installée)':'');
+}
+async function rpc(fn,body){
+  const r=await fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok) throw new Error('serveur '+r.status);
   return r.json();
 }
+const CLUB_ERR={
+  unknown:'Code inconnu. Vérifiez-le et réessayez.',
+  inactive:'L’accès de ce club est suspendu. Contactez EZ COMM.',
+  expired:'L’abonnement de ce club est arrivé à échéance. Contactez EZ COMM pour le renouveler.',
+  blocked:'Cet appareil a été bloqué par l’administrateur. Contactez EZ COMM.',
+  removed:'Cet appareil a été retiré de la liste du club. Entrez à nouveau le code d’accès.',
+  too_many:'Trop d’essais. Patientez 15 minutes avant de réessayer.',
+  device:'Appareil non reconnu, réessayez.'
+};
+const clubFromServer = c => ({id:c.id, name:c.name, short:c.short, ville:c.ville, c1:c.c1, c2:c.c2, logo:c.logo, fond:c.fond, logoInvert:c.logoInvert, expires:c.expires});
 function showActivation(msg){
   let el=document.getElementById('act');
   if(!el){ el=document.createElement('div'); el.id='act'; el.className='lock-scr act'; document.body.appendChild(el); }
@@ -2143,12 +2164,12 @@ async function clubActivate(code){
   const err=document.getElementById('acterr'), n=normCode(code);
   const fail=m=>{ err.textContent=m; const i=document.querySelector('.act-in'); if(i){ i.classList.remove('err'); void i.offsetWidth; i.classList.add('err'); } };
   if(n.length<4) return fail('Le code est trop court.');
-  if(location.protocol==='file:' || !window.crypto?.subtle) return fail('Ouvrez l’appli par son adresse internet pour l’activer.');
+  if(location.protocol==='file:') return fail('Ouvrez l’appli par son adresse internet pour l’activer.');
   err.textContent='Vérification…';
   try{
-    const hash=await sha256(n), c=await clubFetch(hash);
-    if(!c) return fail('Code inconnu. Vérifiez-le et réessayez.');
-    CLUB={...c, hash, since:Date.now()}; lsSet(CLUBK,CLUB); applyClub();
+    const r=await rpc('badz_activate',{p_code:code, p_device:deviceId(), p_label:deviceLabel()});
+    if(r.error) return fail(CLUB_ERR[r.error]||'Code refusé.');
+    CLUB={...clubFromServer(r.club), since:Date.now()}; lsSet(CLUBK,CLUB); applyClub();
     if(!S.teams.length && /^(Tournoi( du)?\b|Nouveau tournoi$)/.test(S.config.name||'')){ S.config.name=defaultTName(); save(); }
     showWelcome();
   }catch(e){ fail('Pas de connexion internet. Réessayez quand l’appareil est connecté.'); }
@@ -2163,15 +2184,19 @@ function showWelcome(){
     :`<button class="ok" onclick="clubDone()">Commencer</button>`}`;
 }
 function clubDone(pin){ document.getElementById('act')?.remove(); render(); if(pin) pinSetup(); }
+function clubRevoke(reason){
+  CLUB=null; localStorage.removeItem(CLUBK); applyClub();
+  document.getElementById('lock')?.remove();
+  showActivation((CLUB_ERR[reason]||'L’accès de cet appareil n’est plus valide.')+' Les tournois enregistrés ici sont conservés.');
+}
 async function clubCheck(){
-  if(!CLUB?.hash || location.protocol==='file:') return;
+  if(!CLUB?.id || location.protocol==='file:') return;
+  // abonnement échu : vérifiable même sans réseau
+  if(CLUB.expires && CLUB.expires < today) return clubRevoke('expired');
   try{
-    const c=await clubFetch(CLUB.hash);
-    if(!c){
-      CLUB=null; localStorage.removeItem(CLUBK); applyClub();
-      return showActivation('L’accès de cet appareil n’est plus valide. Entrez un nouveau code d’accès (les tournois enregistrés ici sont conservés).');
-    }
-    const next={...c, hash:CLUB.hash, since:CLUB.since};
+    const r=await rpc('badz_check_device',{p_club:CLUB.id, p_device:deviceId()});
+    if(r.error) return clubRevoke(r.error);
+    const next={...clubFromServer(r.club), since:CLUB.since};
     if(JSON.stringify(next)!==JSON.stringify(CLUB)){ CLUB=next; lsSet(CLUBK,CLUB); applyClub(); render(); }
   }catch(e){ /* pas de réseau : on garde le club enregistré */ }
 }

@@ -2,7 +2,7 @@
    - la page de l'appli : on prend la version en ligne si possible (pour recevoir les mises à jour),
      sinon la copie gardée en mémoire ;
    - les images (logos, fond, icônes) : copie en mémoire d'abord. */
-const CACHE = 'badz-v6';
+const CACHE = 'badz-v7';
 const FILES = [
   './', './tournoi.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-180.png', './assets/icon-32.png',
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // pages et fichiers des clubs : version en ligne d'abord (mises à jour, accès retiré)
-  const isPage = req.mode === 'navigate' || req.url.endsWith('.html') || req.url.endsWith('/') || req.url.includes('/clubs/');
+  const isPage = req.mode === 'navigate' || req.url.endsWith('.html') || req.url.endsWith('/') ;
   if (isPage) {
     e.respondWith(
       fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })

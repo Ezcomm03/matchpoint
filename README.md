@@ -17,11 +17,15 @@ Ouvrir **https://ezcomm03.github.io/badz/**
 L'appli fonctionne aussi sans réseau une fois installée, et se met à jour
 toute seule à la prochaine ouverture avec du réseau.
 
-## Code d'accès des clubs
+## Clubs et codes d'accès
 
-À la première ouverture, l'appli demande le code d'accès du club. Le code charge le nom,
-le logo et les couleurs du club, et l'appareil reste enregistré. Les clubs se gèrent dans l'espace admin : **https://ezcomm03.github.io/badz/admin.html**
-(ajout, logo, couleurs, code « SIGLE-123 », suppression). Il faut une clé GitHub limitée au dépôt.
+À la première ouverture, l'appli demande le code d'accès du club. Le serveur (Supabase)
+renvoie le nom, le logo et les couleurs du club et enregistre l'appareil.
+
+EZ COMM gère les clubs dans l'espace admin (`admin.html`, connexion par e-mail) :
+clubs, codes, échéances d'abonnement, suspension, appareils.
+La base est décrite dans `supabase/schema.sql` (tables préfixées badz_).
+
 ## À savoir
 
 - Les tournois sont enregistrés sur chaque appareil (navigateur), pas en ligne.
@@ -39,5 +43,5 @@ le logo et les couleurs du club, et l'appareil reste enregistré. Les clubs se g
 | `manifest.json` | nom et icônes pour l'installation |
 | `sw.js` | installation et fonctionnement hors ligne |
 | `assets/` | logos, fond d'écran, icônes |
-| `admin.html` | espace admin des clubs |
-| `clubs/` | un fichier par club (nom, logo, couleurs) |
+| `admin.html` | espace admin EZ COMM (clubs, codes, appareils) |
+| `supabase/schema.sql` | base de données des clubs |
