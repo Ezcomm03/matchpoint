@@ -47,7 +47,7 @@ aside .brand span{font-size:10.5px;color:var(--or);font-weight:800;letter-spacin
 .nav .ok{width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--ok) 85%,#000);display:grid;place-items:center;flex:none}
 .nav .ok .ic{width:11px;height:11px;stroke-width:3.4;color:#fff}
 aside .sp{flex:1}
-.btn-screen{background:linear-gradient(135deg,var(--pink),var(--pink-d));color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 6px 18px color-mix(in srgb,var(--pink) 30%,transparent)}
+.btn-screen{background:linear-gradient(135deg,var(--pink),var(--pink-d));color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:center}
 .btn-screen:hover{filter:brightness(1.1)}
 .aside-tools{display:flex;gap:6px;margin-top:8px}
 .aside-tools button{flex:1;background:#1b1c20;border:1px solid #26272c;color:#b4b7bf;border-radius:10px;padding:8px 4px 7px;font-size:11.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -160,6 +160,10 @@ html.dk .grph td{background:#1b2341;color:#cfd6ee}
 html.dk .slot-h .time{background:#0a0f1f;color:#fff;border:1px solid #2b3664}
 html.dk body:not(.screen)::before{content:"";position:fixed;inset:0;background:rgba(12,17,34,.5);pointer-events:none;z-index:0}
 html.dk .m::after{opacity:.35}
+/* Écran public : bouton Fermer (apparaît au toucher / à la souris, puis se cache) */
+.scr-close{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:300;display:flex;align-items:center;gap:8px;padding:10px 16px;border:0;border-radius:30px;background:rgba(10,14,31,.82);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+.scr-close.show{opacity:1;pointer-events:auto;transform:none}
+.scr-close b{font-size:18px;line-height:1}
 .mp-brand{margin-top:12px;padding:12px 6px 0;border-top:1px solid #2a2a2a;font-size:11px;opacity:.85}
 main{padding:30px 38px 80px;max-width:1250px;width:100%}
 h1{font-size:28px;margin:0 0 4px}
@@ -2601,8 +2605,22 @@ function clubLeave(){
 
 /* ---------- Démarrage ---------- */
 applyClub();
+/* Écran public : bouton « Fermer » pour revenir à l'appli (indispensable sur téléphone,
+   où l'écran s'ouvre en plein écran sans bouton retour). Il apparaît au moindre toucher ou mouvement de souris. */
+function closeScreen(){
+  try{ if(window.opener && !window.opener.closed){ window.close(); setTimeout(()=>{ location.href=location.href.split('#')[0]; },300); return; } }catch(e){}
+  location.href=location.href.split('#')[0];
+}
+function setupScreenClose(){
+  const b=document.createElement('button'); b.className='scr-close'; b.innerHTML='<b>✕</b> Fermer l’écran'; b.onclick=closeScreen;
+  document.body.appendChild(b);
+  let t; const show=()=>{ b.classList.add('show'); clearTimeout(t); t=setTimeout(()=>b.classList.remove('show'), 5000); };
+  ['pointermove','pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev, show, {passive:true}));
+  show();
+}
 if(SCREEN){
   renderScreen();
+  setupScreenClose();
   if(!CLUB) showActivation(); else clubCheck();
   setInterval(screenTick, 200);
   setInterval(renderScreen, 30000); // recalcul régulier du retard et des horaires
