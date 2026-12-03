@@ -8,7 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <script>/* thème clair / sombre / automatique, choisi dans Paramètres */
 (function(){ try{ var t=localStorage.getItem('bbc-theme')||'light';
-  if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dk'); }catch(e){} })();</script>
+  if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dk');
+  if(localStorage.getItem('bbc-palette')==='club') document.documentElement.classList.add('clubpal'); }catch(e){} })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -87,10 +88,17 @@ aside .sp{flex:1}
 @media(max-width:700px){.setgrid{grid-template-columns:1fr}.pv{grid-template-columns:1fr}.pvside{flex-direction:row;flex-wrap:wrap}}
 /* ===== Habillage MatchPoint des pages (fonds et cartes) ===== */
 :root{--mp-blue:#3D54F5;--mp-lime:#DDFB54;--mp-navy:#11172B;--mp-light:#F5F7FC;--mp-line:#e2e7f3}
+/* palette « couleurs du club » (Paramètres → Apparence) */
+html.clubpal body:not(.screen){--mp-blue:var(--or);--mp-lime:var(--pink);--mp-light:color-mix(in srgb,var(--or) 5%,#f7f7f9);--mp-line:color-mix(in srgb,var(--or) 16%,#e6e6ea)}
+html.clubpal.dk body:not(.screen){--mp-light:color-mix(in srgb,var(--or) 7%,#0c1122);--mp-line:color-mix(in srgb,var(--or) 22%,#27315a)}
+html.clubpal.dk body:not(.screen){background-color:color-mix(in srgb,var(--or) 7%,#0c1122)}
+html.clubpal body:not(.screen) .seg,html.clubpal body:not(.screen) .btn:not(.p):not(.l):not(.g):not(.k):not(.ghost):not(.force){background:color-mix(in srgb,var(--or) 9%,#eeeef1)}
+html.clubpal .m.done{background:linear-gradient(180deg,color-mix(in srgb,var(--or) 3%,#fff),#fff)}
+html.clubpal .m.done::before{background:color-mix(in srgb,var(--or) 22%,#e3e3e8)}
 body:not(.screen){background:
-  url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-8%20-8%20309%20263%22%3E%3Cg%20transform%3D%22rotate(-24%20146%20120)%22%3E%3Cg%20fill%3D%22%233D54F5%22%20stroke%3D%22%233D54F5%22%20stroke-width%3D%2212%22%20stroke-linejoin%3D%22round%22%20opacity%3D%220.1%22%3E%3Cpath%20d%3D%22M6%209%20L80%206%20L106%20169%20L82%20169%20Z%22%2F%3E%3Cpath%20d%3D%22M110%206%20L126%206%20L146%2038%20L166%206%20L182%206%20L166%20169%20L126%20169%20Z%22%2F%3E%3Cpath%20d%3D%22M287%209%20L213%206%20L187%20169%20L211%20169%20Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%20190%20H190%20V196%20A47%2050%200%200%201%2096%20196%20Z%22%20fill%3D%22%233D54F5%22%20opacity%3D%220.1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat right -160px top -120px / 560px auto fixed,
-  url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20300%22%3E%3Cpath%20d%3D%22M40%20120%20H260%20V134%20A110%20118%200%200%201%2040%20134%20Z%22%20fill%3D%22%23DDFB54%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M150%2018%20l22%200%20-12%2078%20-16%200z%22%20fill%3D%22%233D54F5%22%20opacity%3D%22.10%22%2F%3E%3C%2Fsvg%3E") no-repeat left 200px bottom -150px / 340px auto fixed,
-  url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-8%20-8%20309%20263%22%3E%3Cg%20transform%3D%22rotate(14%20146%20120)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2311172B%22%20stroke-width%3D%229%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.07%22%3E%3Cpath%20d%3D%22M6%209%20L80%206%20L106%20169%20L82%20169%20Z%22%2F%3E%3Cpath%20d%3D%22M110%206%20L126%206%20L146%2038%20L166%206%20L182%206%20L166%20169%20L126%20169%20Z%22%2F%3E%3Cpath%20d%3D%22M287%209%20L213%206%20L187%20169%20L211%20169%20Z%22%2F%3E%3Cpath%20d%3D%22M96%20190%20H190%20V196%20A47%2050%200%200%201%2096%20196%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat right 40px top 48% / 150px auto fixed,
+  var(--deco1,none) no-repeat right -160px top -120px / 560px auto fixed,
+  var(--deco2,none) no-repeat left 200px bottom -150px / 340px auto fixed,
+  var(--deco3,none) no-repeat right 40px top 48% / 150px auto fixed,
   radial-gradient(1000px 460px at 105% -12%, color-mix(in srgb,var(--mp-blue) 20%,transparent), transparent 70%),
   radial-gradient(760px 420px at 28% 112%, color-mix(in srgb,var(--mp-lime) 38%,transparent), transparent 70%),
   var(--mp-light) fixed}
@@ -106,7 +114,7 @@ body:not(.screen) .card,body:not(.screen) .stat,body:not(.screen) .m{border-colo
 .m{overflow:hidden}
 .m::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--mp-blue),color-mix(in srgb,var(--mp-blue) 25%,var(--mp-lime)))}
 .m.done{background:linear-gradient(180deg,#fbfcff,#fff)}
-.m::after{content:'';position:absolute;right:-6px;bottom:-8px;width:74px;height:64px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2070%22%3E%3Cg%20transform%3D%22rotate(-18%2040%2035)%22%3E%3Cpath%20d%3D%22M18%206%20L44%204%20L54%2064%20L44%2064%20Z%22%20fill%3D%22%233D54F5%22%20opacity%3D%22.07%22%2F%3E%3Cpath%20d%3D%22M52%204%20L64%204%20L60%2064%20L52%2064%20Z%22%20fill%3D%22%23DDFB54%22%20opacity%3D%22.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat center/contain;pointer-events:none}
+.m::after{content:'';position:absolute;right:-6px;bottom:-8px;width:74px;height:64px;background:var(--deco4,none) no-repeat center/contain;pointer-events:none}
 .m .act{position:relative;z-index:1}
 .m.done::before{background:#d9dfee}
 .m.live::before{height:4px;background:linear-gradient(90deg,var(--live),var(--mp-blue))}
@@ -655,7 +663,28 @@ const clubShort = () => CLUB?.short || '';
 const clubLogo = () => CLUB?.logo || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const C1 = () => CLUB?.c1 || '#F28C00', C2 = () => CLUB?.c2 || '#E0197D';
 const defaultTName = () => CLUB?.short ? 'Tournoi du '+CLUB.short : 'Nouveau tournoi';
+/* Formes de la DA (volant, bouchon, plume) dessinées dans les couleurs de la palette */
+function decoURIs(b,l){
+  const u=svg=>'url("data:image/svg+xml,'+encodeURIComponent(svg).replace(/'/g,'%27')+'")';
+  const bl='<path d="M6 9 L80 6 L106 169 L82 169 Z"/><path d="M110 6 L126 6 L146 38 L166 6 L182 6 L166 169 L126 169 Z"/><path d="M287 9 L213 6 L187 169 L211 169 Z"/>';
+  const cork='<path d="M96 190 H190 V196 A47 50 0 0 1 96 196 Z"';
+  return [
+    u(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 309 263"><g transform="rotate(-24 146 120)"><g fill="${b}" stroke="${b}" stroke-width="12" stroke-linejoin="round" opacity=".1">${bl}</g>${cork} fill="${b}" opacity=".1"/></g></svg>`),
+    u(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><path d="M40 120 H260 V134 A110 118 0 0 1 40 134 Z" fill="${l}" opacity=".55"/><path d="M150 18 l22 0 -12 78 -16 0z" fill="${b}" opacity=".1"/></svg>`),
+    u(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 309 263"><g transform="rotate(14 146 120)"><g fill="none" stroke="#11172B" stroke-width="9" stroke-linejoin="round" opacity=".07">${bl}${cork}/></g></g></svg>`),
+    u(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 70"><g transform="rotate(-18 40 35)"><path d="M18 6 L44 4 L54 64 L44 64 Z" fill="${b}" opacity=".07"/><path d="M52 4 L64 4 L60 64 L52 64 Z" fill="${l}" opacity=".5"/></g></svg>`)
+  ];
+}
+const palPref = () => { try{ return localStorage.getItem('bbc-palette')||'mp'; }catch(e){ return 'mp'; } };
+function applyPalette(){
+  const club = palPref()==='club' && !!CLUB;
+  document.documentElement.classList.toggle('clubpal', club);
+  const st=document.documentElement.style, d=club ? decoURIs(C1(),C2()) : decoURIs('#3D54F5','#DDFB54');
+  d.forEach((v,k)=>st.setProperty('--deco'+(k+1), v));
+}
+function setPalette(p){ try{ localStorage.setItem('bbc-palette',p); }catch(e){} applyPalette(); render(); }
 function applyClub(){
+  setTimeout(applyPalette);
   const st=document.documentElement.style, c=CLUB||{};
   c.c1 ? st.setProperty('--or',c.c1) : st.removeProperty('--or');
   c.c2 ? st.setProperty('--pink',c.c2) : st.removeProperty('--pink');
@@ -2461,7 +2490,11 @@ function vSettings(){
     <div class="row" style="margin-top:12px"><button class="btn" onclick="clubLeave()">⎋ Se déconnecter / changer de club</button>${canInstall()?'<button class="btn" onclick="installApp()">📲 Installer l’appli sur cet appareil</button>':''}</div></div>`:''}
   <div class="card set"><h2>🎨 Apparence</h2>
     <p class="sub">Mode clair, mode sombre (bleu marine), ou automatique selon le réglage de l’appareil. L’écran public reste toujours sombre.</p>
-    <div class="seg">${[['light','☀️ Clair'],['dark','🌙 Sombre'],['auto','🖥 Automatique']].map(([k,l])=>`<button class="${themePref()===k?'on':''}" onclick="setTheme('${k}')">${l}</button>`).join('')}</div></div>
+    <label style="margin:0 0 6px">Mode</label>
+    <div class="seg">${[['light','☀️ Clair'],['dark','🌙 Sombre'],['auto','🖥 Automatique']].map(([k,l])=>`<button class="${themePref()===k?'on':''}" onclick="setTheme('${k}')">${l}</button>`).join('')}</div>
+    <label style="margin:16px 0 6px">Couleurs de l’interface</label>
+    <div class="seg">${[['mp','🔵 MatchPoint'],['club','🎨 Couleurs du club']].map(([k,l])=>`<button class="${palPref()===k?'on':''}" onclick="setPalette('${k}')">${l}</button>`).join('')}</div>
+    <p class="hint" style="margin-top:10px">« Couleurs du club » reprend les deux couleurs du club (Mon club ci-dessus) sur les fonds, les formes et les cartes de toute l’appli, pas seulement sur l’écran public.</p></div>
   ${pinCard()}
   <div class="card set"><h2>💾 Sauvegardes</h2>
     <p class="sub">Les tournois sont enregistrés sur cet appareil. Une sauvegarde régulière permet de tout récupérer sur un autre appareil.</p>
