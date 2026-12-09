@@ -1920,7 +1920,14 @@ function render(){
     if(!ae._rp){ ae._rp=1; ae.addEventListener('blur',()=>setTimeout(render,0),{once:true}); }
     return;
   }
-  if(applyOuts()) save(); if(isKiosk()) return renderKiosk(); SCREEN ? renderScreen() : renderApp(); }
+  if(applyOuts()) save(); if(isKiosk()) return renderKiosk();
+  if(SCREEN) return renderScreen();
+  // la case qu'on est en train de modifier (flèches d'un nombre, liste…) reste au même endroit à l'écran et garde le focus
+  const fl=[...document.querySelectorAll('main input,main select,main textarea')], fi=ae?fl.indexOf(ae):-1, top0=fi>=0?ae.getBoundingClientRect().top:0, v0=S.view+S.id;
+  renderApp();
+  if(fi>=0 && v0===S.view+S.id){ const nx=document.querySelectorAll('main input,main select,main textarea')[fi];
+    if(nx && nx.tagName===ae.tagName && nx.type===ae.type){ window.scrollBy(0, nx.getBoundingClientRect().top-top0); if(ae.type==='number' || ae.tagName==='SELECT') nx.focus({preventScroll:true}); } }
+}
 
 function renderApp(){
   const c=S.config;
