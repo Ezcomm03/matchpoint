@@ -231,6 +231,9 @@ body.kiosk{background:var(--mp-light)}
 .fxs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:2px}.fxs b{color:var(--ink)}
 details.fmt summary{cursor:pointer;font-weight:600;color:var(--mp-blue);font-size:14px}
 @media(max-width:800px){.choices.c3{grid-template-columns:1fr}}
+.coh{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid #f0b429;background:#fff8e6;color:#6b4500;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.coh ul{margin:6px 0 0;padding-left:18px}.coh li{margin:2px 0}
+html.dk .coh{background:#2a2410;color:#ffd98a;border-color:#8a6a1a}
 .stages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .stg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
 .stg h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
@@ -1475,11 +1478,15 @@ function reinstateTeam(id){
 /* ---------- Joueurs ---------- */
 function addPlayer(){
   const n=document.getElementById('pName'); const name=n.value.trim(); if(!name) return n.focus();
+  const ov=S.config.discipline==='simple'?overOK(1):true; if(!ov) return;
+  if(ov==='fix') setTimeout(()=>fixCoherence(true),0);
   S.players.push({id:uid(), name, sex:document.getElementById('pSex').value, level:+document.getElementById('pLvl').value, club:document.getElementById('pClub').value.trim()});
   save(); render(); setTimeout(()=>document.getElementById('pName')?.focus(),0);
 }
 function bulkAdd(){
   const t=document.getElementById('bulk').value.split(/\n/).map(l=>l.trim()).filter(Boolean); let n=0;
+  const ov=S.config.discipline==='simple'?overOK(t.length):true; if(!ov) return;
+  if(ov==='fix') setTimeout(()=>fixCoherence(true),0);
   t.forEach(l=>{ const p=l.split(/[;,\t]/).map(x=>x.trim()); if(!p[0]) return;
     const sx=(p[1]||'').toUpperCase().startsWith('F')?'F':'H';
     S.players.push({id:uid(), name:p[0], sex:sx, level:Math.min(5,Math.max(1,+p[2]||3)), club:p[3]||''}); n++; });
@@ -1545,13 +1552,15 @@ function addTeam(){
   const name=g('eName').value.trim(), n1=g('eP1').value.trim(), n2=g('eP2').value.trim();
   if(!n1 && !n2 && !name){ g('eP1').focus(); return; }
   if(!name && (!n1 || !n2)){ toast('Indiquez un nom d’équipe, ou les 2 joueurs'); (n1?g('eP2'):g('eP1')).focus(); return; }
+  const ov=overOK(1); if(!ov) return;
   if(!confirmRegen()) return;
-  createTeam(name,n1,n2,g('eLvl').value); save(); render();
+  createTeam(name,n1,n2,g('eLvl').value); if(ov==='fix') fixCoherence(true); save(); render();
   setTimeout(()=>document.getElementById('eName')?.focus(),0);
 }
 function bulkTeams(){
-  if(!confirmRegen()) return;
   const lines=document.getElementById('bulkT').value.split(/\n/).map(l=>l.trim()).filter(Boolean); let n=0, bad=0;
+  const ov=overOK(lines.length); if(!ov) return;
+  if(!confirmRegen()) return;
   lines.forEach(l=>{
     const isLvl = x => /^[1-5]$/.test(x||'');
     let f=l.split(/[;\t]/).map(x=>x.trim());
@@ -1564,7 +1573,57 @@ function bulkTeams(){
     else { bad++; return; }
     createTeam(name,a,b,lv); n++;
   });
+  if(ov==='fix') fixCoherence(true);
   save(); render(); toast(n+' équipe(s) ajoutée(s)'+(bad?' · '+bad+' ligne(s) ignorée(s)':''));
+}
+/* ---------- Cohérence liste / formule ---------- */
+const wordT = (n,cap) => { const s=S.config.discipline==='simple'?'joueur':'équipe'; return (n!=null?n+' ':'')+s+(n==null||n>1?'s':''); };
+function cohIssues(){
+  const c=S.config, out=[]; if(S.generated) return out;
+  const real=realCount(), exp=+c.expTeams||0;
+  if(real && exp && real!==exp) out.push(`Vous aviez prévu <b>${wordT(exp)}</b>, la liste en compte <b>${real}</b>.`);
+  const nT=teamCount(); if(nT<2) return out;
+  const mn=a=>Math.min(...a), mx=a=>Math.max(...a);
+  if(c.format==='rr' && nT>10) out.push(`Tous contre tous à ${nT} : ${nT-1} matchs chacun, beaucoup trop long.`);
+  if(['pools','poolsko'].includes(c.format)){ const z=splitSizes(nT,+c.pools||1);
+    if(mn(z)<3) out.push(`Avec ${c.pools} poules, certaines n’ont que ${mn(z)} ${wordT()} (3 minimum).`);
+    if(mx(z)>7) out.push(`Poules de ${mx(z)} : ${mx(z)-1} matchs chacun, très long.`);
+    if(c.format==='poolsko' && !c.allQual && pQ()>=mn(z)) out.push(`${pQ()} qualifiés par poule pour des poules de ${mn(z)} : tout le monde se qualifie.`); }
+  if(isBR()){ const b=splitSizes(nT,brN()), l=[]; splitSizes(nT,lvN()).forEach(n=>l.push(...splitSizes(n,lvP())));
+    if(mn(b)<3) out.push(`Brassage en ${brN()} poules : certaines n’ont que ${mn(b)} ${wordT()}.`);
+    if(mn(l)<3) out.push(`Poules par niveau de ${mn(l)} : trop petites.`);
+    if(mx(l)>7) out.push(`Poules par niveau de ${mx(l)} : ${mx(l)-1} matchs chacun, très long.`);
+    if(!c.lvAll && lvQ()>=mn(l)) out.push(`${lvQ()} qualifiés par poule pour des poules de ${mn(l)} : tout le monde se qualifie.`); }
+  if(c.endBy){ const p=planOf(); if(p && p.end>toMin(c.endBy)) out.push(`Fin estimée à ${hm(p.end)}, après la fin souhaitée (${c.endBy}).`); }
+  return out;
+}
+/* corrige tout seul : nombre prévu = liste, et si la formule ne va plus, on reprend la meilleure (même type si possible) */
+function fixCoherence(quiet){
+  const c=S.config, real=realCount();
+  if(real) c.expTeams=real;
+  const left=cohIssues();
+  let msg='';
+  if(left.length){
+    const fs=formulas(), ok=o=>o.fits;
+    const score=(a,b)=>Math.min(4,b.p.per[0])-Math.min(4,a.p.per[0]) || a.p.min-b.p.min;
+    const same=fs.filter(o=>o.over.format===c.format && ok(o) && o.over.format!=='ko').sort(score);
+    const pick=same[0] || fs.find(o=>o.rec);
+    if(pick){ Object.assign(c, pick.over); msg='Formule recalculée : '+pick.p.desc; }
+  }
+  if(usesPools()) assignPools('snake', true);
+  save(); render();
+  if(!quiet || msg) toast(msg || ('Prévu mis à jour : '+wordT(real)));
+}
+function cohBanner(){
+  const is=cohIssues(); if(!is.length) return '';
+  return `<div class="coh"><div><b>⚠ À ajuster</b><ul>${is.map(x=>'<li>'+x+'</li>').join('')}</ul></div>
+    <div class="row" style="gap:8px"><button class="btn p" onclick="fixCoherence()">🔧 Corriger automatiquement</button>${S.view!=='config'?`<button class="btn ghost sm" onclick="go('config')">Voir les formules</button>`:''}</div></div>`;
+}
+/* ajout au-delà du nombre prévu : on demande, puis on recalcule */
+function overOK(k){
+  const exp=+S.config.expTeams||0, real=realCount();
+  if(S.generated || !exp || real+k<=exp) return true;
+  return confirm(`Vous aviez prévu ${wordT(exp)}. Avec ${k>1?'cette liste':'cet ajout'}, il y en aurait ${real+k}.\n\nOK : ajouter quand même et recalculer la formule pour ${real+k}.\nAnnuler : ne rien ajouter.`) ? 'fix' : false;
 }
 function confirmRegen(){
   if(!S.generated) return true;
@@ -1851,7 +1910,7 @@ function renderApp(){
       </div>
       <div class="mp-brand" title="MatchPoint, application de tournois de badminton">${mpLogo('dark')}</div>
     </aside>
-    <main>${({screen:vScreen,home:vHome,settings:vSettings,config:vConfig,players:vPlayers,teams:vTeams,matches:vMatches,standings:vStandings}[S.view]||vConfig)()}</main>
+    <main>${['config','teams','players'].includes(S.view)?cohBanner():''}${({screen:vScreen,home:vHome,settings:vSettings,config:vConfig,players:vPlayers,teams:vTeams,matches:vMatches,standings:vStandings}[S.view]||vConfig)()}</main>
   </div>
   ${S.ghost?'':`<nav class="mnav">${steps.map(([k,l])=>`<button class="${S.view===k||(k==='teams'&&S.view==='players'&&c.discipline!=='simple')?'on':''}" onclick="go('${k}')"><i>${ic(STEP_IC[k])}</i>${({config:'Tournoi',players:'Joueurs',teams:c.discipline==='simple'?'Inscrits':'Équipes',matches:'Matchs',standings:'Classements'})[k]}</button>`).join('')}<button class="${S.view==='screen'?'on':''}" onclick="go('screen')"><i>${ic('sliders')}</i>Écran</button></nav>`}`;
   // nouvel onglet (menu, bouton « Générer les matchs », changement de tournoi…) : on repart en haut de la page
