@@ -1793,7 +1793,15 @@ const eta = m => m.time + (m.status==='todo' ? delayMin() : 0);
 const delayTxt = () => { const d=delayMin(); return d>=5 ? (d>=60? Math.floor(d/60)+'h'+String(d%60).padStart(2,'0') : d+' min') : ''; };
 const fmtDur = m => Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
 
-function render(){ if(applyOuts()) save(); if(isKiosk()) return renderKiosk(); SCREEN ? renderScreen() : renderApp(); }
+/* Un champ horaire en cours de saisie : Chrome valide dès le 1er chiffre des minutes ; on attend
+   que la personne sorte du champ avant de redessiner (sinon la case perd le focus). */
+function render(){
+  const ae=document.activeElement;
+  if(!SCREEN && ae && ae.tagName==='INPUT' && ae.type==='time' && document.body.contains(ae)){
+    if(!ae._rp){ ae._rp=1; ae.addEventListener('blur',()=>setTimeout(render,0),{once:true}); }
+    return;
+  }
+  if(applyOuts()) save(); if(isKiosk()) return renderKiosk(); SCREEN ? renderScreen() : renderApp(); }
 
 function renderApp(){
   const c=S.config;
