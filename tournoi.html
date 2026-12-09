@@ -556,6 +556,18 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .courts.mini .crt .pl{font-size:calc(1.05*var(--u))}
 .courts.mini .crt .pl .s i{min-width:calc(1.5*var(--u));padding:0 calc(.2*var(--u))}
 .scr-b.free{display:block;position:relative}
+.scr-b.fins{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:calc(1.6*var(--u))}
+.fn{display:flex;flex-direction:column;justify-content:center;gap:calc(1.2*var(--u));background:rgba(12,12,12,.88);border:2px solid rgba(255,255,255,.12);border-radius:calc(1.4*var(--u));padding:calc(2.2*var(--u)) calc(2.6*var(--u));min-height:0;overflow:hidden}
+.fn.live{border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
+.fn-h{display:flex;align-items:center;gap:calc(1*var(--u));flex-wrap:wrap;font-weight:800}
+.fn-l{font-size:calc(2*var(--u));color:var(--or);text-transform:uppercase;letter-spacing:.04em}.fn.third .fn-l{color:#e9b46b}
+.fn-c{background:var(--or);color:#fff;border-radius:calc(.5*var(--u));padding:calc(.2*var(--u)) calc(.8*var(--u));font-size:calc(1.3*var(--u))}
+.fn-s{margin-left:auto;display:flex;align-items:center;gap:calc(.5*var(--u));font-size:calc(1.3*var(--u));color:#ccc}
+.fn-t{display:flex;align-items:center;gap:calc(1.2*var(--u))}
+.fn-t .nm{flex:1;min-width:0;font-size:calc(3.4*var(--u));font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fn-t .fn-pv{display:flex;gap:calc(.6*var(--u))}.fn-t .fn-pv .ps{font-size:calc(2*var(--u));color:#999;font-weight:700}
+.fn-t b{font-size:calc(5.4*var(--u));font-weight:900;min-width:calc(5*var(--u));text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.fn-vs{font-size:calc(1.3*var(--u));color:#888;text-transform:uppercase;letter-spacing:.2em;font-weight:700}
 /* fenêtres étroites : on simplifie l'affichage */
 .scr-b.free>.panel{container-type:inline-size;--ub:var(--u)}
 /* texte mis à l'échelle de la fenêtre (--k calculé pour chaque fenêtre) */
@@ -1907,6 +1919,7 @@ function renderApp(){
         <small>Défilement · ${esc(curScreen().name)}</small>
         <select onchange="screenPick(this.value||null, true)">
           <option value="">🔄 Rotation automatique</option>
+          ${hasKO()?`<option value="finals" ${SC().lock==='finals'?'selected':''}>🏆 Finales en grand</option>`:''}
           ${screenChoices().map(([k,l])=>`<option value="${k}" ${SC().lock===k?'selected':''}>🔒 ${esc(l)}</option>`).join('')}
         </select>
       </div>
@@ -1945,6 +1958,10 @@ function vScreen(){
   const hasRot = widgets().some(w=>w.t==='rot');
   return `
   <div><h1>Piloter les écrans publics</h1><p class="sub" style="margin-bottom:14px">Glissez les fenêtres pour les déplacer, tirez le coin ↘ pour les agrandir. L’écran change en direct.</p></div>
+  ${hasKO()?`<div class="card" style="margin-bottom:16px"><div class="row between"><div><h2 style="margin:0">🏆 Finales en grand · ${esc(curScreen().name)}</h2>
+      <p class="sub" style="margin:6px 0 0">Quand une finale ou un match pour la 3e place commence, l’écran entier lui est consacré, moitié-moitié s’il y en a deux en même temps. Il revient tout seul à l’affichage normal ensuite.</p></div>
+      <label class="sw"><input type="checkbox" ${SC().finalsAuto!==false?'checked':''} onchange="SC().finalsAuto=this.checked;save();render()"><span></span></label></div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" onclick="screenPick('finals',true)">🏆 Afficher les finales maintenant</button>${SC().lock==='finals'?'<button class="btn ghost sm" onclick="screenPick(null,true)">↩ Revenir à l’affichage normal</button>':''}</div></div>`:''}
   <div class="card" style="margin-bottom:16px"><div class="row between"><h2 style="margin:0">🔊 Annonces vocales · ${esc(curScreen().name)}</h2>
       <label class="sw"><input type="checkbox" ${SC().voice?.on?'checked':''} onchange="setVoice('on',this.checked)"><span></span></label></div>
     <p class="sub" style="margin:8px 0 10px">La voix sort de l’appareil qui affiche cet écran public (branchez-le aux haut-parleurs de la salle). Sur cet appareil, touchez une fois le bouton vert « Activer les annonces » qui apparaît.</p>
@@ -2668,7 +2685,7 @@ function screenPages(all){
   const last=allM.filter(m=>m.status==='done').sort((a,b)=>(b.endedAt||0)-(a.endedAt||0)).slice(0,6);
   if(last.length) pages.push(['Derniers résultats', `<div class="lst">${last.map(m=>{ const r=result(m); return `<div class="it"><span class="h">${hm(m.time)}</span><span class="c">Terrain ${m.court}</span><span class="tm"><span class="${r.winner==='a'?'w':''}">${esc(sideLabel(m.sa))}</span><span><span class="v">vs</span> <span class="${r.winner==='b'?'w':''}">${esc(sideLabel(m.sb))}</span></span></span><span class="sc">${m.scores.filter(s=>s[0]!==''&&s[0]!=null).map(s=>s[0]+'-'+s[1]).join(' / ')}</span></div>`; }).join('')}</div>`, 'last']);
   if(hasKO()){ if(isBR()) for(let l=0;l<lvN();l++){ const b=bracket(true,l); if(b) pages.push(['Tableau · Poule '+lvName(l), b, l?'ko'+l:'ko']); } else pages.push(['Phase finale', bracket(true), 'ko']); }
-  const ch=champion(); if(ch&&ch!=='BYE') pages.unshift(['Vainqueur', `<div class="champ"><div class="cup">🏆</div><div>VAINQUEUR DU TOURNOI</div><b>${esc(teamName(ch))}</b></div>`, 'champ']);
+  const ch=champion(); if(ch&&ch!=='BYE') pages.unshift(['Vainqueur', `<div class="champ"><div class="cup">🏆</div><div>${isBR()?'VAINQUEUR · POULE '+esc(lvName(0)).toUpperCase():'VAINQUEUR DU TOURNOI'}</div><b>${esc(teamName(ch))}</b></div>`, 'champ']);
   if(!pages.length) pages.push(['Bienvenue', `<div class="champ"><div class="cup">🏸</div><b>${esc(S.config.name)}</b><div>Le tournoi va bientôt commencer</div></div>`, 'welcome']);
   if(all===true) return pages;
   const hid=SC().hidden, vis=pages.filter(p=>p[2]==='champ' || p[2]===SC().lock || !hid.includes(p[2]));
@@ -2872,10 +2889,38 @@ function screenHTML(){
   return `<div class="scr">
     <div class="scr-h"><img src="${clubLogo()}" alt=""><div class="tt"><b>${esc(c.name)}</b><span>${new Date(c.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>
       <div class="clock" id="clk">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div></div>
-    <div class="scr-b free">${widgets().map(widget).join('')}</div>
+    ${finalsOn() && !edLayout ? finalsHTML() : `<div class="scr-b free">${widgets().map(widget).join('')}</div>`}
     <div class="scr-f">${screensList().length>1?`<span class="sname">📺 ${esc(curScreen().name)}</span>`:''}<span><b>${done}</b> / ${all.length} matchs joués</span><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div><span>Fin prévue <b>${all.length?hm(estimate().end):'-'}</b>${delayTxt()?` <span class="late">retard ≈ ${delayTxt()}</span>`:''}</span></div>
     ${SCREEN && celebrating() ? celebrationHTML() : ''}
   </div>`;
+}
+/* Finales (et matchs pour la 3e place) : en cours d'abord, sinon celles qui vont commencer */
+const isFinal = m => m.phase==='ko' && (m.size===1 || m.third);
+function finalsList(){
+  const known=m=>{ const a=resolve(m.sa), b=resolve(m.sb); return a && b && a!=='BYE' && b!=='BYE'; };
+  const fm=playable().filter(m=>isFinal(m) && known(m));
+  const live=fm.filter(m=>m.status==='live');
+  return live.length ? live : fm.filter(m=>m.status==='todo').sort((a,b)=>a.time-b.time).slice(0,4);
+}
+/* l'écran passe en « finales en grand » : bloqué dessus, ou automatiquement quand une finale est en cours */
+function finalsOn(){
+  if(SC().lock==='finals') return finalsList().length>0;
+  return SC().finalsAuto!==false && playable().some(m=>isFinal(m) && m.status==='live');
+}
+function finalsHTML(){
+  const list=finalsList(), n=list.length, cols=n<=1?1:2;
+  const card=m=>{
+    const live=m.status==='live', sets=Math.max(R(m).bestOf, m.scores.length);
+    let cur=0; for(let i=0;i<sets;i++) if(m.scores[i] && (m.scores[i][0]!==''||m.scores[i][1]!=='')) cur=i;
+    const v=(x,side)=>x?.[side]===''||x?.[side]==null?0:x[side];
+    const prev=side=>m.scores.slice(0,cur).map(x=>`<span class="ps">${v(x,side)}</span>`).join('');
+    const lab=(isBR()&&m.level!=null?'Poule '+lvName(m.level)+' · ':'')+(m.third?'Match pour la 3e place':'Finale');
+    const team=(side,i)=>`<div class="fn-t"><span class="nm">${esc(sideLabel(side))}</span>${live?`<span class="fn-pv">${prev(i)}</span><b>${v(m.scores[cur],i)}</b>`:''}</div>`;
+    return `<div class="fn ${m.third?'third':''} ${live?'live':''}"><div class="fn-h"><span class="fn-l">${m.third?'🥉':'🏆'} ${esc(lab)}</span><span class="fn-c">Terrain ${m.court}</span>
+      <span class="fn-s">${live?'<span class="pulse" style="background:#fff"></span>En cours'+(sets>1?' · set '+(cur+1):''):'À '+hm(eta(m))}</span></div>
+      ${team(m.sa,0)}<div class="fn-vs">contre</div>${team(m.sb,1)}</div>`;
+  };
+  return `<div class="scr-b fins" style="--cols:${cols};--rows:${Math.ceil(n/cols)}">${list.map(card).join('')}</div>`;
 }
 function screenTick(){
   if(celebrating()) return clockTick();   // pas de défilement pendant la cérémonie
@@ -2902,7 +2947,7 @@ function screenChoices(){
 function screenPick(key, fromMenu){
   SC().lock = (!fromMenu && SC().lock===key) ? null : (key||null);
   rotT0=Date.now(); save(); render();
-  if(!SCREEN) toast(SC().lock ? 'Écran public bloqué : '+(screenChoices().find(c=>c[0]===SC().lock)?.[1]||'') : 'Écran public en rotation automatique');
+  if(!SCREEN) toast(SC().lock==='finals' ? 'Écran public : finales en grand' : SC().lock ? 'Écran public bloqué : '+(screenChoices().find(c=>c[0]===SC().lock)?.[1]||'') : 'Écran public en rotation automatique');
 }
 function screenStep(d){
   const pages=screenPages(); const i=(rotIdx+d+pages.length)%pages.length;
