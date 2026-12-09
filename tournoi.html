@@ -230,7 +230,7 @@ body.kiosk #root{position:relative;z-index:1}  /* au-dessus du voile décoratif 
 .m .pend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#eef1ff;border:1px solid #c9d1ff;color:#1d2a8a;border-radius:10px;padding:8px 10px;margin:8px 0 0;font-size:13px}
 html.dk .m .pend{background:#1d2650;border-color:#34418a;color:#dfe4ff}
 .pendc{border:2px solid var(--mp-blue)}.pendr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
-.tcode{display:inline-flex;align-items:center;gap:8px;margin-right:10px;background:var(--mp-navy);color:#fff;border-radius:20px;padding:3px 4px 3px 12px;font-size:12.5px;vertical-align:1px}
+.tcode{display:inline-flex;align-items:center;gap:8px;margin:2px 12px 2px 0;background:var(--mp-navy);color:#fff;border-radius:20px;padding:3px 4px 3px 12px;font-size:12.5px;vertical-align:1px}
 .tcode b{color:var(--mp-lime);letter-spacing:2px;font-size:14px}.tcode button{all:unset;cursor:pointer;background:rgba(255,255,255,.14);border-radius:14px;padding:2px 9px;font-size:12px}
 .stp{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mp-blue);color:#fff;font-size:13px;margin-right:8px;vertical-align:2px}
 .choices.c3{grid-template-columns:repeat(3,1fr)}
@@ -307,6 +307,8 @@ td input,td select{padding:6px 8px}
 .tag.o{background:var(--or-l);color:var(--or-d)}
 .lvl{color:var(--or);letter-spacing:1px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.lvpill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--mut);border:1px dashed var(--line);border-radius:20px;padding:6px 12px;white-space:nowrap}
+.mhead{flex-wrap:wrap;gap:14px 16px;margin-bottom:20px;align-items:flex-end}.mhead>.row{flex-wrap:wrap;gap:10px}.mhead .sub{margin-bottom:0;line-height:2}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .stat small{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
 .stat b{display:block;font-size:24px;margin-top:2px}
@@ -2629,8 +2631,8 @@ function vMatches(){
   const keys=Object.keys(slots).map(Number).sort((a,b)=>a-b);
   const fl=[['all','Tous'],['todo','À jouer'],['live','En cours'],['done','Terminés']];
   return `
-  <div class="row between"><div><h1>Matchs & scores</h1><p class="sub">${tcodeBox()}${esc(S.config.name)} · ${new Date(S.config.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p></div>
-  <div class="row">${simSteps().length?`<select class="btn simsel" title="Pour tester : remplit des matchs avec des scores au hasard" onchange="simulate(this.value)"><option value="">🎲 Simuler…</option>${simSteps().map(([k,l,n,ok])=>`<option value="${k}">${l} (${n} match${n>1?'s':''})${ok?'':', en attente'}</option>`).join('')}</select>`:''}<button class="btn" onclick="replan()" title="Recalcule l'horaire des matchs non commencés à partir de maintenant">🕒 Replanifier</button><button class="btn l" onclick="openScreen()">📺 Écran public</button></div></div>
+  <div class="row between mhead"><div><h1>Matchs & scores</h1><p class="sub">${tcodeBox()}${esc(S.config.name)} · ${new Date(S.config.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p></div>
+  <div class="row">${simSteps().length?`<select class="btn simsel" title="Pour tester : remplit des matchs avec des scores au hasard" onchange="simulate(this.value)"><option value="">🎲 Simuler…</option>${simSteps().map(([k,l,n,ok])=>`<option value="${k}">${l} (${n} match${n>1?'s':''})${ok?'':', en attente'}</option>`).join('')}</select>`:''}<button class="btn" onclick="replan()" title="Recalcule l'horaire des matchs non commencés à partir de maintenant">🕒 Replanifier</button><button class="btn l" onclick="openScreen()">📺 Écran public</button>${isBR() && !S.stage2 && brassageLeft() ? `<span class="lvpill" title="Les poules par niveau vous seront proposées à la fin du brassage">⏳ Poules par niveau : encore ${brassageLeft()} match${brassageLeft()>1?'s':''} de brassage</span>` : ''}</div></div>
   <div class="stats">
     <div class="stat"><small>Progression</small><b>${done} / ${all.length}</b></div>
     <div class="stat"><small>En cours</small><b style="color:var(--live)">${live}</b></div>
@@ -2638,7 +2640,7 @@ function vMatches(){
     <div class="stat" ${delayTxt()?'style="border-color:var(--or);background:var(--or-l)"':''}><small>Fin prévue</small><b>${hm(e.end)}</b>${delayTxt()?`<div style="font-size:12px;color:var(--or-d);font-weight:700">Retard ≈ ${delayTxt()} · <a href="#" onclick="event.preventDefault();replan()" style="color:inherit">replanifier</a></div>`:''}</div>
   </div>
   ${pendCard()}
-  ${isBR() && !S.stage2 ? '<div id="lvcard">'+levelsCard()+'</div>' : ''}
+  ${isBR() && !S.stage2 && !brassageLeft() ? '<div id="lvcard">'+levelsCard()+'</div>' : ''}
   <div class="toolbar"><div class="seg">${fl.map(([k,l])=>`<button class="${mFilter===k?'on':''}" onclick="mFilter='${k}';render()">${l}</button>`).join('')}</div>
     ${usesPools()&&poolCount()>1||hasKO()?`<div class="seg">${usesPools()&&poolCount()>1?[...Array(poolCount())].map((_,i)=>`<button class="${mFilter==='p'+i?'on':''}" onclick="mFilter='p${i}';render()">${esc(shortPool(i))}</button>`).join(''):''}${hasKO()?`<button class="${mFilter==='ko'?'on':''}" onclick="mFilter='ko';render()">Phase finale</button>`:''}</div>`:''}
   </div>
