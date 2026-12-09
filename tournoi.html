@@ -219,6 +219,18 @@ body.kiosk{background:var(--mp-light)}
 .winrow label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}.winrow input{width:auto}
 .wok{color:var(--ok);font-weight:700;font-size:14px}.wko{color:#c0392b;font-weight:700;font-size:14px}
 @media(max-width:800px){.winrow{grid-template-columns:1fr 1fr}.winrow b,.winrow .winst{grid-column:1/-1}}
+.stp{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mp-blue);color:#fff;font-size:13px;margin-right:8px;vertical-align:2px}
+.choices.c3{grid-template-columns:repeat(3,1fr)}
+.bigN{font-size:26px;font-weight:800;margin-top:6px}.bigN small{font-size:13px;font-weight:500;color:var(--mut)}
+.fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.fxc{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:flex;flex-direction:column;gap:6px;transition:.15s}
+.fxc:hover{border-color:var(--mp-blue)}.fxc.on{border-color:var(--mp-blue);box-shadow:0 0 0 3px rgba(61,84,245,.15)}
+.fxc.ko{opacity:.6}.fxc small{color:var(--mut);font-size:12.5px;line-height:1.4}
+.fxh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.fxh b{font-size:14.5px;margin-right:auto}
+.tag{font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px}.tag.rec{background:var(--mp-lime);color:var(--mp-navy)}.tag.cur{background:var(--mp-blue);color:#fff}
+.fxs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin-top:2px}.fxs b{color:var(--ink)}
+details.fmt summary{cursor:pointer;font-weight:600;color:var(--mp-blue);font-size:14px}
+@media(max-width:800px){.choices.c3{grid-template-columns:1fr}}
 .stages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .stg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
 .stg h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
@@ -813,7 +825,7 @@ const phaseKey = m => !m ? 's1' : m.phase==='ko' ? 'ko' : (isBR() && m.pool>=brN
 function phaseRules(k){
   const c=S.config, b={bestOf:+c.bestOf||1, pointsSet:+c.pointsSet||21, duration:+c.duration||20};
   const r=(c.rules||{})[k];
-  return r && r.on && k!=='s1' ? {bestOf:+r.bestOf||b.bestOf, pointsSet:+r.pointsSet||b.pointsSet, duration:+r.duration||b.duration} : b;
+  return r && r.on && k!=='s1' && WIN_PHASES().some(([x])=>x===k) ? {bestOf:+r.bestOf||b.bestOf, pointsSet:+r.pointsSet||b.pointsSet, duration:+r.duration||b.duration} : b;
 }
 const R = m => phaseRules(phaseKey(m));
 const needOf = m => Math.ceil(R(m).bestOf/2);
@@ -1101,7 +1113,7 @@ function rulesCard(){
   const ph=WIN_PHASES().filter(([k])=>k!=='s1'); if(!ph.length) return '';
   const first=WIN_PHASES()[0][1];
   return `<div class="card"><h2>🎯 Règles de match par étape (facultatif)</h2>
-    <p class="sub">Par défaut, les règles de « Comptage & planification » s’appliquent à tout le tournoi (${esc(first.toLowerCase())} compris). Cochez une étape pour lui donner ses propres règles.</p>
+    <p class="sub">Par défaut, les règles de l’étape 2 « Terrains & règles de match » s’appliquent à tout le tournoi (${esc(first.toLowerCase())} compris). Cochez une étape pour lui donner ses propres règles.</p>
     ${ph.map(([k,lab])=>{ const r=(S.config.rules||{})[k]||{}, on=!!r.on, pr=phaseRules(k);
       return `<div class="rulerow"><label class="chk" style="margin:0!important;font-weight:700!important"><input type="checkbox" ${on?'checked':''} onchange="toggleRule('${k}',this.checked)"> ${lab}</label>
         ${on?`<label>Sets<select onchange="setRule('${k}','bestOf',this.value)"><option value="1" ${pr.bestOf==1?'selected':''}>1 set sec</option><option value="3" ${pr.bestOf==3?'selected':''}>2 sets gagnants</option></select></label>
@@ -1655,7 +1667,7 @@ function delScreen(){
 
 /* ---------- Config ---------- */
 function setC(k,v){
-  const numK=['courts','duration','pause','pools','qualifiers','bestOf','pointsSet','winPts','brPools','levels','lvPools','lvQual'];
+  const numK=['expTeams','courts','duration','pause','pools','qualifiers','bestOf','pointsSet','winPts','brPools','levels','lvPools','lvQual'];
   const old=S.config[k];
   S.config[k] = numK.includes(k) ? +v : v;
   if(['format','pools','qualifiers','discipline','brPools','levels','lvPools','lvQual','allQual','lvAll'].includes(k) && S.generated && old!==S.config[k]){
@@ -1670,7 +1682,79 @@ function go(v){ if(v==='settings') SF=null; if(S.ghost && v!=='home' && v!=='set
 
 /* ===================== RENDU ===================== */
 const playable = () => S.matches.filter(m=>!m.bye);
-const teamCount = () => S.config.discipline==='simple' ? S.players.length : (S.teams.length || Math.floor(S.players.length/2));
+const realCount = () => S.config.discipline==='simple' ? S.players.length : (S.teams.length || Math.floor(S.players.length/2));
+const teamCount = () => realCount() || (+S.config.expTeams||0);
+/* calcule une formule sans la garder : matchs, durée phase par phase, matchs par équipe */
+function planOf(over){
+  const keep=S.config; S.config={...keep, ...(over||{})};
+  try{
+    const c=S.config, nT=teamCount(), courts=Math.max(1,+c.courts||1), pause=+c.pause||0;
+    if(nT<2) return null;
+    const rounds=q=>{ let r=0,z=1; while(z<q){ z*=2; r++; } return r; };
+    let ph=[], per=[0,0], desc='';
+    const rng=a=>{ const mn=Math.min(...a), mx=Math.max(...a); return mn===mx?''+mn:mn+' à '+mx; };
+    if(c.format==='rr'){ ph=[['s1',poolSlots([nT],courts)]]; per=[nT-1,nT-1]; desc='Une seule poule de '+nT; }
+    else if(c.format==='pools'){ const sz=splitSizes(nT,+c.pools||1); ph=[['s1',phasePlan('s1')]]; per=[Math.min(...sz)-1,Math.max(...sz)-1]; desc=sz.length+' poules de '+rng(sz)+', sans phase finale'; }
+    else if(c.format==='ko'){ ph=[['ko',koSlots([nT],courts)]]; per=[1,rounds(nT)]; let z=1; while(z<nT) z*=2; desc='Tableau de '+nT+', départ en '+KO_NAMES(z/2).toLowerCase(); }
+    else if(c.format==='poolsko'){ const sz=splitSizes(nT,+c.pools||1), q=sz.reduce((a,x)=>a+Math.min(x,pQ()),0); let z=1; while(z<q) z*=2;
+      ph=[['s1',phasePlan('s1')],['ko',phasePlan('ko')]];
+      per=[Math.min(...sz)-1+(c.allQual?1:0), Math.max(...sz)-1+rounds(q)];
+      desc=sz.length+' poules de '+rng(sz)+' → '+(c.allQual?'tous qualifiés':q+' qualifiés')+' → '+KO_NAMES(z/2).toLowerCase(); }
+    else if(c.format==='brassage'){ const b=splitSizes(nT,brN()), lv=splitSizes(nT,lvN()), lsz=[]; lv.forEach(n=>lsz.push(...splitSizes(n,lvP())));
+      const qs=lv.map(n=>splitSizes(n,lvP()).reduce((a,x)=>a+Math.min(x,lvQ()),0));
+      ph=[['s1',phasePlan('s1')],['s2',phasePlan('s2')],['ko',phasePlan('ko')]];
+      per=[Math.min(...b)-1+Math.min(...lsz)-1+(c.lvAll?1:0), Math.max(...b)-1+Math.max(...lsz)-1+Math.max(...qs.map(rounds))];
+      const q=Math.max(...qs); let z=1; while(z<q) z*=2;
+      desc='Brassage '+b.length+' poules de '+rng(b)+' → '+lvN()+' niveaux en '+(lvP()>1?lvP()+' poules de ':'poules de ')+rng(lsz)+' → un tableau par niveau ('+(c.lvAll?'tous qualifiés':lvQ()+' qualifié'+(lvQ()>1?'s':'')+' par poule')+(q>=2?', '+KO_NAMES(z/2).toLowerCase():'')+')'; }
+    let t=toMin(c.start), matches=0; const phases=[];
+    ph.forEach(([k,p])=>{ if(!p.slots) return; const w=winMin(k); if(w!=null) t=Math.max(t,w); const st=t, len=phaseRules(k).duration+pause; t=st+p.slots*len-pause; phases.push({k,start:st,end:t,matches:p.matches}); t+=pause; matches+=p.matches; });
+    const end=phases.length?phases[phases.length-1].end:toMin(c.start);
+    return {matches, end, min:end-toMin(c.start), per, desc, phases, teams:nT};
+  } finally { S.config=keep; }
+}
+/* formules possibles pour ce nombre d'équipes, ces terrains et ces règles */
+function formulas(){
+  const nT=teamCount(); if(nT<2) return [];
+  const out=[], seen=new Set(), add=(over,name)=>{ const p=planOf(over); if(!p||!p.matches) return; if(seen.has(p.desc)) return; seen.add(p.desc); out.push({over,name,p}); };
+  if(nT<=8) add({format:'rr'},'Tous contre tous');
+  [3,4,5,6].forEach(z=>{ const p=Math.round(nT/z); if(p>=2 && p<=16){ const sz=splitSizes(nT,p); if(Math.min(...sz)>=3) add({format:'poolsko',pools:p,qualifiers:Math.min(...sz)<=3?1:2,allQual:false},'Poules + phase finale'); } });
+  if(nT>=12) [2,3,4].forEach(lv=>{ const per=nT/lv; if(per<4) return; const lp=Math.max(1,Math.round(per/5)); const one=splitSizes(Math.ceil(per),lp); if(Math.max(...one)>6 || Math.min(...splitSizes(Math.floor(per),lp))<3) return;
+    add({format:'brassage',brPools:Math.max(2,Math.round(nT/4)),levels:lv,lvPools:lp,lvQual:lp===1?4:2,lvAll:false},'Brassage + poules par niveau');
+    if(lp===1 && Math.max(...one)<=6) add({format:'brassage',brPools:Math.max(2,Math.round(nT/4)),levels:lv,lvPools:1,lvAll:true},'Brassage + poules par niveau'); });
+  add({format:'ko'},'Élimination directe');
+  const lim=S.config.endBy?toMin(S.config.endBy):null;
+  out.forEach(o=>o.fits = lim==null || o.p.end<=lim);
+  // recommandée : rentre dans l'horaire, le plus de matchs garantis par équipe, puis la plus courte
+  // recommandée : rentre dans l'horaire (sinon 7h max), au moins 4 matchs garantis si possible, puis la plus courte
+  const ok=out.filter(o=>o.over.format!=='ko' && (lim!=null ? o.fits : o.p.min<=420));
+  const best=(ok.length?ok:out).slice().sort((a,b)=>Math.min(4,b.p.per[0])-Math.min(4,a.p.per[0]) || a.p.min-b.p.min)[0];
+  if(best) best.rec=true;
+  return out.sort((a,b)=>(b.rec?1:0)-(a.rec?1:0) || (b.fits-a.fits) || a.p.min-b.p.min);
+}
+function applyFormula(i){
+  const o=formulas()[i]; if(!o) return;
+  if(S.generated && !confirm('Changer de formule nécessite de régénérer les matchs (les résultats seront effacés). Continuer ?')) return;
+  if(S.generated) resetMatches();
+  Object.assign(S.config, o.over);
+  if(usesPools()) assignPools('snake', true);
+  save(); render(); toast('Formule choisie : '+o.name);
+}
+const isCur = over => Object.entries(over).every(([k,v])=>S.config[k]===v || (+S.config[k]===v && typeof v==='number'));
+function formulasCard(){
+  const nT=teamCount(), w=S.config.discipline==='simple'?'joueur':'équipe';
+  if(nT<2) return `<div class="card"><h2><span class="stp">3</span>Formules possibles</h2><p class="sub" style="margin:0">Indiquez le nombre de ${w}s (étape 1) : l’appli calcule les formules possibles avec leur durée.</p></div>`;
+  const fs=formulas();
+  return `<div class="card"><h2><span class="stp">3</span>Formules possibles <small style="font-weight:500;color:var(--mut);font-size:13px">pour ${nT} ${w}s, ${S.config.courts} terrains, matchs de ${S.config.duration} min</small></h2>
+    <p class="sub" style="margin:0 0 12px">Calculées automatiquement. Cliquez pour choisir, vous pourrez ajuster ensuite.</p>
+    <div class="fx">${fs.map((o,i)=>{ const p=o.p, cur=isCur(o.over);
+      return `<button class="fxc ${cur?'on':''} ${o.fits?'':'ko'}" onclick="applyFormula(${i})">
+        <div class="fxh"><b>${o.name}</b>${o.rec?'<span class="tag rec">Recommandée</span>':''}${cur?'<span class="tag cur">Choisie</span>':''}</div>
+        <small>${esc(p.desc)}</small>
+        <div class="fxs"><span><b>${p.per[0]===p.per[1]?p.per[0]:p.per[0]+' à '+p.per[1]}</b> matchs / ${w}</span><span><b>${p.matches}</b> matchs</span><span><b>${fmtDur(p.min)}</b></span><span>fin <b>${hm(p.end)}</b>${o.fits?'':' ⚠'}</span></div>
+      </button>`; }).join('')}</div>
+    ${S.config.endBy && !fs.some(o=>o.fits)?`<p class="hint" style="margin-top:10px;font-size:13px">⚠ Aucune formule ne finit avant ${S.config.endBy}. Ajoutez des terrains, raccourcissez les matchs (étape 2) ou commencez plus tôt.</p>`:''}
+  </div>`;
+}
 function estimate(){
   const c=S.config; const nT = teamCount();
   let n=0;
@@ -1685,7 +1769,7 @@ function estimate(){
   const len=c.duration+c.pause;
   let end;
   if(S.generated && playable().length) end=Math.max(...playable().map(m=>m.time??0))+c.duration+delayMin();
-  else { const slots=Math.ceil(n/Math.max(1,c.courts)); end=toMin(c.start)+slots*len-c.pause; }
+  else { const p=planOf(); if(p){ n=p.matches; end=p.end; } else end=toMin(c.start); }
   return {teams:nT, matches:n, end, dur:Math.max(0,end-toMin(c.start))};
 }
 /* Retard en direct (minutes) : basé sur le match non terminé prévu le plus tôt.
@@ -2015,26 +2099,56 @@ function poolsSummary(){
 function choice(k,v,ic,t,d){ return `<button class="choice ${S.config[k]===v?'on':''}" onclick="setC('${k}','${v}')"><span class="ic">${ic}</span><b>${t}</b><small>${d}</small></button>`; }
 
 function vConfig(){
-  const c=S.config, e=estimate();
+  const c=S.config, e=estimate(), simple=c.discipline==='simple', w=simple?'joueur':'équipe', real=realCount();
   return `
-  <h1>Configuration du tournoi</h1><p class="sub">Réglez le format, la planification et le mode de jeu. Tout reste modifiable.</p>
+  <h1>Configuration du tournoi</h1><p class="sub">Dans l’ordre : qui joue, avec quels terrains et quelles règles, puis l’appli calcule les formules possibles.</p>
   <div class="card"><h2>Informations</h2>
-    <div class="grid g3">
+    <div class="grid g4">
       <label class="f">Nom du tournoi<input type="text" value="${esc(c.name)}" onchange="setC('name',this.value)"></label>
       <label class="f">Date<input type="date" value="${c.date}" onchange="setC('date',this.value)"></label>
       <label class="f">Heure de début<input type="time" value="${c.start}" onchange="setC('start',this.value)"></label>
+      <label class="f">Fin souhaitée (facultatif)<input type="time" value="${c.endBy||''}" onchange="setC('endBy',this.value)"></label>
     </div></div>
-  <div class="card"><h2>Type de tournoi</h2>
-    <div class="choices">
-      ${choice('format','rr','🔄','Tous contre tous','Chaque équipe rencontre toutes les autres. Classement final unique.')}
-      ${choice('format','pools','🧩','Poules','Les équipes sont réparties en poules, tous contre tous dans chaque poule.')}
-      ${choice('format','poolsko','🏆','Poules + phase finale','Les meilleurs de chaque poule se qualifient pour un tableau à élimination.')}
-      ${choice('format','ko','⚡','Élimination directe','Tableau à élimination dès le premier tour. Les têtes de série sont placées par niveau.')}
-      ${choice('format','brassage','🔀','Brassage + poules par niveau','Poules de brassage, puis poules hautes / basses selon les résultats, puis un tableau final par niveau.')}
+
+  <div class="card"><h2><span class="stp">1</span>Participants</h2>
+    <div class="choices c3">
+      ${choice('discipline','simple','🧍','Simple','1 contre 1.')}
+      ${choice('discipline','double','👥','Double','Équipes de 2 joueurs.')}
+      ${choice('discipline','mixte','👫','Double mixte','Un homme et une femme.')}
     </div>
+    <div class="grid g3" style="margin-top:16px;align-items:end">
+      ${real ? `<div class="f">Nombre ${simple?'de joueurs':'d’équipes'}<div class="bigN">${real} <small>inscrit${real>1?'s':''}${simple?'':' ('+real*2+' joueurs)'}</small></div></div>
+        <p class="sub" style="margin:0 0 6px;font-size:13px">Compté à partir de la liste. <a href="#" onclick="go('${simple?'players':'teams'}');return false">Modifier la liste</a></p>`
+      : `<label class="f">Nombre ${simple?'de joueurs':'d’équipes'} prévu<input type="number" min="2" max="128" value="${c.expTeams||''}" placeholder="ex. 20" onchange="setC('expTeams',this.value)"></label>
+        <p class="sub" style="margin:0 0 6px;font-size:13px">${simple?'':(+c.expTeams? +c.expTeams*2+' joueurs. ':'')}Sert au calcul en attendant la saisie de la liste.</p>`}
+    </div></div>
+
+  <div class="card"><h2><span class="stp">2</span>Terrains & règles de match</h2>
+    <div class="grid g4">
+      <label class="f">Terrains disponibles<input type="number" min="1" max="30" value="${c.courts}" onchange="setC('courts',this.value)"></label>
+      <label class="f">Sets<select onchange="setC('bestOf',this.value)">
+        <option value="1" ${c.bestOf==1?'selected':''}>1 set sec</option><option value="3" ${c.bestOf==3?'selected':''}>2 sets gagnants</option></select></label>
+      <label class="f">Points par set<input type="number" min="5" max="30" value="${c.pointsSet}" onchange="setC('pointsSet',this.value)"></label>
+      <label class="f">Durée d’un match (min)<input type="number" min="5" max="120" value="${c.duration}" onchange="setC('duration',this.value)"></label>
+      <label class="f">Pause entre matchs (min)<input type="number" min="0" max="60" value="${c.pause}" onchange="setC('pause',this.value)"></label>
+    </div>
+    <p class="sub" style="margin:10px 0 0;font-size:12.5px">Repère : 1 set de 21 ≈ 12 à 15 min, 2 sets gagnants de 21 ≈ 30 à 40 min. Ces règles valent pour tout le tournoi ; une étape peut avoir les siennes (plus bas).</p>
+  </div>
+
+  ${formulasCard()}
+
+  <div class="card"><h2><span class="stp">4</span>Réglages de la formule</h2>
+    <details class="fmt" ${teamCount()<2?'open':''}><summary>Changer de type de tournoi à la main</summary>
+    <div class="choices" style="margin-top:12px">
+      ${choice('format','rr','🔄','Tous contre tous','Une seule poule, classement final unique.')}
+      ${choice('format','pools','🧩','Poules','Tous contre tous dans chaque poule, sans phase finale.')}
+      ${choice('format','poolsko','🏆','Poules + phase finale','Les meilleurs de chaque poule vont dans un tableau.')}
+      ${choice('format','ko','⚡','Élimination directe','Tableau dès le premier tour.')}
+      ${choice('format','brassage','🔀','Brassage + poules par niveau','Brassage, puis poules haute / basse, puis un tableau par niveau.')}
+    </div></details>
     ${['pools','poolsko'].includes(c.format)?`<div class="grid g3" style="margin-top:16px">
       <label class="f">Nombre de poules<input type="number" min="1" max="16" value="${c.pools}" onchange="setC('pools',this.value)"></label>
-      ${c.format==='poolsko'?`<div><label class="f">${c.discipline==='simple'?'Joueurs qualifiés par poule':'Équipes qualifiées par poule'}<input type="number" min="1" max="8" value="${c.qualifiers}" onchange="setC('qualifiers',this.value)" ${c.allQual?'disabled':''}></label><label class="chk" style="margin-top:6px!important;font-size:13px;color:var(--ink)"><input type="checkbox" ${c.allQual?'checked':''} onchange="setC('allQual',this.checked)"> Tous qualifiés</label></div>`:''}
+      ${c.format==='poolsko'?`<div><label class="f">${simple?'Joueurs qualifiés par poule':'Équipes qualifiées par poule'}<input type="number" min="1" max="8" value="${c.qualifiers}" onchange="setC('qualifiers',this.value)" ${c.allQual?'disabled':''}></label><label class="chk" style="margin-top:6px!important;font-size:13px;color:var(--ink)"><input type="checkbox" ${c.allQual?'checked':''} onchange="setC('allQual',this.checked)"> Tous qualifiés</label></div>`:''}
       ${poolsSummary()}
     </div>`:''}
     ${isBR()?`<div class="stages">
@@ -2049,39 +2163,25 @@ function vConfig(){
         <label class="chk" style="font-size:13px"><input type="checkbox" ${c.thirdPlace?'checked':''} onchange="setC('thirdPlace',this.checked)"> Match pour la 3e place</label></div>
     </div>${brSummary()}`:''}
     ${hasKO()&&!isBR()?`<label class="row" style="margin-top:14px;font-size:14px"><input type="checkbox" ${c.thirdPlace?'checked':''} onchange="setC('thirdPlace',this.checked)"> Jouer un match pour la 3e place</label>`:''}
-  </div>
-  ${winCard()}
-  ${rulesCard()}
-  <div class="card"><h2>Discipline</h2>
-    <div class="choices">
-      ${choice('discipline','simple','🧍','Simple','1 contre 1.')}
-      ${choice('discipline','double','👥','Double','Équipes de 2 joueurs, quel que soit le sexe.')}
-      ${choice('discipline','mixte','👫','Double mixte','Équipes d’un homme et d’une femme.')}
-    </div></div>
-  <div class="card"><h2>Comptage & planification${WIN_PHASES().length?' <small style="font-weight:500;color:var(--mut);font-size:13px">(règles de tout le tournoi, sauf étape réglée à part)</small>':''}</h2>
-    <div class="grid g4">
-      <label class="f">Sets gagnants<select onchange="setC('bestOf',this.value)">
-        <option value="1" ${c.bestOf==1?'selected':''}>1 set sec</option><option value="3" ${c.bestOf==3?'selected':''}>2 sets gagnants</option></select></label>
-      <label class="f">Points par set<input type="number" min="5" max="30" value="${c.pointsSet}" onchange="setC('pointsSet',this.value)"></label>
-      <label class="f">Terrains disponibles<input type="number" min="1" max="30" value="${c.courts}" onchange="setC('courts',this.value)"></label>
-      <label class="f">Points pour une victoire<input type="number" min="1" max="5" value="${c.winPts}" onchange="setC('winPts',this.value)"></label>
-      <label class="f">Durée d’un match (min)<input type="number" min="5" max="120" value="${c.duration}" onchange="setC('duration',this.value)"></label>
-      <label class="f">Pause entre matchs (min)<input type="number" min="0" max="60" value="${c.pause}" onchange="setC('pause',this.value)"></label>
-    </div>
     <div class="estimate">
-      <div><small>Équipes</small><b>${e.teams}</b></div>
-      <div><small>Matchs</small><b>${e.matches}</b></div>
+      <div><small>${simple?'Joueurs':'Équipes'}</small><b>${e.teams||'-'}</b></div>
+      <div><small>Matchs</small><b>${e.matches||'-'}</b></div>
       <div><small>Durée estimée</small><b>${e.matches?fmtDur(e.dur):'-'}</b></div>
       <div><small>Fin estimée</small><b>${e.matches?hm(e.end):'-'}</b></div>
     </div>
-    <div class="grid g2" style="margin-top:14px;align-items:end">
-      <label class="f">Départage des égalités en poule<select onchange="setC('tiebreak',this.value)">
+  </div>
+  ${winCard()}
+  ${rulesCard()}
+  <div class="card"><h2>Classement des poules</h2>
+    <div class="grid g2" style="align-items:end">
+      <label class="f">Points pour une victoire<input type="number" min="1" max="5" value="${c.winPts}" onchange="setC('winPts',this.value)"></label>
+      <label class="f">Départage des égalités<select onchange="setC('tiebreak',this.value)">
         <option value="ga" ${c.tiebreak!=='h2h'?'selected':''}>Goal average (sets, puis points)</option>
         <option value="h2h" ${c.tiebreak==='h2h'?'selected':''}>Confrontation directe d’abord</option></select></label>
-      <p style="font-size:13px;color:var(--mut);margin:0 0 4px">${tieText()}</p>
     </div>
+    <p style="font-size:13px;color:var(--mut);margin:10px 0 0">${tieText()}</p>
   </div>
-  <div class="row" style="justify-content:flex-end">${c.discipline==='simple'
+  <div class="row" style="justify-content:flex-end">${simple
     ? `<button class="btn p big" onclick="go('players')">Ajouter les joueurs →</button>`
     : `<button class="btn p big" onclick="go('teams')">Saisir les équipes →</button>`}</div>`;
 }
