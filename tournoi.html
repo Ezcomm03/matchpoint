@@ -208,7 +208,8 @@ body.kiosk{background:var(--mp-light)}
 .k-modal .card{max-width:440px;width:100%}
 @media(max-width:600px){.k-teams{grid-template-columns:60px 1fr 1fr}.k-cnt button{width:44px;height:44px;font-size:22px}.k-score .k-cnt input{width:56px!important;font-size:24px!important;height:44px}.k-tabs button{padding:10px 12px;font-size:14px}}
 /* bouton d'activation des annonces vocales (écran public) */
-.v-unlock{position:fixed;left:16px;bottom:16px;z-index:300;padding:14px 22px;border:0;border-radius:30px;background:#DDFB54;color:#11172B;font:800 16px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+.v-unlock{position:fixed;left:12px;bottom:12px;z-index:300;width:40px;height:40px;padding:0;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:18px;line-height:40px;text-align:center;cursor:pointer;opacity:.75}
+.v-unlock:hover{opacity:1}
 /* brassage : proposition des poules par niveau, créneaux horaires */
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
 .lvpool{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
@@ -1996,6 +1997,7 @@ function render(){
   // la case qu'on est en train de modifier (flèches d'un nombre, liste…) reste au même endroit à l'écran et garde le focus
   const fl=[...document.querySelectorAll('main input,main select,main textarea')], fi=ae?fl.indexOf(ae):-1, top0=fi>=0?ae.getBoundingClientRect().top:0, v0=S.view+S.id;
   renderApp();
+  try{ voiceCheck(); }catch(e){}
   if(fi>=0 && v0===S.view+S.id){ const nx=document.querySelectorAll('main input,main select,main textarea')[fi];
     if(nx && nx.tagName===ae.tagName && nx.type===ae.type){ window.scrollBy(0, nx.getBoundingClientRect().top-top0); if(ae.type==='number' || ae.tagName==='SELECT') nx.focus({preventScroll:true}); } }
 }
@@ -2074,11 +2076,12 @@ function vScreen(){
       <p class="sub" style="margin:6px 0 0">En plein écran : 1 min, ou 15 s mini si d’autres infos suivent.</p></div>
       <label class="sw"><input type="checkbox" ${SC().live?.on?'checked':''} onchange="setLive('on',this.checked)"><span></span></label></div>
     <div class="row" style="gap:18px;flex-wrap:wrap;margin-top:10px">${[['launch','Match lancé'],['result','Résultat'],['call','Appel « présentez-vous »']].map(([k,l])=>`<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" style="width:auto" ${SC().live?.[k]!==false?'checked':''} onchange="setLive('${k}',this.checked)">${l}</label>`).join('')}</div></div>
-  <div class="card"><div class="row between"><h2 style="margin:0">🔊 Annonces vocales · ${esc(curScreen().name)}</h2>
-      <label class="sw"><input type="checkbox" ${SC().voice?.on?'checked':''} onchange="setVoice('on',this.checked)"><span></span></label></div>
-    <p class="sub" style="margin:8px 0 10px">Sort de l’appareil de l’écran public (touchez « Activer les annonces » dessus).</p>
-    <div class="row" style="gap:18px;flex-wrap:wrap">${[['launch','Match lancé'],['result','Résultats'],['next','Prochain match du terrain'],['call','Appel « présentez-vous »']].map(([k,l])=>`<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" style="width:auto" ${SC().voice?.[k]!==false?'checked':''} onchange="setVoice('${k}',this.checked)">${l}</label>`).join('')}
-      <label class="row" style="gap:6px;font-size:14px">Appel <select style="width:auto" onchange="setVoice('lead',+this.value)">${[2,3,5,10].map(n=>`<option value="${n}" ${(+(SC().voice?.lead||5))===n?'selected':''}>${n} min</option>`).join('')}</select> avant le coup d’envoi</label>
+  <div class="card"><div class="row between"><h2 style="margin:0">🔊 Annonces vocales <small style="font-weight:500;color:var(--mut);font-size:12px">tout le tournoi</small></h2>
+      <label class="sw"><input type="checkbox" ${voiceCfg().on?'checked':''} onchange="setVoice('on',this.checked)"><span></span></label></div>
+    <label class="row" style="gap:6px;font-size:14px;margin:10px 0">La voix sort de <select style="width:auto" onchange="setVoice('out',this.value)"><option value="org" ${(voiceCfg().out||'org')==='org'?'selected':''}>cet ordinateur (organisation)</option>${screensList().map(x=>`<option value="${x.id}" ${voiceCfg().out===x.id?'selected':''}>${esc(x.name)} (écran public)</option>`).join('')}</select></label>
+    <p class="sub" style="margin:0 0 10px;font-size:12px">${(voiceCfg().out||'org')==='org'?'Branchez cet appareil aux haut-parleurs de la salle.':'Sur la TV, touchez une fois la petite icône 🔇 en bas à gauche.'}</p>
+    <div class="row" style="gap:18px;flex-wrap:wrap">${[['launch','Match lancé'],['result','Résultats'],['next','Prochain match du terrain'],['call','Appel « présentez-vous »']].map(([k,l])=>`<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" style="width:auto" ${voiceCfg()[k]!==false?'checked':''} onchange="setVoice('${k}',this.checked)">${l}</label>`).join('')}
+      <label class="row" style="gap:6px;font-size:14px">Appel <select style="width:auto" onchange="setVoice('lead',+this.value)">${[2,3,5,10].map(n=>`<option value="${n}" ${(+(voiceCfg().lead||5))===n?'selected':''}>${n} min</option>`).join('')}</select> avant le coup d’envoi</label>
       <button class="btn sm" onclick="voiceTest()">▶ Tester la voix ici</button></div>
     <p class="sub" style="margin:8px 0 0;font-size:12px">Appel seulement si le terrain est libre et les équipes reposées 3 min.</p></div></div>
   <div class="scr-tabs">
@@ -3574,12 +3577,20 @@ function kForfeit(team){
 
 /* ---------- Annonces vocales (sur l'écran public) ---------- */
 const VO={unlocked:false, prev:null, tid:null, called:{}, nexted:{}, q:[], speaking:false, ac:null};
-const voiceCfg = () => SC().voice || {};
+function voiceCfg(){
+  const c=S.config;
+  if(!c.voice){ const old=(S.screens||[]).find(x=>x.cfg?.voice); c.voice = old ? {...old.cfg.voice, out:old.id} : {out:'org'}; }
+  return c.voice;
+}
+/* un seul appareil parle : l'organisation (out='org') ou l'écran public choisi */
+const voiceHere = () => { const v=voiceCfg(); return !!v.on && (SCREEN ? (v.out||'org')===SCREEN_ID : (v.out||'org')==='org' && !isKiosk()); };
+/* côté organisation : le premier clic dans l'appli autorise la voix (les navigateurs l'exigent) */
+document.addEventListener('pointerdown', ()=>{ if(!SCREEN && !VO.unlocked){ VO.unlocked=true; try{ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); }catch(e){} } }, true);
 function voiceUnlockUI(){
   if(!SCREEN) return;
   let b=document.getElementById('vunlock');
-  if(voiceCfg().on && !VO.unlocked && 'speechSynthesis' in window){
-    if(!b){ b=document.createElement('button'); b.id='vunlock'; b.className='v-unlock'; b.textContent='🔊 Toucher ici pour activer les annonces vocales';
+  if(voiceHere() && !VO.unlocked && 'speechSynthesis' in window){
+    if(!b){ b=document.createElement('button'); b.id='vunlock'; b.className='v-unlock'; b.textContent='🔇'; b.title='Toucher pour activer les annonces vocales';
       b.onclick=()=>{ VO.unlocked=true; try{ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); }catch(e){} chime(); b.remove(); };
       document.body.appendChild(b); }
   } else if(b) b.remove();
@@ -3604,12 +3615,13 @@ const deNom = n => /^les\s/i.test(n) ? 'des '+n.slice(4) : /^le\s/i.test(n) ? 'd
 const KO_SAY = m => m.third ? 'Match pour la troisième place' : ({1:'Finale',2:'Demi-finale',4:'Quart de finale',8:'Huitième de finale'})[m.size] || '';
 const phaseSay = m => m.phase==='pool' ? (poolCount()>1 ? poolLabel(m.pool) : '') : (isBR() && m.level!=null ? 'Tableau '+lvName(m.level)+'. ' : '')+KO_SAY(m);
 function voiceCheck(){
-  if(!SCREEN || !S || S.ghost) return;
+  if(!S || S.ghost) return;
+  if(!SCREEN && !voiceHere()) return;
   const v=voiceCfg(), all=playable(), cur={};
   all.forEach(m=>cur[m.id]=m.status+(m.wo?'w':''));
-  const li=SC().live||{}, liOn=!!li.on;
+  const li=SCREEN?(SC().live||{}):{}, liOn=!!li.on, vh=voiceHere();
   // chaque événement : annoncé à la voix (si réglé) et/ou affiché en plein écran (infos en direct)
-  const talk=(kind,t,data)=>{ if(v.on && VO.unlocked && v[kind]!==false) say(t); if(liOn && data && li[kind]!==false) liPush({k:kind, ...data}); };
+  const talk=(kind,t,data)=>{ if(vh && VO.unlocked && v[kind]!==false) say(t); if(liOn && data && li[kind]!==false) liPush({k:kind, ...data}); };
   /* Appel « présentez-vous » : seulement quand
      - le terrain est libre,
      - on est à moins de N minutes (5 par défaut) du coup d'envoi prévu (retard compris),
@@ -3684,13 +3696,14 @@ function liHTML(){
   return `<div id="lin" class="lin li-${e.k}"><div class="li-in">${body}</div><div class="li-bar"><i id="linbar"></i></div></div>`;
 }
 function setLive(k,val){ const c=SC(); c.live={...(c.live||{}), [k]:val}; save(); render(); }
-function setVoice(k,val){ const c=SC(); c.voice={...(c.voice||{}), [k]:val}; save(); render(); }
+function setVoice(k,val){ S.config.voice={...voiceCfg(), [k]:val}; save(); render(); }
 function voiceTest(){
   if(!('speechSynthesis' in window)) return toast('Ce navigateur ne sait pas parler');
   VO.unlocked=true; say('Match 12. Poule A. Les Smasheurs contre Les Lobs. Terrain 3.');
 }
 
 /* ---------- Démarrage ---------- */
+if(!SCREEN) setInterval(()=>{ try{ voiceCheck(); }catch(e){} }, 15000);
 applyClub();
 /* Écran public : bouton « Fermer » pour revenir à l'appli (indispensable sur téléphone,
    où l'écran s'ouvre en plein écran sans bouton retour). Il apparaît au moindre toucher ou mouvement de souris. */
