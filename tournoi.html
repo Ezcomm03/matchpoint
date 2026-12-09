@@ -2478,6 +2478,7 @@ function vMatches(){
     <div class="stat"><small>Terrains</small><b>${S.config.courts}</b></div>
     <div class="stat" ${delayTxt()?'style="border-color:var(--or);background:var(--or-l)"':''}><small>Fin prévue</small><b>${hm(e.end)}</b>${delayTxt()?`<div style="font-size:12px;color:var(--or-d);font-weight:700">Retard ≈ ${delayTxt()} · <a href="#" onclick="event.preventDefault();replan()" style="color:inherit">replanifier</a></div>`:''}</div>
   </div>
+  ${isBR() && !S.stage2 ? levelsCard() : ''}
   <div class="toolbar"><div class="seg">${fl.map(([k,l])=>`<button class="${mFilter===k?'on':''}" onclick="mFilter='${k}';render()">${l}</button>`).join('')}</div>
     ${usesPools()&&poolCount()>1||hasKO()?`<div class="seg">${usesPools()&&poolCount()>1?[...Array(poolCount())].map((_,i)=>`<button class="${mFilter==='p'+i?'on':''}" onclick="mFilter='p${i}';render()">${esc(shortPool(i))}</button>`).join(''):''}${hasKO()?`<button class="${mFilter==='ko'?'on':''}" onclick="mFilter='ko';render()">Phase finale</button>`:''}</div>`:''}
   </div>
