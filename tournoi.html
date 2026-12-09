@@ -230,6 +230,18 @@ html.dk .m .pend{background:#1d2650;border-color:#34418a;color:#dfe4ff}
 .stp{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mp-blue);color:#fff;font-size:13px;margin-right:8px;vertical-align:2px}
 .choices.c3{grid-template-columns:repeat(3,1fr)}
 .bigN{font-size:26px;font-weight:800;margin-top:6px}.bigN small{font-size:13px;font-weight:500;color:var(--mut)}
+.fq{font-weight:700;font-size:14px;margin:16px 0 8px}
+.fchs{display:flex;flex-wrap:wrap;gap:8px}
+.fch{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;background:var(--card);font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:2px;min-width:120px;transition:.15s;position:relative}
+.fch small{font-weight:500;font-size:12px;color:var(--mut)}
+.fch:hover{border-color:var(--mp-blue)}.fch.on{border-color:var(--mp-blue);box-shadow:0 0 0 3px rgba(61,84,245,.18)}
+.fch.late small{color:#d9822b}
+.fch .tag{position:absolute;top:-9px;right:8px;font-size:10px;padding:1px 7px}
+.fo{margin-top:8px;font-size:12.5px;color:var(--mut)}.fo button{all:unset;cursor:pointer;margin-left:8px;text-decoration:underline;color:var(--mut)}.fo button.on{color:var(--mp-blue);font-weight:700;text-decoration:none}
+.fres{margin-top:18px;border-radius:12px;padding:12px 16px;background:rgba(61,84,245,.08);border:1px solid rgba(61,84,245,.25)}
+.fres p{margin:4px 0;font-size:14px;line-height:1.5}.fres.late{background:rgba(217,130,43,.1);border-color:rgba(217,130,43,.4)}
+.fwarn{color:#d9822b;font-weight:700}
+.frec{margin-top:10px;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mut)}
 .fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
 .fxc{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:flex;flex-direction:column;gap:6px;transition:.15s}
 .fxc:hover{border-color:var(--mp-blue)}.fxc.on{border-color:var(--mp-blue);box-shadow:0 0 0 3px rgba(61,84,245,.15)}
@@ -1850,19 +1862,78 @@ function applyFormula(i){
   save(); render(); toast('Formule choisie : '+o.name);
 }
 const isCur = over => Object.entries(over).every(([k,v])=>S.config[k]===v || (+S.config[k]===v && typeof v==='number'));
+/* Étape 3 : choisir la formule en 3 questions (type, nombre de poules, suite), résultat en phrases */
+function fSet(over){
+  const c=S.config; if(Object.entries(over).every(([k,v])=>c[k]===v)) return;
+  if(S.generated){ if(!confirm('Changer de formule nécessite de régénérer les matchs (les résultats seront effacés). Continuer ?')) return; resetMatches(); }
+  Object.assign(c, over);
+  if(usesPools()) assignPools('snake', true);
+  save(); render();
+}
+/* réglages par défaut quand on choisit un type */
+function fType(t){
+  const nT=teamCount(), c=S.config, o={format:t};
+  const near=(min,max,ideal)=>{ let best=null; for(let p=2;p<=16;p++){ const z=splitSizes(nT,p); if(Math.min(...z)<min||Math.max(...z)>max) continue; if(best==null||Math.abs(nT/p-ideal)<Math.abs(nT/best-ideal)) best=p; } return best||2; };
+  if(t==='poolsko'||t==='pools'){ o.pools=near(3,8,5); const z=splitSizes(nT,o.pools); if(t==='poolsko'){ o.qualifiers=Math.min(...z)<=3?1:2; o.allQual=false; } }
+  if(t==='brassage'){ o.brPools=near(3,6,4); o.levels=nT>=24?3:2; const per=nT/o.levels; o.lvPools=Math.max(1,Math.round(per/5)); o.lvQual=o.lvPools===1?4:2; o.lvAll=false; }
+  fSet(o);
+}
+const plural=(n,w)=>n+' '+w+(n>1?'s':'');
+/* le résultat de la formule actuelle, en phrases simples */
+function planText(p){
+  const c=S.config, w=c.discipline==='simple'?'joueur':'équipe', W=w==='joueur'?'joueurs':'équipes';
+  const rng=a=>{ const mn=Math.min(...a), mx=Math.max(...a); return mn===mx?''+mn:mn+' ou '+mx; };
+  const nT=p.teams, L=[];
+  if(c.format==='rr') L.push(`Une seule poule : chaque ${w} rencontre toutes les autres (<b>${nT-1} matchs</b>).`);
+  if(c.format==='pools'||c.format==='poolsko'){ const z=splitSizes(nT,+c.pools||1);
+    L.push(`<b>${plural(z.length,'poule')} de ${rng(z)} ${W}</b>, tous contre tous : chaque ${w} joue au moins <b>${Math.min(...z)-1} matchs</b>.`);
+    if(c.format==='poolsko'){ const q=z.reduce((a,x)=>a+Math.min(x,pQ()),0); let n=1; while(n<q) n*=2;
+      L.push(`${c.allQual?'Tout le monde est qualifié':`Les <b>${pQ()===1?'1ers':pQ()+' premiers'}</b> de chaque poule sont qualifiés (${q} ${W})`} : tableau final à partir des <b>${KO_NAMES(n/2).toLowerCase()}</b>${c.thirdPlace?', avec match pour la 3e place':''}.`); } }
+  if(c.format==='ko'){ let n=1; while(n<nT) n*=2; L.push(`Tableau à élimination directe dès le début, à partir des <b>${KO_NAMES(n/2).toLowerCase()}</b> : un match perdu et c’est fini.`); }
+  if(c.format==='brassage'){ const b=splitSizes(nT,brN()), lv=splitSizes(nT,lvN()), lsz=[]; lv.forEach(n=>lsz.push(...splitSizes(n,lvP())));
+    L.push(`<b>Brassage</b> : ${plural(b.length,'poule')} de ${rng(b)}, chaque ${w} joue <b>${Math.min(...b)-1}${Math.max(...b)!==Math.min(...b)?' ou '+(Math.max(...b)-1):''} matchs</b> pour se classer.`);
+    L.push(`Puis <b>${lvN()} niveaux</b> (${LV_NAMES(lvN()).join(', ')}) : ${lvP()>1?lvP()+' poules de '+rng(lsz)+' par niveau':'une poule de '+rng(lsz)+' par niveau'}.`);
+    L.push(`Enfin un <b>tableau final par niveau</b> (${c.lvAll?'tout le monde qualifié':lvQ()===1?'le 1er de chaque poule':'les '+lvQ()+' premiers de chaque poule'}).`); }
+  L.push(`Au total chaque ${w} joue <b>${p.per[0]===p.per[1]?p.per[0]:p.per[0]+' à '+p.per[1]} matchs</b> · <b>${p.matches} matchs</b> en tout · environ <b>${fmtDur(p.min)}</b> de jeu · fin vers <b>${hm(p.end)}</b>.`);
+  return L.map(x=>`<p>${x}</p>`).join('');
+}
 function formulasCard(){
-  const nT=teamCount(), w=S.config.discipline==='simple'?'joueur':'équipe';
-  if(nT<2) return `<div class="card"><h2><span class="stp">3</span>Formules possibles</h2><p class="sub" style="margin:0">Indiquez le nombre de ${w}s (étape 1) : l’appli calcule les formules possibles avec leur durée.</p></div>`;
-  const fs=formulas();
-  return `<div class="card"><h2><span class="stp">3</span>Formules possibles <small style="font-weight:500;color:var(--mut);font-size:13px">pour ${nT} ${w}s, ${S.config.courts} terrains, matchs de ${S.config.duration} min</small></h2>
-    <p class="sub" style="margin:0 0 12px">Calculées automatiquement. Cliquez pour choisir, vous pourrez ajuster ensuite.</p>
-    <div class="fx">${fs.map((o,i)=>{ const p=o.p, cur=isCur(o.over);
-      return `<button class="fxc ${cur?'on':''} ${o.fits?'':'ko'}" onclick="applyFormula(${i})">
-        <div class="fxh"><b>${o.name}</b>${o.rec?'<span class="tag rec">Recommandée</span>':''}${cur?'<span class="tag cur">Choisie</span>':''}</div>
-        <small>${esc(p.desc)}</small>
-        <div class="fxs"><span><b>${p.per[0]===p.per[1]?p.per[0]:p.per[0]+' à '+p.per[1]}</b> matchs / ${w}</span><span><b>${p.matches}</b> matchs</span><span><b>${fmtDur(p.min)}</b></span><span>fin <b>${hm(p.end)}</b>${o.fits?'':' ⚠'}</span></div>
-      </button>`; }).join('')}</div>
-    ${S.config.endBy && !fs.some(o=>o.fits)?`<p class="hint" style="margin-top:10px;font-size:13px">⚠ Aucune formule ne finit avant ${S.config.endBy}. Ajoutez des terrains, raccourcissez les matchs (étape 2) ou commencez plus tôt.</p>`:''}
+  const c=S.config, nT=teamCount(), w=c.discipline==='simple'?'joueur':'équipe', W=w+'s';
+  if(nT<2) return `<div class="card"><h2><span class="stp">3</span>Formule du tournoi</h2><p class="sub" style="margin:0">Indiquez le nombre de ${W} (étape 1) : l’appli vous propose ensuite les formules possibles avec leur durée.</p></div>`;
+  const fs=formulas(), rec=fs.find(o=>o.rec), lim=c.endBy?toMin(c.endBy):null;
+  const endOf=over=>{ const p=planOf(over); return p?p.end:null; };
+  const ch=(on,label,sub,click,isRec,late)=>`<button class="fch ${on?'on':''} ${late?'late':''}" onclick="${click}">${label}${isRec?'<span class="tag rec">Conseillé</span>':''}<small>${sub}</small></button>`;
+  const fin=over=>{ const e=endOf(over); return e==null?'':'fin '+hm(e)+(lim!=null&&e>lim?' ⚠':''); };
+  const late=over=>{ const e=endOf(over); return lim!=null && e!=null && e>lim; };
+  // 1. type
+  const types=[['poolsko','Poules puis tableau','le plus classique'],['brassage','Brassage puis niveaux','chacun joue avec son niveau'],['ko','Élimination directe','le plus rapide']];
+  if(nT<12) types.splice(1,1);
+  const others=[['rr','Une seule poule'],['pools','Poules sans tableau']].filter(([t])=>t!=='rr'||nT<=10);
+  let html=`<div class="fq">1. Quel type de tournoi ?</div><div class="fchs">${types.map(([t,l,sub])=>ch(c.format===t,l,sub,`fType('${t}')`,rec&&rec.over.format===t)).join('')}</div>
+    <div class="fo">Autres : ${others.map(([t,l])=>`<button class="${c.format===t?'on':''}" onclick="fType('${t}')">${l}</button>`).join('')}</div>`;
+  // 2. nombre de poules
+  const poolChoices=(min,max)=>{ const r=[]; for(let p=2;p<=16;p++){ const z=splitSizes(nT,p); if(Math.min(...z)>=min && Math.max(...z)<=max) r.push(p); } return r; };
+  const rng=z=>Math.min(...z)===Math.max(...z)?''+z[0]:Math.min(...z)+' ou '+Math.max(...z);
+  if(c.format==='poolsko'||c.format==='pools'){
+    html+=`<div class="fq">2. Combien de poules ?</div><div class="fchs">${poolChoices(3,8).map(p=>{ const z=splitSizes(nT,p), o={pools:p}; if(c.format==='poolsko'){ o.qualifiers=Math.min(pQ(),Math.min(...z)-1)||1; }
+      return ch(+c.pools===p, plural(p,'poule'), 'de '+rng(z)+' '+W+' · '+fin({...o}), `fSet(${JSON.stringify(o).replace(/"/g,"'")})`, rec&&rec.over.format===c.format&&rec.over.pools===p, late(o)); }).join('')}</div>`;
+    if(c.format==='poolsko'){ const z=splitSizes(nT,+c.pools||1), mx=Math.max(1,Math.min(4,Math.min(...z)-1)), qs=[];
+      for(let q=1;q<=mx;q++){ const tot=z.reduce((a,x)=>a+Math.min(x,q),0); let n=1; while(n<tot) n*=2; qs.push([q,tot,n]); }
+      html+=`<div class="fq">3. Combien de qualifiés par poule ?</div><div class="fchs">${qs.map(([q,tot,n])=>ch(!c.allQual&&pQ()===q, q===1?'Le 1er':'Les '+q+' premiers', tot+' qualifiés → '+KO_NAMES(n/2).toLowerCase()+' · '+fin({qualifiers:q,allQual:false}), `fSet({qualifiers:${q},allQual:false})`, false, late({qualifiers:q,allQual:false}))).join('')}
+        ${ch(!!c.allQual,'Tout le monde','toutes les '+W+' vont au tableau · '+fin({allQual:true}),`fSet({allQual:true})`,false,late({allQual:true}))}</div>`; }
+  }
+  if(c.format==='brassage'){
+    html+=`<div class="fq">2. Combien de poules de brassage ?</div><div class="fchs">${poolChoices(3,6).map(p=>ch(brN()===p, plural(p,'poule'), 'de '+rng(splitSizes(nT,p))+' '+W+' · '+fin({brPools:p}), `fSet({brPools:${p}})`, rec&&rec.over.format==='brassage'&&rec.over.brPools===p, late({brPools:p}))).join('')}</div>`;
+    const lvs=[2,3,4].filter(n=>nT/n>=4);
+    html+=`<div class="fq">3. Combien de niveaux ensuite ?</div><div class="fchs">${lvs.map(n=>{ const lp=Math.max(1,Math.round(nT/n/5)), o={levels:n,lvPools:lp,lvQual:lp===1?Math.min(4,Math.floor(nT/n)):2,lvAll:false};
+      return ch(lvN()===n, n+' niveaux', LV_NAMES(n).join(', ')+' · '+fin(o), `fSet(${JSON.stringify(o).replace(/"/g,"'")})`, rec&&rec.over.format==='brassage'&&rec.over.levels===n, late(o)); }).join('')}</div>`;
+  }
+  const p=planOf();
+  const recTxt = rec && !isCur(rec.over) ? `<div class="frec">💡 Conseil pour finir ${lim!=null?'avant '+c.endBy:'à une heure raisonnable'} : <b>${esc(rec.name)}</b>, ${esc(rec.p.desc.split(' → ')[0].toLowerCase())}… fin vers ${hm(rec.p.end)}. <button class="btn sm" onclick="applyFormula(${fs.indexOf(rec)})">Prendre le conseil</button></div>` : '';
+  return `<div class="card"><h2><span class="stp">3</span>Formule du tournoi <small style="font-weight:500;color:var(--mut);font-size:13px">pour ${nT} ${W}, ${c.courts} terrains, matchs de ${c.duration} min</small></h2>
+    ${html}
+    ${p?`<div class="fres ${lim!=null&&p.end>lim?'late':''}"><div class="fq" style="margin:0 0 6px">Ce que ça donne</div>${planText(p)}${lim!=null&&p.end>lim?`<p class="fwarn">⚠ Ça finit après ${c.endBy}, l’heure de fin souhaitée.</p>`:''}</div>`:''}
+    ${recTxt}
   </div>`;
 }
 function estimate(){
@@ -2282,15 +2353,8 @@ function vConfig(){
 
   ${formulasCard()}
 
-  <div class="card"><h2><span class="stp">4</span>Réglages de la formule</h2>
-    <details class="fmt" ${teamCount()<2?'open':''}><summary>Changer de type de tournoi à la main</summary>
-    <div class="choices" style="margin-top:12px">
-      ${choice('format','rr','🔄','Tous contre tous','Une seule poule, classement final unique.')}
-      ${choice('format','pools','🧩','Poules','Tous contre tous dans chaque poule, sans phase finale.')}
-      ${choice('format','poolsko','🏆','Poules + phase finale','Les meilleurs de chaque poule vont dans un tableau.')}
-      ${choice('format','ko','⚡','Élimination directe','Tableau dès le premier tour.')}
-      ${choice('format','brassage','🔀','Brassage + poules par niveau','Brassage, puis poules haute / basse, puis un tableau par niveau.')}
-    </div></details>
+  <div class="card"><h2><span class="stp">4</span>Réglages détaillés <small style="font-weight:500;color:var(--mut);font-size:13px">facultatif</small></h2>
+
     ${['pools','poolsko'].includes(c.format)?`<div class="grid g3" style="margin-top:16px">
       <label class="f">Nombre de poules<input type="number" min="1" max="16" value="${c.pools}" onchange="setC('pools',this.value)"></label>
       ${c.format==='poolsko'?`<div><label class="f">${simple?'Joueurs qualifiés par poule':'Équipes qualifiées par poule'}<input type="number" min="1" max="8" value="${c.qualifiers}" onchange="setC('qualifiers',this.value)" ${c.allQual?'disabled':''}></label><label class="chk" style="margin-top:6px!important;font-size:13px;color:var(--ink)"><input type="checkbox" ${c.allQual?'checked':''} onchange="setC('allQual',this.checked)"> Tous qualifiés</label></div>`:''}
