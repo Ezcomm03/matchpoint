@@ -595,6 +595,7 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .lin.li-result{background:radial-gradient(1200px 700px at 50% 40%,rgba(242,140,0,.45),transparent 70%),#0e0a06}
 .lin.li-call{background:radial-gradient(1200px 700px at 50% 40%,rgba(221,251,84,.28),transparent 70%),#0a0e08}
 @keyframes liSwap{from{opacity:0;transform:translateY(calc(1.5*var(--u)))}}
+.sc-pop{animation:scPop .28s ease-out}@keyframes scPop{0%{transform:scale(1.35);color:var(--mp-lime,#DDFB54)}100%{transform:none}}
 @keyframes linIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 .li-in{animation:liSwap .45s ease-out;display:flex;flex-direction:column;align-items:center;gap:calc(1.4*var(--u));max-width:92%}
 .li-k{font-size:calc(2.6*var(--u));font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#DDFB54}
@@ -2852,6 +2853,7 @@ const tourneyOver = () => S.generated && playable().length>0 && playable().every
 function celebrating(){
   const mode=SC().celebrate||'auto';
   if(mode==='off') return false;
+  if(mode!=='now' && anyHeld()) return false;
   if(!podium()) return false;
   return mode==='now' || tourneyOver();
 }
@@ -2967,13 +2969,39 @@ function ensureConfetti(on){
   if(!on && el) el.remove();
 }
 let lastCele='';
+/* Un match qui vient de se terminer reste quelques secondes sur son terrain (et en « finales en grand »),
+   le temps que les points montent jusqu'au score final : 15-7 qui passe d'un coup à 21-16 défile point par point. */
+const SEEN={}, JUST={}, HOLD_MS=9000;
+function trackDone(){
+  if(!SCREEN || !S || !S.matches) return;
+  const now=Date.now();
+  playable().forEach(m=>{ const p=SEEN[m.id]; if(p && p!=='done' && m.status==='done' && p==='live') JUST[m.id]=now; SEEN[m.id]=m.status; });
+}
+const heldDone = m => SCREEN && m.status==='done' && JUST[m.id] && Date.now()-JUST[m.id] < HOLD_MS;
+const anyHeld = () => SCREEN && Object.keys(JUST).some(id=>Date.now()-JUST[id] < HOLD_MS);
+const SHOWN={}, ANIM={};
+function animateScores(){
+  document.querySelectorAll('[data-sk]').forEach(el=>{
+    const k=el.dataset.sk, v=+el.dataset.sv||0, from=SHOWN[k];
+    clearInterval(ANIM[k]);
+    if(from==null || v<=from+1){ SHOWN[k]=v; el.textContent=v; if(from!=null && v===from+1) el.classList.add('sc-pop'); return; }
+    let cur=from; el.textContent=cur;
+    const step=Math.max(60, Math.min(160, 1800/(v-from)));
+    ANIM[k]=setInterval(()=>{ const e=document.querySelector('[data-sk="'+k+'"]');
+      cur++; SHOWN[k]=cur;
+      if(e){ e.textContent=cur; e.classList.remove('sc-pop'); void e.offsetWidth; e.classList.add('sc-pop'); }
+      if(cur>=v) clearInterval(ANIM[k]); }, step);
+  });
+}
 function renderScreen(){
   document.body.classList.add('screen');
+  trackDone();
   const cel=celebrating(), key=cel?JSON.stringify([podiums(),S.config.name,celeIdx(podiums().length)]):'';
   // pendant la cérémonie, on ne redessine que si le podium change (sinon les animations repartiraient à zéro)
   if(cel && key===lastCele && document.querySelector('.cele')){ ensureConfetti(true); return; }
   lastCele=key;
   document.getElementById('root').innerHTML=screenHTML();
+  if(SCREEN) animateScores();
   ensureConfetti(cel);
   voiceUnlockUI(); voiceCheck();
 }
@@ -2983,15 +3011,16 @@ function screenHTML(){
   if(SCREEN) document.title=(c.name||'Tournoi')+' · Écran';
   const courts=[...Array(Math.max(1,+c.courts))].map((_,i)=>{
     const n=i+1;
-    const live=all.find(m=>m.court===n&&m.status==='live');
+    const held=all.find(m=>m.court===n&&heldDone(m));
+    const live=all.find(m=>m.court===n&&m.status==='live') || held;
     const nxt=all.filter(m=>m.court===n&&m.status==='todo').sort((a,b)=>a.time-b.time)[0];
     const m=live||nxt;
     if(!m){ const used=all.some(x=>x.court===n); return {st:'free', html:`<div class="crt free ${used?'':'unused'}"><div class="hd"><span class="cn"><span class="cl">Terrain </span>${n}</span></div><div class="fr">${used?'✓ Terrain disponible':'Terrain non utilisé'}</div></div>`}; }
     const sets=Math.max(R(m).bestOf, m.scores.length);
     let cur=-1; if(live){ for(let s=0;s<sets;s++){ if(m.scores[s]&&(m.scores[s][0]!==''||m.scores[s][1]!=='')) cur=s; } if(cur<0) cur=0; }
-    const sc=side=> live?`<span class="s">${[...Array(sets)].map((_,s)=>s<=cur?`<i class="${s===cur?'cur':''}">${m.scores[s]?.[side]===''||m.scores[s]?.[side]==null?0:m.scores[s][side]}</i>`:'').join('')}</span>`:'';
+    const sc=side=> live?`<span class="s">${[...Array(sets)].map((_,s)=>{ const v=m.scores[s]?.[side]===''||m.scores[s]?.[side]==null?0:+m.scores[s][side]; return s<=cur?`<i class="${s===cur?'cur':''}" data-sk="${m.id}:${s}:${side}" data-sv="${v}">${v}</i>`:''; }).join('')}</span>`:'';
     const ph=m.phase==='pool'?(poolCount()>1?poolLabel(m.pool):''):koLabel(m);
-    return {st: live?'live':'next', html:`<div class="crt ${live?'live':''}"><div class="hd"><span class="cn"><span class="cl">Terrain </span>${n}</span>${ph?`<span class="ph ${m.phase==='ko'?'ko':''}">${ph}</span>`:''}<span class="st">${live?'<span class="pulse" style="background:#fff"></span>En cours':'À suivre · '+hm(eta(m))} ${ph?'· '+ph:''}</span></div>
+    return {st: live?'live':'next', html:`<div class="crt ${live?'live':''}"><div class="hd"><span class="cn"><span class="cl">Terrain </span>${n}</span>${ph?`<span class="ph ${m.phase==='ko'?'ko':''}">${ph}</span>`:''}<span class="st">${live===held&&held?'🏆 Terminé':live?'<span class="pulse" style="background:#fff"></span>En cours':'À suivre · '+hm(eta(m))} ${ph?'· '+ph:''}</span></div>
       <div class="pl"><span class="nm">${esc(sideLabel(m.sa))}</span>${sc(0)}</div><div class="vs">VS</div><div class="pl"><span class="nm">${esc(sideLabel(m.sb))}</span>${sc(1)}</div></div>`};
   });
   const cards=courts;
@@ -3045,31 +3074,33 @@ const isFinal = m => m.phase==='ko' && (m.size===1 || m.third);
 function finalsList(){
   const known=m=>{ const a=resolve(m.sa), b=resolve(m.sb); return a && b && a!=='BYE' && b!=='BYE'; };
   const fm=playable().filter(m=>isFinal(m) && known(m));
-  const live=fm.filter(m=>m.status==='live');
+  const live=fm.filter(m=>m.status==='live' || heldDone(m));
   return live.length ? live : fm.filter(m=>m.status==='todo').sort((a,b)=>a.time-b.time).slice(0,4);
 }
 /* l'écran passe en « finales en grand » : bloqué dessus, ou automatiquement quand une finale est en cours */
 function finalsOn(){
   if(SC().lock==='finals') return finalsList().length>0;
-  return SC().finalsAuto!==false && playable().some(m=>isFinal(m) && m.status==='live');
+  return SC().finalsAuto!==false && playable().some(m=>isFinal(m) && (m.status==='live' || heldDone(m)));
 }
 function finalsHTML(){
   const list=finalsList(), n=list.length, cols=n<=1?1:2;
   const card=m=>{
-    const live=m.status==='live', sets=Math.max(R(m).bestOf, m.scores.length);
+    const live=m.status==='live' || heldDone(m), sets=Math.max(R(m).bestOf, m.scores.length);
     let cur=0; for(let i=0;i<sets;i++) if(m.scores[i] && (m.scores[i][0]!==''||m.scores[i][1]!=='')) cur=i;
     const v=(x,side)=>x?.[side]===''||x?.[side]==null?0:x[side];
     const prev=side=>m.scores.slice(0,cur).map(x=>`<span class="ps">${v(x,side)}</span>`).join('');
     const lab=(isBR()&&m.level!=null?'Poule '+lvName(m.level)+' · ':'')+(m.third?'Match pour la 3e place':'Finale');
-    const team=(side,i)=>`<div class="fn-t"><span class="nm">${esc(sideLabel(side))}</span>${live?`<span class="fn-pv">${prev(i)}</span><b>${v(m.scores[cur],i)}</b>`:''}</div>`;
+    const team=(side,i)=>`<div class="fn-t"><span class="nm">${esc(sideLabel(side))}</span>${live?`<span class="fn-pv">${prev(i)}</span><b data-sk="${m.id}:${cur}:${i}" data-sv="${+v(m.scores[cur],i)||0}">${v(m.scores[cur],i)}</b>`:''}</div>`;
     return `<div class="fn ${m.third?'third':''} ${live?'live':''}"><div class="fn-h"><span class="fn-l">${m.third?'🥉':'🏆'} ${esc(lab)}</span><span class="fn-c">Terrain ${m.court}</span>
-      <span class="fn-s">${live?'<span class="pulse" style="background:#fff"></span>En cours'+(sets>1?' · set '+(cur+1):''):'À '+hm(eta(m))}</span></div>
+      <span class="fn-s">${heldDone(m)?'🏆 Terminé':live?'<span class="pulse" style="background:#fff"></span>En cours'+(sets>1?' · set '+(cur+1):''):'À '+hm(eta(m))}</span></div>
       ${team(m.sa,0)}<div class="fn-vs">contre</div>${team(m.sb,1)}</div>`;
   };
   return `<div class="scr-b fins" style="--cols:${cols};--rows:${Math.ceil(n/cols)}">${list.map(card).join('')}</div>`;
 }
+let heldWas=false;
 function screenTick(){
   liTick();
+  const h=anyHeld(); if(heldWas && !h){ heldWas=false; renderScreen(); return; } heldWas=h;
   if(celebrating()){ if(celeIdx(podiums().length)>=0) renderScreen(); return clockTick(); }   // pas de défilement pendant la cérémonie
   const pages=screenPages(); const el=document.getElementById('pb');
   const p=(Date.now()-rotT0)/rotMs();
@@ -3703,6 +3734,7 @@ const phaseTxt = m => m.phase==='pool' ? (poolCount()>1 ? poolLabel(m.pool) : ''
 const LI={q:[], cur:null, t0:0};
 const LI_MIN=15000, LI_MAX=60000, LI_END=10000;
 function liPush(e){
+  if(e.k==='result' && !e.at) e.at=Date.now()+(HOLD_MS-5000);
   if(LI.q.some(x=>x.k===e.k && x.mid===e.mid) || (LI.cur && LI.cur.k===e.k && LI.cur.mid===e.mid)) return;
   LI.q.push(e); liTick(true);
 }
@@ -3711,9 +3743,10 @@ function liTick(force){
   const el=Date.now()-LI.t0; let ch=false;
   if(LI.cur && !(SC().live||{}).on){ LI.cur=null; LI.q=[]; ch=true; }
   // tournoi terminé : le dernier résultat reste 10 s, puis place à la cérémonie du podium
-  const end = celebrating();
-  if(LI.cur && ((LI.q.length && el>=LI_MIN) || el>=LI_MAX || (end && el>=LI_END))){ LI.cur=null; ch=true; if(end) LI.q=[]; }
-  if(!LI.cur && LI.q.length){ LI.cur=LI.q.shift(); LI.t0=Date.now(); ch=true; }
+  const end = celebrating(), rdy=LI.q.findIndex(x=>!x.at||x.at<=Date.now());
+  if(LI.cur && ((rdy>=0 && el>=LI_MIN) || el>=LI_MAX || (end && el>=LI_END))){ LI.cur=null; ch=true; if(end) LI.q=[]; }
+  const r2=LI.q.findIndex(x=>!x.at||x.at<=Date.now());
+  if(!LI.cur && r2>=0){ LI.cur=LI.q.splice(r2,1)[0]; LI.t0=Date.now(); ch=true; }
   if(ch){ const o=document.getElementById('lin');
     // une info en remplace une autre : on ne change que le contenu, le fond reste (pas de saut)
     if(o && !o.hidden && LI.cur){ const t=document.createElement('div'); t.innerHTML=liHTML(); o.className=t.firstChild.className; o.innerHTML=t.firstChild.innerHTML; }
