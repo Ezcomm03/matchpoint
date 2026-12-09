@@ -667,6 +667,7 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .cele{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(2*var(--u)) calc(3*var(--u)) 0;
   background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--or) 35%,transparent),transparent 55%),linear-gradient(180deg,rgba(10,0,8,.92),rgba(0,0,0,.97));animation:celeIn 1s ease-out}
 @keyframes celeIn{from{opacity:0;transform:scale(1.05)}}
+.scr-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px;align-items:start}.scr-opts .card{margin:0;padding:14px}.scr-opts h2{font-size:15px}.scr-opts .row{gap:10px!important}.scr-opts label.row{font-size:13px!important}
 .c-top{text-align:center;display:flex;flex-direction:column;align-items:center}
 .cele.multi{padding:calc(2*var(--u)) calc(1*var(--u)) 0}
 .c-halves{flex:1;width:100%;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:calc(1*var(--u))}
@@ -1985,21 +1986,21 @@ function vScreen(){
   const hasRot = widgets().some(w=>w.t==='rot');
   return `
   <div><h1>Piloter les écrans publics</h1><p class="sub" style="margin-bottom:14px">Glissez les fenêtres pour les déplacer, tirez le coin ↘ pour les agrandir. L’écran change en direct.</p></div>
-  ${hasKO()?`<div class="card" style="margin-bottom:16px"><div class="row between"><div><h2 style="margin:0">🏆 Finales en grand · ${esc(curScreen().name)}</h2>
-      <p class="sub" style="margin:6px 0 0">Quand une finale ou un match pour la 3e place commence, l’écran entier lui est consacré, moitié-moitié s’il y en a deux en même temps. Il revient tout seul à l’affichage normal ensuite.</p></div>
+  <div class="scr-opts">${hasKO()?`<div class="card"><div class="row between"><div><h2 style="margin:0">🏆 Finales en grand · ${esc(curScreen().name)}</h2>
+      <p class="sub" style="margin:6px 0 0">Finale ou 3e place en cours : tout l’écran (moitié-moitié si deux).</p></div>
       <label class="sw"><input type="checkbox" ${SC().finalsAuto!==false?'checked':''} onchange="SC().finalsAuto=this.checked;save();render()"><span></span></label></div>
-    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" onclick="screenPick('finals',true)">🏆 Afficher les finales maintenant</button>${SC().lock==='finals'?'<button class="btn ghost sm" onclick="screenPick(null,true)">↩ Revenir à l’affichage normal</button>':''}</div></div>`:''}
-  <div class="card" style="margin-bottom:16px"><div class="row between"><div><h2 style="margin:0">📢 Infos en direct · ${esc(curScreen().name)}</h2>
-      <p class="sub" style="margin:6px 0 0">Chaque événement prend tout l’écran : 1 minute, ou au moins 15 secondes si d’autres infos arrivent entre-temps (elles s’enchaînent). Puis l’écran revient à l’affichage normal.</p></div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" onclick="screenPick('finals',true)">🏆 Afficher maintenant</button>${SC().lock==='finals'?'<button class="btn ghost sm" onclick="screenPick(null,true)">↩ Revenir à l’affichage normal</button>':''}</div></div>`:''}
+  <div class="card"><div class="row between"><div><h2 style="margin:0">📢 Infos en direct · ${esc(curScreen().name)}</h2>
+      <p class="sub" style="margin:6px 0 0">En plein écran : 1 min, ou 15 s mini si d’autres infos suivent.</p></div>
       <label class="sw"><input type="checkbox" ${SC().live?.on?'checked':''} onchange="setLive('on',this.checked)"><span></span></label></div>
     <div class="row" style="gap:18px;flex-wrap:wrap;margin-top:10px">${[['launch','Match lancé'],['result','Résultat'],['call','Appel « présentez-vous »']].map(([k,l])=>`<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" style="width:auto" ${SC().live?.[k]!==false?'checked':''} onchange="setLive('${k}',this.checked)">${l}</label>`).join('')}</div></div>
-  <div class="card" style="margin-bottom:16px"><div class="row between"><h2 style="margin:0">🔊 Annonces vocales · ${esc(curScreen().name)}</h2>
+  <div class="card"><div class="row between"><h2 style="margin:0">🔊 Annonces vocales · ${esc(curScreen().name)}</h2>
       <label class="sw"><input type="checkbox" ${SC().voice?.on?'checked':''} onchange="setVoice('on',this.checked)"><span></span></label></div>
-    <p class="sub" style="margin:8px 0 10px">La voix sort de l’appareil qui affiche cet écran public (branchez-le aux haut-parleurs de la salle). Sur cet appareil, touchez une fois le bouton vert « Activer les annonces » qui apparaît.</p>
+    <p class="sub" style="margin:8px 0 10px">Sort de l’appareil de l’écran public (touchez « Activer les annonces » dessus).</p>
     <div class="row" style="gap:18px;flex-wrap:wrap">${[['launch','Match lancé'],['result','Résultats'],['next','Prochain match du terrain'],['call','Appel « présentez-vous »']].map(([k,l])=>`<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" style="width:auto" ${SC().voice?.[k]!==false?'checked':''} onchange="setVoice('${k}',this.checked)">${l}</label>`).join('')}
       <label class="row" style="gap:6px;font-size:14px">Appel <select style="width:auto" onchange="setVoice('lead',+this.value)">${[2,3,5,10].map(n=>`<option value="${n}" ${(+(SC().voice?.lead||5))===n?'selected':''}>${n} min</option>`).join('')}</select> avant le coup d’envoi</label>
       <button class="btn sm" onclick="voiceTest()">▶ Tester la voix ici</button></div>
-    <p class="sub" style="margin:10px 0 0;font-size:12.5px">L’appel « présentez-vous » n’est fait que si le terrain est libre, à l’heure prévue (retard compris), et si les deux équipes ont fini leur match précédent depuis au moins 3 min.</p></div>
+    <p class="sub" style="margin:8px 0 0;font-size:12px">Appel seulement si le terrain est libre et les équipes reposées 3 min.</p></div></div>
   <div class="scr-tabs">
     ${screensList().map(x=>`<button class="stab ${x.id===curScreen().id?'on':''}" onclick="pickScreen('${x.id}')">📺 ${esc(x.name)}</button>`).join('')}
     <button class="stab add" onclick="addScreen()" title="Pour un 2e téléviseur ou vidéoprojecteur">＋ Ajouter un écran</button>
@@ -3601,7 +3602,7 @@ function liHTML(){
   if(e.k==='launch') body=`<div class="li-k">▶ Match lancé</div><div class="li-c">Terrain ${e.court}</div>${ph}<div class="li-m"><b>${esc(e.A)}</b><span>contre</span><b>${esc(e.B)}</b></div>`;
   if(e.k==='result') body=`<div class="li-k">🏆 Résultat${e.court?' · terrain '+e.court:''}</div>${ph}<div class="li-w">${esc(e.W)}</div><div class="li-s">${e.wo?'gagne par forfait':(e.sets||[]).map(x=>`<span>${x[0]}<i>-</i>${x[1]}</span>`).join('')}</div><div class="li-l">contre ${esc(e.L)}</div>`;
   if(e.k==='call') body=`<div class="li-k">📣 Appel</div><div class="li-m"><b>${esc(e.A)}</b><span>et</span><b>${esc(e.B)}</b></div><div class="li-p">présentez-vous au</div><div class="li-c">Terrain ${e.court}</div>${ph}`;
-  return `<div id="lin" class="lin li-${e.k}"><div class="li-in">${body}</div><div class="li-n">${LI.q.length?'+'+LI.q.length+' info'+(LI.q.length>1?'s':'')+' à suivre':''}</div><div class="li-bar"><i id="linbar"></i></div></div>`;
+  return `<div id="lin" class="lin li-${e.k}"><div class="li-in">${body}</div><div class="li-bar"><i id="linbar"></i></div></div>`;
 }
 function setLive(k,val){ const c=SC(); c.live={...(c.live||{}), [k]:val}; save(); render(); }
 function setVoice(k,val){ const c=SC(); c.voice={...(c.voice||{}), [k]:val}; save(); render(); }
