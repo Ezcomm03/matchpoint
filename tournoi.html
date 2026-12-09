@@ -3583,7 +3583,7 @@ function voiceCheck(){
 }
 const phaseTxt = m => m.phase==='pool' ? (poolCount()>1 ? poolLabel(m.pool) : '') : koLabel(m);
 const LI={q:[], cur:null, t0:0};
-const LI_MIN=15000, LI_MAX=60000;
+const LI_MIN=15000, LI_MAX=60000, LI_END=10000;
 function liPush(e){
   if(LI.q.some(x=>x.k===e.k && x.mid===e.mid) || (LI.cur && LI.cur.k===e.k && LI.cur.mid===e.mid)) return;
   LI.q.push(e); liTick(true);
@@ -3592,13 +3592,15 @@ function liTick(force){
   if(!SCREEN) return;
   const el=Date.now()-LI.t0; let ch=false;
   if(LI.cur && !(SC().live||{}).on){ LI.cur=null; LI.q=[]; ch=true; }
-  if(LI.cur && ((LI.q.length && el>=LI_MIN) || el>=LI_MAX)){ LI.cur=null; ch=true; }
+  // tournoi terminé : le dernier résultat reste 10 s, puis place à la cérémonie du podium
+  const end = celebrating();
+  if(LI.cur && ((LI.q.length && el>=LI_MIN) || el>=LI_MAX || (end && el>=LI_END))){ LI.cur=null; ch=true; if(end) LI.q=[]; }
   if(!LI.cur && LI.q.length){ LI.cur=LI.q.shift(); LI.t0=Date.now(); ch=true; }
   if(ch){ const o=document.getElementById('lin');
     // une info en remplace une autre : on ne change que le contenu, le fond reste (pas de saut)
     if(o && !o.hidden && LI.cur){ const t=document.createElement('div'); t.innerHTML=liHTML(); o.className=t.firstChild.className; o.innerHTML=t.firstChild.innerHTML; }
     else if(o) o.outerHTML=liHTML(); else if(LI.cur) document.body.insertAdjacentHTML('beforeend', liHTML()); }
-  const b=document.getElementById('linbar'); if(b && LI.cur){ const d=LI.q.length?LI_MIN:LI_MAX; b.style.width=Math.min(100,(Date.now()-LI.t0)/d*100)+'%'; }
+  const b=document.getElementById('linbar'); if(b && LI.cur){ const d=LI.q.length?LI_MIN:LI_MAX; b.style.width=Math.min(100,(Date.now()-LI.t0)/(celebrating()?LI_END:d)*100)+'%'; }
 }
 function liHTML(){
   const e=LI.cur; if(!SCREEN || !e || !(SC().live||{}).on) return '<div id="lin" hidden></div>';
