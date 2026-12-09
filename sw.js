@@ -2,7 +2,7 @@
    - la page de l'appli : on prend la version en ligne si possible (pour recevoir les mises à jour),
      sinon la copie gardée en mémoire ;
    - les images (logos, fond, icônes) : copie en mémoire d'abord. */
-const CACHE = 'matchpoint-v51';
+const CACHE = 'matchpoint-v52';
 const FILES = [
   './', './tournoi.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-180.png', './assets/icon-32.png',
@@ -26,7 +26,8 @@ self.addEventListener('fetch', e => {
   const isPage = req.mode === 'navigate' || req.url.endsWith('.html') || req.url.endsWith('/') ;
   if (isPage) {
     e.respondWith(
-      fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
+      // no-cache : on redemande toujours au serveur (sinon le navigateur peut garder l'ancienne page ~10 min)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
         .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./tournoi.html')))
     );
   } else {
