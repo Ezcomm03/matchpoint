@@ -1938,8 +1938,10 @@ function vScreen(){
   <div class="card" style="margin-bottom:16px"><div class="row between"><h2 style="margin:0">🔊 Annonces vocales · ${esc(curScreen().name)}</h2>
       <label class="sw"><input type="checkbox" ${SC().voice?.on?'checked':''} onchange="setVoice('on',this.checked)"><span></span></label></div>
     <p class="sub" style="margin:8px 0 10px">La voix sort de l’appareil qui affiche cet écran public (branchez-le aux haut-parleurs de la salle). Sur cet appareil, touchez une fois le bouton vert « Activer les annonces » qui apparaît.</p>
-    <div class="row" style="gap:18px;flex-wrap:wrap">${[['launch','Match lancé'],['call','Appel des prochains'],['result','Résultats']].map(([k,l])=>`<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" style="width:auto" ${SC().voice?.[k]!==false?'checked':''} onchange="setVoice('${k}',this.checked)">${l}</label>`).join('')}
-      <button class="btn sm" onclick="voiceTest()">▶ Tester la voix ici</button></div></div>
+    <div class="row" style="gap:18px;flex-wrap:wrap">${[['launch','Match lancé'],['result','Résultats'],['next','Prochain match du terrain'],['call','Appel « présentez-vous »']].map(([k,l])=>`<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" style="width:auto" ${SC().voice?.[k]!==false?'checked':''} onchange="setVoice('${k}',this.checked)">${l}</label>`).join('')}
+      <label class="row" style="gap:6px;font-size:14px">Appel <select style="width:auto" onchange="setVoice('lead',+this.value)">${[2,3,5,10].map(n=>`<option value="${n}" ${(+(SC().voice?.lead||5))===n?'selected':''}>${n} min</option>`).join('')}</select> avant le coup d’envoi</label>
+      <button class="btn sm" onclick="voiceTest()">▶ Tester la voix ici</button></div>
+    <p class="sub" style="margin:10px 0 0;font-size:12.5px">L’appel « présentez-vous » n’est fait que si le terrain est libre, à l’heure prévue (retard compris), et si les deux équipes ont fini leur match précédent depuis au moins 3 min.</p></div>
   <div class="scr-tabs">
     ${screensList().map(x=>`<button class="stab ${x.id===curScreen().id?'on':''}" onclick="pickScreen('${x.id}')">📺 ${esc(x.name)}</button>`).join('')}
     <button class="stab add" onclick="addScreen()" title="Pour un 2e téléviseur ou vidéoprojecteur">＋ Ajouter un écran</button>
@@ -3319,7 +3321,7 @@ function kForfeit(team){
 }
 
 /* ---------- Annonces vocales (sur l'écran public) ---------- */
-const VO={unlocked:false, prev:null, tid:null, called:{}, q:[], speaking:false, ac:null};
+const VO={unlocked:false, prev:null, tid:null, called:{}, nexted:{}, q:[], speaking:false, ac:null};
 const voiceCfg = () => SC().voice || {};
 function voiceUnlockUI(){
   if(!SCREEN) return;
@@ -3354,19 +3356,36 @@ function voiceCheck(){
   const v=voiceCfg(), all=playable(), cur={};
   all.forEach(m=>cur[m.id]=m.status+(m.wo?'w':''));
   const talk=t=>{ if(v.on && VO.unlocked) say(t); };
+  /* Appel « présentez-vous » : seulement quand
+     - le terrain est libre,
+     - on est à moins de N minutes (5 par défaut) du coup d'envoi prévu (retard compris),
+     - et les deux équipes ont fini leur match précédent depuis au moins 3 minutes (temps de souffler).
+     Juste après un résultat, on annonce plutôt « Prochain match sur le terrain X » (information). */
+  const lead=+(v.lead||5), REST=3, nowMs=Date.now(), nm=nowMin();
+  const lastEndMs=t=>Math.max(0,...all.filter(m=>m.status==='done' && m.endedAt && [resolve(m.sa),resolve(m.sb)].includes(t)).map(m=>m.endedAt));
+  const nextOn=c=>{ const n=all.filter(m=>m.court===c && m.status==='todo').sort((a,b)=>a.time-b.time)[0]; if(!n) return null;
+    const a=resolve(n.sa), b=resolve(n.sb); if(!a||!b||a==='BYE'||b==='BYE') return null; return {n,a,b}; };
+  const busy=t=>all.some(x=>x.status==='live' && [resolve(x.sa),resolve(x.sb)].includes(t));
+  const callable=({n,a,b})=> !busy(a) && !busy(b) && nm >= eta(n)-lead && [a,b].every(t=>nowMs-lastEndMs(t) >= REST*60000);
   const callFree=silent=>{
     if(v.call===false && !silent) return;
     for(let c=1;c<=(+S.config.courts||1);c++){
       if(all.some(m=>m.court===c && m.status==='live')) continue;
-      const n=all.filter(m=>m.court===c && m.status==='todo').sort((a,b)=>a.time-b.time)[0];
-      if(!n || VO.called[n.id]) continue;
-      const a=resolve(n.sa), b=resolve(n.sb); if(!a||!b||a==='BYE'||b==='BYE') continue;
-      if(all.some(x=>x.status==='live' && [resolve(x.sa),resolve(x.sb)].some(t=>t===a||t===b))) continue;
-      VO.called[n.id]=1;
-      if(!silent) talk(`Appel. ${teamName(a)} et ${teamName(b)}, présentez-vous au terrain ${c}.`);
+      const x=nextOn(c); if(!x || VO.called[x.n.id]) continue;
+      if(!silent && !callable(x)) continue;
+      if(silent && !callable(x)) continue;      // au démarrage : on ne marque que ce qui est déjà appelable
+      VO.called[x.n.id]=1;
+      if(!silent) talk(`Appel. ${teamName(x.a)} et ${teamName(x.b)}, présentez-vous au terrain ${c}.`);
     }
   };
-  if(!VO.prev || VO.tid!==S.id){ VO.prev=cur; VO.tid=S.id; VO.called={}; all.forEach(m=>{ if(m.status!=='todo') VO.called[m.id]=1; }); callFree(true); return; }
+  const sayNext=c=>{
+    if(v.next===false) return;
+    const x=nextOn(c); if(!x || VO.called[x.n.id] || VO.nexted[x.n.id] || callable(x)) return;
+    VO.nexted[x.n.id]=1;
+    const inMin=Math.max(0, Math.round(eta(x.n)-nm));
+    talk(`Prochain match sur le terrain ${c} : ${teamName(x.a)} contre ${teamName(x.b)}${inMin>=2?', dans environ '+inMin+' minutes':''}.`);
+  };
+  if(!VO.prev || VO.tid!==S.id){ VO.prev=cur; VO.tid=S.id; VO.called={}; VO.nexted={}; all.forEach(m=>{ if(m.status!=='todo') VO.called[m.id]=1; }); callFree(true); return; }
   for(const m of all){
     const was=VO.prev[m.id], now=cur[m.id]; if(!was || was===now) continue;
     const A=teamName(resolve(m.sa)), B=teamName(resolve(m.sb));
@@ -3374,6 +3393,7 @@ function voiceCheck(){
     if(now==='done' && !was.startsWith('done') && v.result!==false){
       const r=result(m); if(r.winner){ const W=r.winner==='a'?A:B, sets=m.scores.filter(x=>x[0]!==''&&x[1]!=='').map(x=>r.winner==='a'?`${x[0]} à ${x[1]}`:`${x[1]} à ${x[0]}`).join(', ');
         talk(`Victoire ${deNom(W)}, ${sets}.`); }
+      if(m.court) sayNext(m.court);
     }
   }
   VO.prev=cur;
@@ -3411,6 +3431,7 @@ if(devRole()==='screen' && !SCREEN){
   if(!CLUB) showActivation(); else clubCheck();
   setInterval(screenTick, 200);
   setInterval(renderScreen, 30000); // recalcul régulier du retard et des horaires
+  setInterval(()=>{ try{ voiceCheck(); }catch(e){} }, 15000); // appels à l'heure prévue
   if(isRemote()){ liveFetch(); setInterval(liveFetch, 3000); }
   else { window.addEventListener('storage', e=>{ if(e.key===ACT || e.key===TK(S.id)) reloadState(); });
     chan && (chan.onmessage = reloadState); }
