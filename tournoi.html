@@ -1905,13 +1905,14 @@ const fmtDur = m => Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
 
 /* Un champ horaire en cours de saisie : Chrome valide dès le 1er chiffre des minutes ; on attend
    que la personne sorte du champ avant de redessiner (sinon la case perd le focus). */
-/* Saisie d'horaire au clavier : après 4 chiffres (ex. 1 6 0 0), on passe tout seul à la case horaire suivante */
+/* Saisie d'horaire au clavier : après 4 chiffres (ex. 1 6 0 0), on passe tout seul à la case horaire suivante du même encadré */
 document.addEventListener('focusin', e=>{ if(e.target.tagName==='INPUT' && e.target.type==='time') e.target._dg=0; });
 document.addEventListener('keydown', e=>{
   const el=e.target; if(el.tagName!=='INPUT' || el.type!=='time' || !/^[0-9]$/.test(e.key)) return;
   el._dg=(el._dg||0)+1;
   if(el._dg>=4) setTimeout(()=>{ el._dg=0; const all=[...document.querySelectorAll('input[type=time]')], nx=all[all.indexOf(el)+1];
-    if(nx){ nx.focus(); } else el.blur(); }, 0);
+    // seulement vers la case horaire suivante du même encadré (pas de saut ailleurs dans la page)
+    if(nx && nx.closest('.card') && nx.closest('.card')===el.closest('.card')){ nx.focus(); } else el.blur(); }, 0);
 });
 function render(){
   const ae=document.activeElement;
