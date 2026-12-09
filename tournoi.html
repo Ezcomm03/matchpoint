@@ -219,6 +219,13 @@ body.kiosk{background:var(--mp-light)}
 .winrow label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}.winrow input{width:auto}
 .wok{color:var(--ok);font-weight:700;font-size:14px}.wko{color:#c0392b;font-weight:700;font-size:14px}
 @media(max-width:800px){.winrow{grid-template-columns:1fr 1fr}.winrow b,.winrow .winst{grid-column:1/-1}}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.stg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.stg h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.stg h3 span{width:22px;height:22px;border-radius:50%;background:var(--mp-blue);color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
+.rulerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.rulerow>label:not(.chk){display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}.rulerow input,.rulerow select{width:auto}
+@media(max-width:800px){.stages{grid-template-columns:1fr}}
 .mp-brand{margin-top:12px;padding:12px 6px 0;border-top:1px solid #2a2a2a;font-size:11px;opacity:.85}
 main{padding:30px 38px 80px;max-width:1250px;width:100%}
 h1{font-size:28px;margin:0 0 4px}
@@ -799,9 +806,21 @@ const pQ = () => S.config.allQual ? 99 : (+S.config.qualifiers||2);   // poules 
 const lvQ = () => S.config.lvAll ? 99 : (+S.config.lvQual||2);        // brassage : poules par niveau → tableau du niveau
 const qualOf = i => S.config.format==='poolsko' ? pQ() : (isBR() && i>=brN() ? lvQ() : 0);
 
+/* ---------- Règles de match par étape ----------
+   Par défaut, les mêmes règles partout (Comptage & planification). On peut en changer pour
+   les étapes suivantes : « s2 » = poules par niveau (brassage), « ko » = tableaux / phase finale. */
+const phaseKey = m => !m ? 's1' : m.phase==='ko' ? 'ko' : (isBR() && m.pool>=brN() ? 's2' : 's1');
+function phaseRules(k){
+  const c=S.config, b={bestOf:+c.bestOf||1, pointsSet:+c.pointsSet||21, duration:+c.duration||20};
+  const r=(c.rules||{})[k];
+  return r && r.on && k!=='s1' ? {bestOf:+r.bestOf||b.bestOf, pointsSet:+r.pointsSet||b.pointsSet, duration:+r.duration||b.duration} : b;
+}
+const R = m => phaseRules(phaseKey(m));
+const needOf = m => Math.ceil(R(m).bestOf/2);
+
 /* ---------- Résultats ---------- */
 function result(m){
-  const need = Math.ceil((+S.config.bestOf||1)/2);
+  const need = needOf(m);
   let a=0,b=0,pa=0,pb=0;
   (m.scores||[]).forEach(s=>{
     const x=+s[0], y=+s[1];
@@ -1029,7 +1048,7 @@ function buildKO(seeds, mk, extra){
     prev=next;
   }
 }
-const lastEnd = list => list.length ? Math.max(...list.map(m=>m.time??0)) + (+S.config.duration||20) + (+S.config.pause||0) : null;
+const lastEnd = list => list.length ? Math.max(...list.map(m=>(m.time??0)+R(m).duration)) + (+S.config.pause||0) : null;
 const winMin = k => { const w=(S.config.win||{})[k]; return w&&w.a ? toMin(w.a) : null; };
 function createLevels(){
   const d=S.lvDraft||levelDraft(), c=S.config;
@@ -1067,6 +1086,30 @@ function undoLevels(){
 
 /* ===================== CRÉNEAUX HORAIRES PAR PHASE ===================== */
 const WIN_PHASES = () => isBR() ? [['s1','Brassage'],['s2','Poules par niveau'],['ko','Tableaux finaux']] : S.config.format==='poolsko' ? [['s1','Poules'],['ko','Phase finale']] : [];
+/* modifie une règle de match : générale pour la 1re étape (ou si l'étape n'a pas ses propres règles) */
+function setRule(k,f,v){
+  const c=S.config, r=(c.rules||{})[k];
+  if(k==='s1' || !r || !r.on) return setC(f,v);
+  r[f]=+v; save(); render(); if(S.generated) toast('Règle modifiée : pensez à « 🕒 Replanifier » dans Matchs');
+}
+function toggleRule(k,on){
+  const c=S.config; c.rules=c.rules||{};
+  const b=phaseRules('s1'); c.rules[k]={...b, ...(c.rules[k]||{}), on:!!on};
+  save(); render(); if(S.generated) toast('Règles modifiées : pensez à « 🕒 Replanifier » dans Matchs');
+}
+function rulesCard(){
+  const ph=WIN_PHASES().filter(([k])=>k!=='s1'); if(!ph.length) return '';
+  const first=WIN_PHASES()[0][1];
+  return `<div class="card"><h2>🎯 Règles de match par étape (facultatif)</h2>
+    <p class="sub">Par défaut, les règles de « Comptage & planification » s’appliquent à tout le tournoi (${esc(first.toLowerCase())} compris). Cochez une étape pour lui donner ses propres règles.</p>
+    ${ph.map(([k,lab])=>{ const r=(S.config.rules||{})[k]||{}, on=!!r.on, pr=phaseRules(k);
+      return `<div class="rulerow"><label class="chk" style="margin:0!important;font-weight:700!important"><input type="checkbox" ${on?'checked':''} onchange="toggleRule('${k}',this.checked)"> ${lab}</label>
+        ${on?`<label>Sets<select onchange="setRule('${k}','bestOf',this.value)"><option value="1" ${pr.bestOf==1?'selected':''}>1 set sec</option><option value="3" ${pr.bestOf==3?'selected':''}>2 sets gagnants</option></select></label>
+          <label>Points par set<input type="number" min="5" max="30" value="${pr.pointsSet}" onchange="setRule('${k}','pointsSet',this.value)"></label>
+          <label>Durée (min)<input type="number" min="5" max="120" value="${pr.duration}" onchange="setRule('${k}','duration',this.value)"></label>`
+        :`<span class="sub" style="margin:0">mêmes règles : ${pr.bestOf>1?'2 sets gagnants':'1 set sec'}, ${pr.pointsSet} points, ${pr.duration} min</span>`}</div>`; }).join('')}
+  </div>`;
+}
 function setWin(k,f,v){ const w=S.config.win=S.config.win||{}; w[k]={...(w[k]||{}), [f]:v}; save(); render(); }
 const splitSizes = (n,p) => [...Array(Math.max(1,p))].map((_,i)=>Math.floor(n/p)+(i<n%p?1:0)).filter(x=>x>0);
 /* nombre de créneaux pour des poules (tous contre tous), en répartissant les terrains entre les poules */
@@ -1106,12 +1149,13 @@ function phasePlan(k, courts){
 function phaseActual(k){
   const ms=playable().filter(m=> k==='ko' ? m.phase==='ko' : m.phase==='pool' && (k==='s1' ? (!isBR() || m.pool<brN()) : m.pool>=brN()));
   if(!ms.length) return null;
-  return {start:Math.min(...ms.map(m=>m.time??0)), end:Math.max(...ms.map(m=>m.time??0))+(+S.config.duration||20), matches:ms.length};
+  return {start:Math.min(...ms.map(m=>m.time??0)), end:Math.max(...ms.map(m=>(m.time??0)+R(m).duration)), matches:ms.length};
 }
 function winCard(){
   const ph=WIN_PHASES(); if(!ph.length) return '';
-  const c=S.config, w=c.win||{}, len=(+c.duration||20)+(+c.pause||0);
+  const c=S.config, w=c.win||{};
   const rows=ph.map(([k,lab])=>{
+    const pr=phaseRules(k), len=pr.duration+(+c.pause||0);
     const a=w[k]?.a||'', b=w[k]?.b||'', p=phasePlan(k), need=p.slots?p.slots*len-(+c.pause||0):0;
     const act=S.generated?phaseActual(k):null;
     let status='';
@@ -1122,9 +1166,12 @@ function winCard(){
         const sol=[];
         const sl=act ? Math.max(1,Math.round((act.end-act.start+(+c.pause||0))/len)) : p.slots;   // créneaux réellement planifiés si les matchs existent
         const dFit=Math.floor((avail+(+c.pause||0))/sl)-(+c.pause||0);
-        if(dFit>=8 && dFit<c.duration) sol.push(`<button class="btn sm" onclick="setC('duration',${dFit})">⏱ Matchs de ${dFit} min</button>`);
+        if(dFit>=8 && dFit<pr.duration) sol.push(`<button class="btn sm" onclick="setRule('${k}','duration',${dFit})">⏱ Matchs de ${dFit} min</button>`);
         for(let ct=(+c.courts||1)+1; ct<=30; ct++){ const q=phasePlan(k,ct); if(q.slots*len-(+c.pause||0)<=avail){ sol.push(`<button class="btn sm" onclick="setC('courts',${ct})">🏟 ${ct} terrains</button>`); break; } if(q.slots===p.slots && ct>(+c.courts||1)+6) break; }
-        if(+c.bestOf>1) sol.push(`<button class="btn sm" onclick="setC('bestOf',1)">🎯 1 set sec</button>`);
+        // plus de poules = poules plus petites = moins de matchs
+        const pk = k==='s1' ? (isBR()?'brPools':'pools') : k==='s2' ? 'lvPools' : null;
+        if(pk && !S.generated || (pk==='lvPools' && !S.stage2)){ const cur=+c[pk]||1; for(let n=cur+1;n<=cur+6;n++){ c[pk]=n; const q=phasePlan(k); c[pk]=cur; if(q.slots*len-(+c.pause||0)<=avail){ sol.push(`<button class="btn sm" onclick="setC('${pk}',${n})">🧩 ${n} poules${k==='s2'?' par niveau':''}</button>`); break; } } }
+        if(pr.bestOf>1) sol.push(`<button class="btn sm" onclick="setRule('${k}','bestOf',1)">🎯 1 set sec</button>`);
         status=`<span class="wko">⚠ Il manque ${fmtDur(over)}${act?` (fin prévue à ${hm(endEst)})`:''}</span>${sol.length?`<div class="row" style="gap:6px;margin-top:6px">${sol.join('')}${S.generated?'<span class="hint" style="padding:4px 8px;font-size:12px">puis « 🕒 Replanifier » dans Matchs</span>':''}</div>`:''}`;
       }
     } else if(p.matches) status=`<span class="sub" style="margin:0">≈ ${p.matches} matchs · ${fmtDur(need)} de jeu</span>`;
@@ -1134,7 +1181,7 @@ function winCard(){
       <div class="winst">${status}</div></div>`;
   }).join('');
   return `<div class="card"><h2>⏱ Créneaux horaires (facultatif)</h2>
-    <p class="sub">Indiquez quand chaque phase doit se jouer : chaque phase commence à son heure de début, et l’appli vérifie que tous ses matchs rentrent avant l’heure de fin (${c.courts} terrains, matchs de ${c.duration} min + ${c.pause} min de pause).</p>${rows}</div>`;
+    <p class="sub">Indiquez quand chaque phase doit se jouer : chaque phase commence à son heure de début, et l’appli vérifie que tous ses matchs rentrent avant l’heure de fin (${c.courts} terrains, ${c.pause} min de pause entre les matchs ; durée des matchs selon les règles de chaque étape).</p>${rows}</div>`;
 }
 
 /* ---------- Planification ---------- */
@@ -1148,7 +1195,7 @@ function depsOf(m){
   return d;
 }
 function schedule(list, startMin){
-  const c=S.config, courts=Math.max(1,+c.courts||1), len=(+c.duration||20)+(+c.pause||0);
+  const c=S.config, courts=Math.max(1,+c.courts||1), len=R(list[0]).duration+(+c.pause||0);
   const inList = new Set(list.map(m=>m.id));
   const slot = {}; // id -> slot index
   const ready = (m, cur) => {
@@ -1206,20 +1253,24 @@ function replan(){
   if(!confirm('Replanifier les '+todo.length+' matchs restants à partir de '+hm(start)+' ?')) return;
   todo.sort((a,b)=>(a.time??0)-(b.time??0));
   // phase par phase : chacune démarre au plus tôt à son créneau horaire (s'il est indiqué), après la précédente
+  replanPhases(todo, start);
+  save(); render(); toast('Planning recalculé');
+}
+/* replanifie des matchs phase par phase (créneau horaire et durée propres à chaque étape) */
+function replanPhases(todo, start){
   const groups=[['s1',m=>m.phase==='pool'&&(!isBR()||m.pool<brN())], ['s2',m=>m.phase==='pool'&&isBR()&&m.pool>=brN()], ['ko',m=>m.phase==='ko']];
   let t=start;
   groups.forEach(([k,f])=>{ const g=todo.filter(f); if(!g.length) return; schedule(g, Math.max(t, winMin(k) ?? 0)); t=lastEnd(g); });
-  save(); render(); toast('Planning recalculé');
 }
 
 /* ---------- Actions sur les matchs ---------- */
 /* Set en cours : le premier set qui n'est pas encore gagné (21 points avec 2 d'écart, 30 maximum) */
-function setWon(x,y){ const P=+S.config.pointsSet||21, a=+x||0, b=+y||0, cap=P+9; return (Math.max(a,b)>=P && Math.abs(a-b)>=2) || Math.max(a,b)>=cap; }
-function setsWon(m){ let a=0,b=0; (m.scores||[]).forEach(x=>{ if(x && setWon(x[0],x[1])) (+x[0]>+x[1]) ? a++ : b++; }); const need=Math.ceil((+S.config.bestOf||1)/2); return a>=need?'a':b>=need?'b':null; }
+function setWon(x,y,m){ const P=R(m).pointsSet, a=+x||0, b=+y||0, cap=P+9; return (Math.max(a,b)>=P && Math.abs(a-b)>=2) || Math.max(a,b)>=cap; }
+function setsWon(m){ let a=0,b=0; (m.scores||[]).forEach(x=>{ if(x && setWon(x[0],x[1],m)) (+x[0]>+x[1]) ? a++ : b++; }); const need=needOf(m); return a>=need?'a':b>=need?'b':null; }
 function curSet(m){
-  const sets=Math.max(+S.config.bestOf||1, m.scores.length), w=setsWon(m);
+  const sets=Math.max(R(m).bestOf, m.scores.length), w=setsWon(m);
   if(w) { let last=0; m.scores.forEach((x,i)=>{ if(x && (x[0]!==''||x[1]!=='')) last=i; }); return last; }
-  for(let i=0;i<sets;i++){ const x=m.scores[i]||['','']; if(!setWon(x[0],x[1])) return i; }
+  for(let i=0;i<sets;i++){ const x=m.scores[i]||['','']; if(!setWon(x[0],x[1],m)) return i; }
   return sets-1;
 }
 function bump(id, side, d){
@@ -1260,7 +1311,7 @@ function simSteps(){
   return out;
 }
 function simOne(m){
-  const pts=+S.config.pointsSet||21, need=Math.ceil((+S.config.bestOf||1)/2), d=(+S.config.duration||20)*60000;
+  const pts=R(m).pointsSet, need=needOf(m), d=R(m).duration*60000;
   const la=teamLevel(T(resolve(m.sa)))||3, lb=teamLevel(T(resolve(m.sb)))||3;
   const fav = Math.min(.85, Math.max(.15, .5 + (la-lb)*.07));   // l'équipe la plus forte gagne plus souvent
   m.scores=[]; let a=0,b=0;
@@ -1314,7 +1365,7 @@ function moveCourt(id, c){
 }
 function validate(id){
   const m=M(id), r=result(m);
-  if(!r.winner) return toast('Score incomplet : aucun vainqueur ('+S.config.bestOf+' set'+(S.config.bestOf>1?'s':'')+')');
+  if(!r.winner) return toast('Score incomplet : aucun vainqueur ('+(R(m).bestOf>1?'2 sets gagnants':'1 set')+')');
   m.status='done'; m.endedAt=Date.now(); if(!m.startedAt) m.startedAt=m.endedAt; save(); render(); toast('Résultat enregistré');
 }
 function reopen(id){
@@ -1353,7 +1404,7 @@ function forceStart(id){
    ne peut plus se qualifier, et en phase finale son adversaire avance automatiquement. */
 const isOut = id => !!T(id)?.out;
 function forfeit(m, outId){
-  const a=resolve(m.sa), need=Math.ceil((+S.config.bestOf||1)/2), P=+S.config.pointsSet||21;
+  const a=resolve(m.sa), need=needOf(m), P=R(m).pointsSet;
   m.woPrev={status:m.status, scores:m.scores, startedAt:m.startedAt||null, endedAt:m.endedAt||null};
   m.wo=outId; m.abandon = m.status==='live';
   m.scores=[...Array(need)].map(()=> a===outId ? [0,P] : [P,0]);
@@ -1392,7 +1443,7 @@ function withdrawTeam(id, mid){
   applyOuts();
   // les créneaux libérés : on resserre le planning des matchs restants
   const todo=S.matches.filter(m=>!m.bye && m.status==='todo').sort((a,b)=>(a.time??0)-(b.time??0));
-  if(todo.length) schedule(todo, Math.ceil(Math.max(nowMin(), toMin(S.config.start))/5)*5);
+  if(todo.length) replanPhases(todo, Math.ceil(Math.max(nowMin(), toMin(S.config.start))/5)*5);
   save(); render(); toast(`🚑 ${teamName(id)} hors course, planning adapté`);
 }
 /* bouton de la page Équipes (seulement quand les matchs sont générés) */
@@ -1641,7 +1692,7 @@ function estimate(){
    Compté seulement le jour du tournoi. */
 function delayMin(){
   if(!S.generated || S.config.date!==new Date().toISOString().slice(0,10)) return 0;
-  const now=nowMin(), d=+S.config.duration||20;
+  const now=nowMin();
   const open=playable().filter(m=>m.status!=='done' && m.time!=null);
   if(!open.length) return 0;
   const first=Math.min(...open.map(m=>m.time));
@@ -1649,7 +1700,7 @@ function delayMin(){
   open.filter(m=>m.time===first).forEach(m=>{
     if(m.status==='live'){
       const st=m.startedAt? new Date(m.startedAt).getHours()*60+new Date(m.startedAt).getMinutes() : m.time;
-      late=Math.max(late, st-m.time, now-(m.time+d));
+      late=Math.max(late, st-m.time, now-(m.time+R(m).duration));
     } else late=Math.max(late, now-m.time);
   });
   return Math.max(0, Math.round(late));
@@ -1986,22 +2037,28 @@ function vConfig(){
       ${c.format==='poolsko'?`<div><label class="f">${c.discipline==='simple'?'Joueurs qualifiés par poule':'Équipes qualifiées par poule'}<input type="number" min="1" max="8" value="${c.qualifiers}" onchange="setC('qualifiers',this.value)" ${c.allQual?'disabled':''}></label><label class="chk" style="margin-top:6px!important;font-size:13px;color:var(--ink)"><input type="checkbox" ${c.allQual?'checked':''} onchange="setC('allQual',this.checked)"> Tous qualifiés</label></div>`:''}
       ${poolsSummary()}
     </div>`:''}
-    ${isBR()?`<div class="grid g4" style="margin-top:16px">
-      <label class="f">Poules de brassage<input type="number" min="1" max="16" value="${brN()}" onchange="setC('brPools',this.value)"></label>
-      <label class="f">Niveaux ensuite<select onchange="setC('levels',this.value)">${[2,3,4].map(n=>`<option value="${n}" ${lvN()===n?'selected':''}>${n} niveaux (${LV_NAMES(n).join(', ')})</option>`).join('')}</select></label>
-      <label class="f">Poules par niveau<input type="number" min="1" max="8" value="${lvP()}" onchange="setC('lvPools',this.value)"></label>
-      <div><label class="f">Qualifiés par poule (tableau)<input type="number" min="1" max="8" value="${+c.lvQual||2}" onchange="setC('lvQual',this.value)" ${c.lvAll?'disabled':''}></label><label class="chk" style="margin-top:6px!important;font-size:13px;color:var(--ink)"><input type="checkbox" ${c.lvAll?'checked':''} onchange="setC('lvAll',this.checked)"> Tous qualifiés</label></div>
+    ${isBR()?`<div class="stages">
+      <div class="stg"><h3><span>1</span>Brassage</h3>
+        <label class="f">Nombre de poules<input type="number" min="1" max="16" value="${brN()}" onchange="setC('brPools',this.value)"></label>
+        <p class="sub" style="margin:8px 0 0;font-size:12.5px">Pas de qualifiés ici : tout le monde continue. Le classement du brassage répartit les équipes dans les niveaux.</p></div>
+      <div class="stg"><h3><span>2</span>Poules par niveau</h3>
+        <label class="f">Niveaux<select onchange="setC('levels',this.value)">${[2,3,4].map(n=>`<option value="${n}" ${lvN()===n?'selected':''}>${n} niveaux (${LV_NAMES(n).join(', ')})</option>`).join('')}</select></label>
+        <label class="f" style="margin-top:10px">Poules par niveau<input type="number" min="1" max="8" value="${lvP()}" onchange="setC('lvPools',this.value)"></label></div>
+      <div class="stg"><h3><span>3</span>Tableaux (un par niveau)</h3>
+      <div><label class="f">Qualifiés par poule<input type="number" min="1" max="8" value="${+c.lvQual||2}" onchange="setC('lvQual',this.value)" ${c.lvAll?'disabled':''}></label><label class="chk" style="margin-top:6px!important;font-size:13px;color:var(--ink)"><input type="checkbox" ${c.lvAll?'checked':''} onchange="setC('lvAll',this.checked)"> Tous qualifiés</label></div>
+        <label class="chk" style="font-size:13px"><input type="checkbox" ${c.thirdPlace?'checked':''} onchange="setC('thirdPlace',this.checked)"> Match pour la 3e place</label></div>
     </div>${brSummary()}`:''}
-    ${hasKO()?`<label class="row" style="margin-top:14px;font-size:14px"><input type="checkbox" ${c.thirdPlace?'checked':''} onchange="setC('thirdPlace',this.checked)"> Jouer un match pour la 3e place</label>`:''}
+    ${hasKO()&&!isBR()?`<label class="row" style="margin-top:14px;font-size:14px"><input type="checkbox" ${c.thirdPlace?'checked':''} onchange="setC('thirdPlace',this.checked)"> Jouer un match pour la 3e place</label>`:''}
   </div>
   ${winCard()}
+  ${rulesCard()}
   <div class="card"><h2>Discipline</h2>
     <div class="choices">
       ${choice('discipline','simple','🧍','Simple','1 contre 1.')}
       ${choice('discipline','double','👥','Double','Équipes de 2 joueurs, quel que soit le sexe.')}
       ${choice('discipline','mixte','👫','Double mixte','Équipes d’un homme et d’une femme.')}
     </div></div>
-  <div class="card"><h2>Comptage & planification</h2>
+  <div class="card"><h2>Comptage & planification${WIN_PHASES().length?' <small style="font-weight:500;color:var(--mut);font-size:13px">(règles de tout le tournoi, sauf étape réglée à part)</small>':''}</h2>
     <div class="grid g4">
       <label class="f">Sets gagnants<select onchange="setC('bestOf',this.value)">
         <option value="1" ${c.bestOf==1?'selected':''}>1 set sec</option><option value="3" ${c.bestOf==3?'selected':''}>2 sets gagnants</option></select></label>
@@ -2195,7 +2252,7 @@ function vTeamsSimple(){
 
 function matchCard(m){
   const c=S.config, r=result(m), A=resolve(m.sa), B=resolve(m.sb), known=A&&B&&A!=='BYE'&&B!=='BYE';
-  const sets=Math.max(+c.bestOf, m.scores.length);
+  const sets=Math.max(R(m).bestOf, m.scores.length);
   const blk = m.status==='todo' && known ? blocker(m) : null;
   const fo = blk ? forceOption(m) : null;
   const editable = m.status==='live';
@@ -2247,7 +2304,7 @@ function vMatches(){
   <div class="toolbar"><div class="seg">${fl.map(([k,l])=>`<button class="${mFilter===k?'on':''}" onclick="mFilter='${k}';render()">${l}</button>`).join('')}</div>
     ${usesPools()&&poolCount()>1||hasKO()?`<div class="seg">${usesPools()&&poolCount()>1?[...Array(poolCount())].map((_,i)=>`<button class="${mFilter==='p'+i?'on':''}" onclick="mFilter='p${i}';render()">${esc(shortPool(i))}</button>`).join(''):''}${hasKO()?`<button class="${mFilter==='ko'?'on':''}" onclick="mFilter='ko';render()">Phase finale</button>`:''}</div>`:''}
   </div>
-  ${keys.map(k=>`<div class="slot"><div class="slot-h"><span class="time">${hm(k)} – ${hm(k+S.config.duration)}</span><span class="line"></span></div>
+  ${keys.map(k=>`<div class="slot"><div class="slot-h"><span class="time">${hm(k)} – ${hm(k+R(slots[k][0]).duration)}</span><span class="line"></span></div>
     <div class="matches">${slots[k].sort((a,b)=>a.court-b.court).map(matchCard).join('')}</div></div>`).join('') || '<div class="card empty">Aucun match dans ce filtre.</div>'}
   ${jumpTarget(list)?`<button class="jump" onclick="jumpLive()" title="Aller directement aux matchs en cours">${live?`<span class="pulse"></span>Matchs en cours (${live})`:'⬇ Prochains matchs'}</button>`:''}`;
 }
@@ -2549,7 +2606,7 @@ function screenHTML(){
     const nxt=all.filter(m=>m.court===n&&m.status==='todo').sort((a,b)=>a.time-b.time)[0];
     const m=live||nxt;
     if(!m){ const used=all.some(x=>x.court===n); return {st:'free', html:`<div class="crt free ${used?'':'unused'}"><div class="hd"><span class="cn"><span class="cl">Terrain </span>${n}</span></div><div class="fr">${used?'✓ Terrain disponible':'Terrain non utilisé'}</div></div>`}; }
-    const sets=Math.max(+c.bestOf, m.scores.length);
+    const sets=Math.max(R(m).bestOf, m.scores.length);
     let cur=-1; if(live){ for(let s=0;s<sets;s++){ if(m.scores[s]&&(m.scores[s][0]!==''||m.scores[s][1]!=='')) cur=s; } if(cur<0) cur=0; }
     const sc=side=> live?`<span class="s">${[...Array(sets)].map((_,s)=>s<=cur?`<i class="${s===cur?'cur':''}">${m.scores[s]?.[side]===''||m.scores[s]?.[side]==null?0:m.scores[s][side]}</i>`:'').join('')}</span>`:'';
     const ph=m.phase==='pool'?(poolCount()>1?poolLabel(m.pool):''):koLabel(m);
@@ -3036,16 +3093,16 @@ function renderKiosk(){
 }
 function kOpen(id){
   const m=M(id); if(!m) return;
-  const n=Math.max(+S.config.bestOf||1, m.scores.length);
+  const n=Math.max(R(m).bestOf, m.scores.length);
   KV.mid=id; KV.sc=[...Array(n)].map((_,i)=>[+(m.scores[i]?.[0])||0, +(m.scores[i]?.[1])||0]);
   render(); window.scrollTo(0,0);
 }
 function kBump(i,side,d){ KV.sc[i][side]=Math.max(0,Math.min(99,KV.sc[i][side]+d)); kScore(); }
 function kSet(i,side,v){ KV.sc[i][side]=Math.max(0,Math.min(99,parseInt(v)||0)); kScore(true); }
-function kWinner(){ const w=setsWon({scores:KV.sc.map(x=>[String(x[0]),String(x[1])])}); return w; }
+function kWinner(){ const m=M(KV.mid); const w=setsWon({...m, scores:KV.sc.map(x=>[String(x[0]),String(x[1])])}); return w; }
 function kScore(keepFocus){
   const m=M(KV.mid); if(!m){ KV.mid=null; return render(); }
-  const A=teamName(resolve(m.sa)), B=teamName(resolve(m.sb)), w=kWinner(), need=Math.ceil((+S.config.bestOf||1)/2);
+  const A=teamName(resolve(m.sa)), B=teamName(resolve(m.sb)), w=kWinner(), need=needOf(m);
   const row=(x,i)=>`<div class="lbl">Set ${i+1}${i>=need?'<small> (si besoin)</small>':''}</div>`+[0,1].map(s=>`<div class="k-cnt"><button onclick="kBump(${i},${s},-1)">−</button><input type="number" inputmode="numeric" value="${x[s]}" onchange="kSet(${i},${s},this.value)"><button class="pl" onclick="kBump(${i},${s},1)">+</button></div>`).join('');
   if(keepFocus) { const wEl=document.getElementById('kwin'); if(wEl){ wEl.outerHTML=kWinHTML(w,A,B); document.getElementById('kval').disabled=!w; return; } }
   document.getElementById('root').innerHTML=kHead()+`<div class="k-main"><div class="k-score">
@@ -3055,7 +3112,7 @@ function kScore(keepFocus){
     <div class="k-actions"><button class="k-btn back" onclick="KV.mid=null;render()">← Retour</button><button class="k-btn wo" onclick="kForfeitAsk()">🚑 Déclarer forfait</button><button class="k-btn ok" id="kval" ${w?'':'disabled'} onclick="kSend()">✓ Valider le score</button></div>
   </div></div>`;
 }
-const kWinHTML=(w,A,B)=>`<p class="k-win" id="kwin">${w?`🏆 Vainqueur : <b>${esc(w==='a'?A:B)}</b>`:'<span style="color:var(--mut);font-weight:600">Entrez les points de chaque set (21 points, 2 d’écart, 30 maximum)</span>'}</p>`;
+const kWinHTML=(w,A,B)=>`<p class="k-win" id="kwin">${w?`🏆 Vainqueur : <b>${esc(w==='a'?A:B)}</b>`:`<span style="color:var(--mut);font-weight:600">Entrez les points de chaque set (${R(M(KV.mid)).pointsSet} points, 2 d’écart, ${R(M(KV.mid)).pointsSet+9} maximum)</span>`}</p>`;
 async function kPost(op, msg){
   try{
     const r=await rpc('badz_live_op',{p_club:CLUB.id, p_device:deviceId(), p_tid:S.id, p_op:op});
