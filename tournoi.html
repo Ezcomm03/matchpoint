@@ -2935,7 +2935,7 @@ function screenHTML(){
   return `<div class="scr">
     <div class="scr-h"><img src="${clubLogo()}" alt=""><div class="tt"><b>${esc(c.name)}</b><span>${new Date(c.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>
       <div class="clock" id="clk">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div></div>
-    ${finalsOn() && !edLayout ? finalsHTML() : `<div class="scr-b free">${widgets().map(widget).join('')}</div>`}
+    ${SCREEN && finalsOn() ? finalsHTML() : `<div class="scr-b free">${widgets().map(widget).join('')}</div>`}
     <div class="scr-f">${screensList().length>1?`<span class="sname">📺 ${esc(curScreen().name)}</span>`:''}<span><b>${done}</b> / ${all.length} matchs joués</span><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div><span>Fin prévue <b>${all.length?hm(estimate().end):'-'}</b>${delayTxt()?` <span class="late">retard ≈ ${delayTxt()}</span>`:''}</span></div>
     ${SCREEN && celebrating() ? celebrationHTML() : liHTML()}
   </div>`;
