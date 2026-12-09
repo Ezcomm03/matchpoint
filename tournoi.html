@@ -2048,6 +2048,7 @@ function renderApp(){
       <div class="sp"></div>
       <button class="btn-screen" onclick="openScreen()">${ic('monitor')}Ouvrir l’écran public</button>
       ${S.ghost?'':`<button class="nav ${S.view==='screen'?'on':''}" style="margin-top:6px" onclick="go('screen')">${ic('sliders')}<span class="nl">Piloter l’écran</span></button>`}
+      ${S.ghost||!S.code?'':`<button class="nav" onclick="window.open(location.pathname+'?code=${S.code}','_blank')" title="Ouvre la page où les joueurs entrent leurs scores (code ${S.code}), dans un nouvel onglet">${ic('phone')}<span class="nl">Page joueurs</span><span class="cnt" style="letter-spacing:1px">${S.code}</span></button>`}
       <div class="scr-ctl" ${S.view==='screen'?'style="display:none"':''}>
         <small>Défilement · ${esc(curScreen().name)}</small>
         <select onchange="screenPick(this.value||null, true)">
