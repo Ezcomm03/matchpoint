@@ -172,6 +172,43 @@ html.dk .m::after{opacity:.35}
 .scr-close{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:300;display:flex;align-items:center;gap:8px;padding:10px 16px;border:0;border-radius:30px;background:rgba(10,14,31,.82);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .25s,transform .25s}
 .scr-close.show{opacity:1;pointer-events:auto;transform:none}
 .scr-close b{font-size:18px;line-height:1}
+/* ===== Tablette joueurs ===== */
+body.kiosk{background:var(--mp-light)}
+.k-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:12px 18px;background:#11172B;color:#fff;flex-wrap:wrap}
+.k-top img{width:44px;height:44px;object-fit:contain;filter:var(--logo-f)}
+.k-top .t{flex:1;min-width:160px}.k-top .t b{display:block;font-size:19px}.k-top .t span{font-size:13px;color:#aab3d6}
+.k-tabs{display:flex;gap:6px}.k-tabs button{border:0;border-radius:12px;padding:12px 18px;font:700 16px system-ui,sans-serif;background:#222c4d;color:#cfd6ee;cursor:pointer}.k-tabs button.on{background:var(--or);color:#fff}
+.k-gear{background:none;border:0;color:#6f789c;font-size:22px;padding:8px;cursor:pointer}
+.k-main{max-width:1000px;margin:0 auto;padding:16px 16px 60px}
+.k-intro{font-size:18px;font-weight:600;margin:6px 4px 4px}
+.k-h{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:20px 4px 10px}
+.k-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.k-card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px}
+.k-card:active{transform:scale(.98)}.k-card.live{border-color:var(--live)}
+.k-card .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);font-weight:600}
+.k-card .crt{background:var(--or);color:#fff;border-radius:7px;padding:2px 9px;font-weight:800}
+.k-card .tm{font-size:20px;font-weight:700}.k-card .vs{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase}
+.k-badge{background:var(--live);color:#fff;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:800;margin-left:auto}
+.k-score{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
+.k-teams{display:grid;grid-template-columns:90px 1fr 1fr;gap:14px 12px;align-items:center}
+.k-teams .hd{font-size:20px;font-weight:800;text-align:center}
+.k-teams .lbl{font-weight:700;color:var(--mut)}.k-teams .lbl small{display:block;font-weight:500;font-size:11px}
+.k-cnt{display:flex;align-items:center;justify-content:center;gap:8px}
+.k-cnt button{width:56px;height:56px;border-radius:14px;border:0;font-size:28px;font-weight:800;background:#e6e9f3;color:#11172b;cursor:pointer;flex:none}
+.k-cnt button.pl{background:var(--or);color:#fff}
+.k-score .k-cnt input{width:76px!important;flex:none;text-align:center;font-size:32px!important;font-weight:800;padding:6px 2px!important;border-radius:12px;height:56px}
+.k-win{margin:18px 0 0;text-align:center;font-size:19px;font-weight:700;color:var(--ok)}
+.k-actions{display:flex;gap:12px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.k-btn{border:0;border-radius:14px;padding:16px 22px;font:700 18px system-ui,sans-serif;cursor:pointer}
+.k-btn.ok{background:var(--ok);color:#fff}.k-btn.ok:disabled{opacity:.35;cursor:not-allowed}
+.k-btn.back{background:#e6e9f3;color:#11172b}.k-btn.wo{background:#fdecea;color:#c0392b}
+.k-done{text-align:center;padding:90px 20px}.k-done .big{font-size:70px}.k-done b{display:block;font-size:26px;margin-top:10px}
+.k-wait{text-align:center;padding:80px 20px;color:var(--mut);font-size:18px}.k-wait b{display:block;color:var(--ink);font-size:22px;margin:10px 0}
+.k-modal{position:fixed;inset:0;background:rgba(10,14,31,.6);display:flex;align-items:center;justify-content:center;z-index:400;padding:16px}
+.k-modal .card{max-width:440px;width:100%}
+@media(max-width:600px){.k-teams{grid-template-columns:60px 1fr 1fr}.k-cnt button{width:44px;height:44px;font-size:22px}.k-score .k-cnt input{width:56px!important;font-size:24px!important;height:44px}.k-tabs button{padding:10px 12px;font-size:14px}}
+/* bouton d'activation des annonces vocales (écran public) */
+.v-unlock{position:fixed;left:16px;bottom:16px;z-index:300;padding:14px 22px;border:0;border-radius:30px;background:#DDFB54;color:#11172B;font:800 16px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
 .mp-brand{margin-top:12px;padding:12px 6px 0;border-top:1px solid #2a2a2a;font-size:11px;opacity:.85}
 main{padding:30px 38px 80px;max-width:1250px;width:100%}
 h1{font-size:28px;margin:0 0 4px}
@@ -719,12 +756,13 @@ let S;
 S = load();
 let chan; try{ chan = new BroadcastChannel('bbc-tournoi'); }catch(e){}
 function save(){
-  if(S.ghost) return;
+  if(S.ghost || S.remote) return;
   S.updated = Date.now();
   if(!lsSet(TK(S.id), S)) toast('⚠ Mémoire du navigateur pleine : exportez et supprimez d’anciens tournois');
   const idx = readIdx().filter(x=>x.id!==S.id); idx.push(summary()); lsSet(IDX, idx);
   localStorage.setItem(ACT, S.id);
   try{ chan && chan.postMessage('maj'); }catch(e){}
+  livePushSoon();
 }
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
 
@@ -1414,7 +1452,7 @@ const eta = m => m.time + (m.status==='todo' ? delayMin() : 0);
 const delayTxt = () => { const d=delayMin(); return d>=5 ? (d>=60? Math.floor(d/60)+'h'+String(d%60).padStart(2,'0') : d+' min') : ''; };
 const fmtDur = m => Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
 
-function render(){ if(applyOuts()) save(); SCREEN ? renderScreen() : renderApp(); }
+function render(){ if(applyOuts()) save(); if(isKiosk()) return renderKiosk(); SCREEN ? renderScreen() : renderApp(); }
 
 function renderApp(){
   const c=S.config;
@@ -1481,6 +1519,11 @@ function vScreen(){
   const hasRot = widgets().some(w=>w.t==='rot');
   return `
   <div><h1>Piloter les écrans publics</h1><p class="sub" style="margin-bottom:14px">Glissez les fenêtres pour les déplacer, tirez le coin ↘ pour les agrandir. L’écran change en direct.</p></div>
+  <div class="card" style="margin-bottom:16px"><div class="row between"><h2 style="margin:0">🔊 Annonces vocales · ${esc(curScreen().name)}</h2>
+      <label class="sw"><input type="checkbox" ${SC().voice?.on?'checked':''} onchange="setVoice('on',this.checked)"><span></span></label></div>
+    <p class="sub" style="margin:8px 0 10px">La voix sort de l’appareil qui affiche cet écran public (branchez-le aux haut-parleurs de la salle). Sur cet appareil, touchez une fois le bouton vert « Activer les annonces » qui apparaît.</p>
+    <div class="row" style="gap:18px;flex-wrap:wrap">${[['launch','Match lancé'],['call','Appel des prochains'],['result','Résultats']].map(([k,l])=>`<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" style="width:auto" ${SC().voice?.[k]!==false?'checked':''} onchange="setVoice('${k}',this.checked)">${l}</label>`).join('')}
+      <button class="btn sm" onclick="voiceTest()">▶ Tester la voix ici</button></div></div>
   <div class="scr-tabs">
     ${screensList().map(x=>`<button class="stab ${x.id===curScreen().id?'on':''}" onclick="pickScreen('${x.id}')">📺 ${esc(x.name)}</button>`).join('')}
     <button class="stab add" onclick="addScreen()" title="Pour un 2e téléviseur ou vidéoprojecteur">＋ Ajouter un écran</button>
@@ -2268,6 +2311,7 @@ function renderScreen(){
   lastCele=key;
   document.getElementById('root').innerHTML=screenHTML();
   ensureConfetti(cel);
+  voiceUnlockUI(); voiceCheck();
 }
 /* Contenu complet de l'écran public (utilisé par l'écran et par l'éditeur) */
 function screenHTML(){
@@ -2487,6 +2531,10 @@ function vSettings(){
   </div>
   <div class="card set"><h2>📱 Cet appareil</h2>
     <div class="kv"><span>Club</span><b>${esc(c.name)}</b><span>Abonnement</span><b>${exp?'jusqu’au '+exp:'actif'}</b><span>Appareil</span><b>${esc(deviceLabel())}</b><span>Enregistré depuis</span><b>${c.since?new Date(c.since).toLocaleDateString('fr-FR'):'-'}</b></div>
+    <label style="margin:16px 0 6px">Utilisation de cet appareil</label>
+    <div class="seg">${[['org','🗂 Organisation'],['screen','📺 Écran public (TV)'],['kiosk','📲 Tablette joueurs']].map(([k,l])=>`<button class="${devRole()===k?'on':''}" onclick="setRole('${k}')">${l}</button>`).join('')}</div>
+    <p class="hint" style="margin-top:10px">Le tournoi ouvert sur l’appareil de l’organisateur est publié en direct (internet nécessaire)${LV.pushed?' · dernière publication à '+new Date(LV.pushed).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}.
+      Une <b>TV</b> réglée en « Écran public » l’affiche, une <b>tablette</b> réglée en « Tablette joueurs » permet aux joueurs d’entrer leurs scores, qui s’enregistrent aussitôt ici.</p>
     <div class="row" style="margin-top:12px"><button class="btn" onclick="clubLeave()">⎋ Se déconnecter / changer de club</button>${canInstall()?'<button class="btn" onclick="installApp()">📲 Installer l’appli sur cet appareil</button>':''}</div></div>`:''}
   <div class="card set"><h2>🎨 Apparence</h2>
     <p class="sub">Mode clair, mode sombre (bleu marine), ou automatique selon le réglage de l’appareil. L’écran public reste toujours sombre.</p>
@@ -2636,6 +2684,249 @@ function clubLeave(){
   localStorage.removeItem(CLUBK); location.reload();
 }
 
+/* ===================== EN DIRECT : TV, tablette joueurs, annonces vocales =====================
+   Chaque appareil a un rôle (Paramètres → Cet appareil) :
+   - « org »    : organisation (normal). Il publie en ligne le tournoi ouvert et enregistre
+                  les scores envoyés depuis la tablette ;
+   - « screen » : écran public sur un autre appareil (TV de la salle) ;
+   - « kiosk »  : tablette joueurs (choisir son match, entrer le score, déclarer forfait, classements).
+   La TV et la tablette lisent le tournoi publié (badz_live) ; la tablette envoie ses saisies
+   (badz_live_ops). Pour sortir des modes TV / tablette, il faut le code d'accès du club. */
+const ROLEK='bbc-role';
+function devRole(){ try{ return localStorage.getItem(ROLEK)||'org'; }catch(e){ return 'org'; } }
+function isRemote(){ return devRole()!=='org'; }
+function isKiosk(){ return !SCREEN && devRole()==='kiosk'; }
+const LV={ver:null, t:null, busy:false, pushed:0, fetched:0, none:false, opsAfter:lsGet('bbc-ops-after')||{}};
+const liveOn = () => !!(CLUB && CLUB.id && location.protocol!=='file:');
+
+/* --- l'organisateur publie le tournoi ouvert (après chaque modification) --- */
+function livePushSoon(){
+  if(!liveOn() || isRemote() || SCREEN || !S || S.ghost || S.remote || !S.generated) return;
+  clearTimeout(LV.t); LV.t=setTimeout(livePush, 1200);
+}
+async function livePush(){
+  if(LV.busy) return livePushSoon();
+  LV.busy=true;
+  try{ const r=await rpc('badz_live_push',{p_club:CLUB.id, p_device:deviceId(), p_tid:S.id, p_data:S}); if(!r.error) LV.pushed=Date.now(); }catch(e){}
+  LV.busy=false;
+}
+/* --- l'organisateur enregistre les scores et forfaits envoyés depuis la tablette --- */
+async function livePullOps(){
+  if(!liveOn() || isRemote() || SCREEN || !S || S.ghost || !S.generated) return;
+  try{
+    const r=await rpc('badz_live_ops_get',{p_club:CLUB.id, p_device:deviceId(), p_tid:S.id, p_after:LV.opsAfter[S.id]||0});
+    if(!r.ops || !r.ops.length) return;
+    const msgs=[];
+    for(const o of r.ops){ const t=applyLiveOp(o.op); if(t) msgs.push(t); LV.opsAfter[S.id]=o.id; }
+    lsSet('bbc-ops-after', LV.opsAfter);
+    if(msgs.length){ save(); render(); toast('📲 '+msgs.join(' · ')); }
+  }catch(e){}
+}
+function applyLiveOp(op){
+  const m=op && M(op.mid); if(!m || m.bye || m.status==='done') return null;
+  const a=resolve(m.sa), b=resolve(m.sb); if(!a || !b || a==='BYE' || b==='BYE') return null;
+  if(op.t==='score'){
+    const sc=(op.scores||[]).slice(0,5).map(x=>[Math.max(0,Math.min(99,parseInt(x[0])||0)), Math.max(0,Math.min(99,parseInt(x[1])||0))]).filter(x=>x[0]||x[1]);
+    if(!sc.length) return null;
+    m.scores=sc; if(!m.startedAt) m.startedAt=Date.now(); m.fromTablet=true;
+    if(result(m).winner){ m.status='done'; m.endedAt=Date.now(); } else m.status='live';
+    return 'Score reçu de la tablette : M'+num(m.id);
+  }
+  if(op.t==='forfeit' && [a,b].includes(op.team)){ forfeit(m, op.team); m.fromTablet=true; return 'Forfait déclaré sur la tablette : '+teamName(op.team); }
+  return null;
+}
+/* --- la TV et la tablette lisent le tournoi publié --- */
+async function liveFetch(){
+  if(!liveOn()) return;
+  try{
+    const r=await rpc('badz_live_get',{p_club:CLUB.id, p_device:deviceId(), p_tid:null, p_ver:LV.ver});
+    if(r.error){ clubCheck(); return; }
+    LV.fetched=Date.now();
+    if(r.none){ if(!LV.none){ LV.none=true; render(); } return; }
+    LV.none=false;
+    if(r.same) return;
+    LV.ver=r.version; S=fix(r.data); S.remote=true; delete S.ghost;
+    for(const id in KV.pend) if(M(id)?.status==='done' || Date.now()-KV.pend[id]>90000) delete KV.pend[id];
+    if(isKiosk() && (KV.mid && !M(KV.mid))) KV.mid=null;
+    if(isKiosk() && document.querySelector('.k-score input:focus')) return;   // ne pas couper une saisie
+    render();
+  }catch(e){}
+}
+function setRole(r){
+  const txt={org:'Organisation', screen:'Écran public (TV)', kiosk:'Tablette joueurs'}[r];
+  if(r!=='org' && !confirm(`Utiliser cet appareil comme « ${txt} » ?\n\nIl s’ouvrira directement dans ce mode et affichera le tournoi publié en direct par l’appareil de l’organisateur (connexion internet nécessaire).\n\nPour en sortir, il faudra taper le code d’accès du club.`)) return render();
+  try{ localStorage.setItem(ROLEK, r); }catch(e){}
+  location.href=location.href.split('#')[0]+(r==='screen'?'#ecran':'');
+  if(r!=='screen') setTimeout(()=>location.reload(),50);
+}
+/* sortie des modes TV / tablette : code d'accès du club */
+function roleExitAsk(){
+  let el=document.getElementById('kmodal'); if(!el){ el=document.createElement('div'); el.id='kmodal'; el.className='k-modal'; document.body.appendChild(el); }
+  el.innerHTML=`<div class="card"><h2 style="margin-top:0">Quitter ce mode</h2>
+    <p class="sub">Réservé aux organisateurs : tapez le code d’accès du club pour revenir à l’appli complète.</p>
+    <input id="kcode" type="text" placeholder="Ex : BBC-123" autocomplete="off" autocapitalize="characters" style="font-size:20px;text-align:center;letter-spacing:2px">
+    <p id="kerr" style="color:#c0392b;min-height:18px;margin:8px 0 0"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" onclick="document.getElementById('kmodal').remove()">Annuler</button><button class="btn p" onclick="roleExit()">Valider</button></div></div>`;
+  setTimeout(()=>document.getElementById('kcode')?.focus(),50);
+}
+async function roleExit(){
+  const v=document.getElementById('kcode').value, err=document.getElementById('kerr');
+  if(normCode(v).length<4) return err.textContent='Code trop court';
+  err.textContent='Vérification…';
+  try{
+    const r=await rpc('badz_activate',{p_code:v, p_device:deviceId(), p_label:deviceLabel()});
+    if(r.club && r.club.id===CLUB.id){ try{ localStorage.setItem(ROLEK,'org'); }catch(e){} location.href=location.href.split('#')[0]; setTimeout(()=>location.reload(),50); return; }
+    err.textContent=r.error==='too_many'?'Trop d’essais, patientez 15 minutes':'Code incorrect';
+  }catch(e){ err.textContent='Pas de connexion internet'; }
+}
+
+/* ---------- Tablette joueurs ---------- */
+const KV={tab:'matches', mid:null, sc:null, sent:null, pend:{}};
+function kHead(){
+  return `<div class="k-top"><img src="${clubLogo()}" alt=""><div class="t"><b>${esc(S&&!S.ghost?S.config.name:(CLUB?.name||''))}</b><span>Saisie des scores · ${esc(CLUB?.name||'')}</span></div>
+    <div class="k-tabs"><button class="${KV.tab==='matches'?'on':''}" onclick="KV.tab='matches';KV.mid=null;render()">🏸 Matchs</button><button class="${KV.tab==='standings'?'on':''}" onclick="KV.tab='standings';KV.mid=null;render()">🏆 Classements</button></div>
+    <button class="k-gear" onclick="roleExitAsk()" title="Organisateurs : quitter le mode tablette">⚙</button></div>`;
+}
+function renderKiosk(){
+  document.body.classList.add('kiosk');
+  const root=document.getElementById('root');
+  if(!S || S.ghost || !S.remote || !S.generated){
+    root.innerHTML=kHead()+`<div class="k-wait"><div style="font-size:54px">⏳</div><b>En attente du tournoi</b><p>L’organisateur doit ouvrir le tournoi (matchs générés) sur son appareil, connecté à internet.</p></div>`; return;
+  }
+  if(KV.sent){ root.innerHTML=kHead()+`<div class="k-done"><div class="big">✅</div><b>${esc(KV.sent)}</b><p class="sub">Merci ! Le classement se met à jour.</p></div>`; return; }
+  if(KV.tab==='standings'){
+    root.innerHTML=kHead()+`<div class="k-main">${usesPools()?[...Array(poolCount())].map((_,i)=>`<div class="card"><h2>${poolLabel(i)}</h2>${rankTable(i)}</div>`).join(''):''}${hasKO()?`<div class="card"><h2>Phase finale</h2>${bracket()}</div>`:''}</div>`; return;
+  }
+  if(KV.mid) return kScore();
+  const known=m=>{ const a=resolve(m.sa), b=resolve(m.sb); return a && b && a!=='BYE' && b!=='BYE'; };
+  const list=playable().filter(m=>m.status!=='done' && known(m) && !KV.pend[m.id]);
+  const live=list.filter(m=>m.status==='live').sort((a,b)=>a.court-b.court), todo=list.filter(m=>m.status==='todo').sort((a,b)=>a.time-b.time||a.court-b.court);
+  const card=m=>`<button class="k-card ${m.status}" onclick="kOpen('${m.id}')"><div class="meta"><span class="crt">Terrain ${m.court}</span>M${num(m.id)} · ${esc(m.phase==='pool'?poolLabel(m.pool):(m.third?'3e place':KO_NAMES(m.size)))}${m.status==='live'?'<span class="k-badge">En cours</span>':`<span style="margin-left:auto">${hm(m.time)}</span>`}</div>
+      <div class="tm">${esc(teamName(resolve(m.sa)))}</div><div class="vs">contre</div><div class="tm">${esc(teamName(resolve(m.sb)))}</div></button>`;
+  root.innerHTML=kHead()+`<div class="k-main"><p class="k-intro">Touchez votre match pour entrer le score.</p>
+    ${live.length?`<div class="k-h">En cours</div><div class="k-list">${live.map(card).join('')}</div>`:''}
+    ${todo.length?`<div class="k-h">À jouer</div><div class="k-list">${todo.slice(0,24).map(card).join('')}</div>`:''}
+    ${!live.length&&!todo.length?'<div class="k-wait">Aucun match à saisir pour le moment.</div>':''}</div>`;
+}
+function kOpen(id){
+  const m=M(id); if(!m) return;
+  const n=Math.max(+S.config.bestOf||1, m.scores.length);
+  KV.mid=id; KV.sc=[...Array(n)].map((_,i)=>[+(m.scores[i]?.[0])||0, +(m.scores[i]?.[1])||0]);
+  render(); window.scrollTo(0,0);
+}
+function kBump(i,side,d){ KV.sc[i][side]=Math.max(0,Math.min(99,KV.sc[i][side]+d)); kScore(); }
+function kSet(i,side,v){ KV.sc[i][side]=Math.max(0,Math.min(99,parseInt(v)||0)); kScore(true); }
+function kWinner(){ const w=setsWon({scores:KV.sc.map(x=>[String(x[0]),String(x[1])])}); return w; }
+function kScore(keepFocus){
+  const m=M(KV.mid); if(!m){ KV.mid=null; return render(); }
+  const A=teamName(resolve(m.sa)), B=teamName(resolve(m.sb)), w=kWinner(), need=Math.ceil((+S.config.bestOf||1)/2);
+  const row=(x,i)=>`<div class="lbl">Set ${i+1}${i>=need?'<small> (si besoin)</small>':''}</div>`+[0,1].map(s=>`<div class="k-cnt"><button onclick="kBump(${i},${s},-1)">−</button><input type="number" inputmode="numeric" value="${x[s]}" onchange="kSet(${i},${s},this.value)"><button class="pl" onclick="kBump(${i},${s},1)">+</button></div>`).join('');
+  if(keepFocus) { const wEl=document.getElementById('kwin'); if(wEl){ wEl.outerHTML=kWinHTML(w,A,B); document.getElementById('kval').disabled=!w; return; } }
+  document.getElementById('root').innerHTML=kHead()+`<div class="k-main"><div class="k-score">
+    <div class="meta" style="display:flex;gap:8px;align-items:center;color:var(--mut);font-weight:600;margin-bottom:14px"><span class="crt" style="background:var(--or);color:#fff;border-radius:7px;padding:2px 9px;font-weight:800">Terrain ${m.court}</span>M${num(m.id)} · ${esc(m.phase==='pool'?poolLabel(m.pool):(m.third?'3e place':KO_NAMES(m.size)))}</div>
+    <div class="k-teams"><div></div><div class="hd">${esc(A)}</div><div class="hd">${esc(B)}</div>${KV.sc.map(row).join('')}</div>
+    ${kWinHTML(w,A,B)}
+    <div class="k-actions"><button class="k-btn back" onclick="KV.mid=null;render()">← Retour</button><button class="k-btn wo" onclick="kForfeitAsk()">🚑 Déclarer forfait</button><button class="k-btn ok" id="kval" ${w?'':'disabled'} onclick="kSend()">✓ Valider le score</button></div>
+  </div></div>`;
+}
+const kWinHTML=(w,A,B)=>`<p class="k-win" id="kwin">${w?`🏆 Vainqueur : <b>${esc(w==='a'?A:B)}</b>`:'<span style="color:var(--mut);font-weight:600">Entrez les points de chaque set (21 points, 2 d’écart, 30 maximum)</span>'}</p>`;
+async function kPost(op, msg){
+  try{
+    const r=await rpc('badz_live_op',{p_club:CLUB.id, p_device:deviceId(), p_tid:S.id, p_op:op});
+    if(r.error) return alert('Envoi refusé ('+r.error+'). Prévenez l’organisateur.');
+    KV.pend[op.mid]=Date.now(); KV.mid=null; KV.sent=msg; render();
+    setTimeout(()=>{ KV.sent=null; render(); }, 3500);
+  }catch(e){ alert('Pas de connexion internet : le score n’a pas été envoyé. Réessayez.'); }
+}
+function kSend(){
+  const m=M(KV.mid), w=kWinner(); if(!m||!w) return;
+  const A=teamName(resolve(m.sa)), B=teamName(resolve(m.sb));
+  const sc=KV.sc.filter(x=>x[0]||x[1]);
+  if(!confirm(`Confirmer le score ?\n\n${A}  ${sc.map(x=>x[0]).join(' · ')}\n${B}  ${sc.map(x=>x[1]).join(' · ')}\n\nVainqueur : ${w==='a'?A:B}`)) return;
+  kPost({t:'score', mid:m.id, scores:sc}, 'Score enregistré : victoire de '+(w==='a'?A:B));
+}
+function kForfeitAsk(){
+  const m=M(KV.mid); if(!m) return;
+  const ids=[resolve(m.sa),resolve(m.sb)];
+  let el=document.getElementById('kmodal'); if(!el){ el=document.createElement('div'); el.id='kmodal'; el.className='k-modal'; document.body.appendChild(el); }
+  el.innerHTML=`<div class="card"><h2 style="margin-top:0">🚑 Déclarer forfait</h2><p class="sub">Quelle équipe ne peut pas jouer ou continuer ce match ?</p>
+    <div style="display:flex;flex-direction:column;gap:10px">${ids.map(id=>`<button class="k-btn wo" onclick="kForfeit('${id}')">${esc(teamName(id))}</button>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" onclick="document.getElementById('kmodal').remove()">Annuler</button></div></div>`;
+}
+function kForfeit(team){
+  document.getElementById('kmodal')?.remove();
+  const m=M(KV.mid); if(!m) return;
+  if(!confirm(`Confirmer le forfait de « ${teamName(team)} » pour ce match ?\nL’adversaire gagne le match.`)) return;
+  kPost({t:'forfeit', mid:m.id, team}, 'Forfait enregistré : '+teamName(team));
+}
+
+/* ---------- Annonces vocales (sur l'écran public) ---------- */
+const VO={unlocked:false, prev:null, tid:null, called:{}, q:[], speaking:false, ac:null};
+const voiceCfg = () => SC().voice || {};
+function voiceUnlockUI(){
+  if(!SCREEN) return;
+  let b=document.getElementById('vunlock');
+  if(voiceCfg().on && !VO.unlocked && 'speechSynthesis' in window){
+    if(!b){ b=document.createElement('button'); b.id='vunlock'; b.className='v-unlock'; b.textContent='🔊 Toucher ici pour activer les annonces vocales';
+      b.onclick=()=>{ VO.unlocked=true; try{ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); }catch(e){} chime(); b.remove(); };
+      document.body.appendChild(b); }
+  } else if(b) b.remove();
+}
+function chime(){
+  try{ const ac=VO.ac||(VO.ac=new (window.AudioContext||window.webkitAudioContext)()), t0=ac.currentTime;
+    [[784,0],[1175,.17]].forEach(([f,d])=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+d); g.gain.linearRampToValueAtTime(.22,t0+d+.02); g.gain.exponentialRampToValueAtTime(.001,t0+d+.6);
+      o.connect(g).connect(ac.destination); o.start(t0+d); o.stop(t0+d+.65); }); }catch(e){}
+}
+function say(text){ VO.q.push(text); voicePump(); }
+function voicePump(){
+  if(VO.speaking || !VO.q.length || !('speechSynthesis' in window)) return;
+  const t=VO.q.shift(); VO.speaking=true; chime();
+  setTimeout(()=>{ const u=new SpeechSynthesisUtterance(t); u.lang='fr-FR'; u.rate=.95;
+    const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)); if(v.length) u.voice=v.find(x=>/google|natural|online/i.test(x.name))||v[0];
+    u.onend=u.onerror=()=>{ VO.speaking=false; setTimeout(voicePump,700); };
+    speechSynthesis.speak(u); }, 800);
+}
+/* « de » + nom d'équipe : des Smasheurs, du Volant, de la Team, de l'Équipe */
+const deNom = n => /^les\s/i.test(n) ? 'des '+n.slice(4) : /^le\s/i.test(n) ? 'du '+n.slice(3) : /^la\s/i.test(n) ? 'de la '+n.slice(3) : /^l['’]/i.test(n) ? 'de l’'+n.slice(2) : 'de '+n;
+const KO_SAY = m => m.third ? 'Match pour la troisième place' : ({1:'Finale',2:'Demi-finale',4:'Quart de finale',8:'Huitième de finale'})[m.size] || '';
+const phaseSay = m => m.phase==='pool' ? (poolCount()>1 ? 'Poule '+POOLN(m.pool) : '') : KO_SAY(m);
+function voiceCheck(){
+  if(!SCREEN || !S || S.ghost) return;
+  const v=voiceCfg(), all=playable(), cur={};
+  all.forEach(m=>cur[m.id]=m.status+(m.wo?'w':''));
+  const talk=t=>{ if(v.on && VO.unlocked) say(t); };
+  const callFree=silent=>{
+    if(v.call===false && !silent) return;
+    for(let c=1;c<=(+S.config.courts||1);c++){
+      if(all.some(m=>m.court===c && m.status==='live')) continue;
+      const n=all.filter(m=>m.court===c && m.status==='todo').sort((a,b)=>a.time-b.time)[0];
+      if(!n || VO.called[n.id]) continue;
+      const a=resolve(n.sa), b=resolve(n.sb); if(!a||!b||a==='BYE'||b==='BYE') continue;
+      if(all.some(x=>x.status==='live' && [resolve(x.sa),resolve(x.sb)].some(t=>t===a||t===b))) continue;
+      VO.called[n.id]=1;
+      if(!silent) talk(`Appel. ${teamName(a)} et ${teamName(b)}, présentez-vous au terrain ${c}.`);
+    }
+  };
+  if(!VO.prev || VO.tid!==S.id){ VO.prev=cur; VO.tid=S.id; VO.called={}; all.forEach(m=>{ if(m.status!=='todo') VO.called[m.id]=1; }); callFree(true); return; }
+  for(const m of all){
+    const was=VO.prev[m.id], now=cur[m.id]; if(!was || was===now) continue;
+    const A=teamName(resolve(m.sa)), B=teamName(resolve(m.sb));
+    if(now==='live' && was==='todo' && v.launch!==false){ VO.called[m.id]=1; talk(`Match ${num(m.id)}. ${phaseSay(m)}. ${A} contre ${B}. Terrain ${m.court}.`); }
+    if(now==='done' && !was.startsWith('done') && v.result!==false){
+      const r=result(m); if(r.winner){ const W=r.winner==='a'?A:B, sets=m.scores.filter(x=>x[0]!==''&&x[1]!=='').map(x=>r.winner==='a'?`${x[0]} à ${x[1]}`:`${x[1]} à ${x[0]}`).join(', ');
+        talk(`Victoire ${deNom(W)}, ${sets}.`); }
+    }
+  }
+  VO.prev=cur;
+  callFree(false);
+}
+function setVoice(k,val){ const c=SC(); c.voice={...(c.voice||{}), [k]:val}; save(); render(); }
+function voiceTest(){
+  if(!('speechSynthesis' in window)) return toast('Ce navigateur ne sait pas parler');
+  VO.unlocked=true; say('Match 12. Poule A. Les Smasheurs contre Les Lobs. Terrain 3.');
+}
+
 /* ---------- Démarrage ---------- */
 applyClub();
 /* Écran public : bouton « Fermer » pour revenir à l'appli (indispensable sur téléphone,
@@ -2645,30 +2936,44 @@ function closeScreen(){
   location.href=location.href.split('#')[0];
 }
 function setupScreenClose(){
-  const b=document.createElement('button'); b.className='scr-close'; b.innerHTML='<b>✕</b> Fermer l’écran'; b.onclick=closeScreen;
+  const b=document.createElement('button'); b.className='scr-close';
+  if(isRemote()){ b.innerHTML='<b>⚙</b> Quitter le mode écran'; b.onclick=roleExitAsk; } else { b.innerHTML='<b>✕</b> Fermer l’écran'; b.onclick=closeScreen; }
   document.body.appendChild(b);
   let t; const show=()=>{ b.classList.add('show'); clearTimeout(t); t=setTimeout(()=>b.classList.remove('show'), 5000); };
   ['pointermove','pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev, show, {passive:true}));
   show();
 }
-if(SCREEN){
+if(devRole()==='screen' && !SCREEN){
+  // appareil réglé en « Écran public (TV) » : il s'ouvre directement sur l'écran
+  location.replace(location.href.split('#')[0]+'#ecran'); setTimeout(()=>location.reload(),30);
+} else if(SCREEN){
+  if(isRemote()){ S=fix(defaultState()); S.ghost=true; }   // en attendant le tournoi publié en ligne
   renderScreen();
   setupScreenClose();
   if(!CLUB) showActivation(); else clubCheck();
   setInterval(screenTick, 200);
   setInterval(renderScreen, 30000); // recalcul régulier du retard et des horaires
-  window.addEventListener('storage', e=>{ if(e.key===ACT || e.key===TK(S.id)) reloadState(); });
-  chan && (chan.onmessage = reloadState);
+  if(isRemote()){ liveFetch(); setInterval(liveFetch, 3000); }
+  else { window.addEventListener('storage', e=>{ if(e.key===ACT || e.key===TK(S.id)) reloadState(); });
+    chan && (chan.onmessage = reloadState); }
   document.addEventListener('keydown', e=>{
     if(e.key==='ArrowRight') screenStep(1);
     if(e.key==='ArrowLeft') screenStep(-1);
     if(e.key===' '||e.key==='Enter'){ e.preventDefault(); const p=screenPages()[rotIdx]; screenPick(SC().lock?null:p[2], true); }
   });
   document.addEventListener('dblclick',()=>{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); });
+} else if(isKiosk()){
+  S=fix(defaultState()); S.ghost=true;          // la tablette n'affiche que le tournoi publié en ligne
+  renderKiosk();
+  if(!CLUB) showActivation();
+  else { if(!isUnlocked()){ pinMode='unlock'; showLock(); } clubCheck(); liveFetch(); }
+  setInterval(liveFetch, 3000);
 } else {
   renderApp();
   if(!CLUB) showActivation();
   else { if(!isUnlocked()){ pinMode='unlock'; showLock(); } clubCheck(); }
+  setInterval(livePullOps, 4000);
+  setTimeout(livePushSoon, 1500);
   window.addEventListener('storage', e=>{ if(e.key===TK(S.id)){ const a=document.activeElement; if(!a||a===document.body) reloadState(); } });
   setInterval(()=>{ if(S.view==='matches' && S.generated && !(document.activeElement && document.activeElement.tagName==='INPUT')) render(); }, 30000);
 }
