@@ -303,7 +303,8 @@ tr.out td:first-child{text-decoration:none}
 .jump{position:fixed;right:22px;bottom:22px;z-index:45;display:flex;align-items:center;gap:8px;border:0;border-radius:30px;padding:12px 18px;background:var(--live);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .jump:hover{filter:brightness(1.08)}
 .jump .pulse{background:#fff}
-.m.flash{animation:mflash 1.6s ease-out}
+.jump.up{display:none;background:var(--mp-navy)}.jump.up.act{background:var(--mp-blue)}html.scrolled .jump.up{display:flex}html.dk .jump.up:not(.act){background:#2a3354}
+.m.flash,.card.flash{animation:mflash 1.6s ease-out}
 @keyframes mflash{0%,30%{box-shadow:0 0 0 4px var(--live)}100%{box-shadow:0 0 0 0 transparent}}
 @media(max-width:900px){.jump{bottom:calc(74px + env(safe-area-inset-bottom));right:12px}}
 .slot-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:700}
@@ -2478,19 +2479,28 @@ function vMatches(){
     <div class="stat"><small>Terrains</small><b>${S.config.courts}</b></div>
     <div class="stat" ${delayTxt()?'style="border-color:var(--or);background:var(--or-l)"':''}><small>Fin prévue</small><b>${hm(e.end)}</b>${delayTxt()?`<div style="font-size:12px;color:var(--or-d);font-weight:700">Retard ≈ ${delayTxt()} · <a href="#" onclick="event.preventDefault();replan()" style="color:inherit">replanifier</a></div>`:''}</div>
   </div>
-  ${isBR() && !S.stage2 ? levelsCard() : ''}
+  ${isBR() && !S.stage2 ? '<div id="lvcard">'+levelsCard()+'</div>' : ''}
   <div class="toolbar"><div class="seg">${fl.map(([k,l])=>`<button class="${mFilter===k?'on':''}" onclick="mFilter='${k}';render()">${l}</button>`).join('')}</div>
     ${usesPools()&&poolCount()>1||hasKO()?`<div class="seg">${usesPools()&&poolCount()>1?[...Array(poolCount())].map((_,i)=>`<button class="${mFilter==='p'+i?'on':''}" onclick="mFilter='p${i}';render()">${esc(shortPool(i))}</button>`).join(''):''}${hasKO()?`<button class="${mFilter==='ko'?'on':''}" onclick="mFilter='ko';render()">Phase finale</button>`:''}</div>`:''}
   </div>
   ${keys.map(k=>`<div class="slot"><div class="slot-h"><span class="time">${hm(k)} – ${hm(k+R(slots[k][0]).duration)}</span><span class="line"></span></div>
     <div class="matches">${slots[k].sort((a,b)=>a.court-b.court).map(matchCard).join('')}</div></div>`).join('') || '<div class="card empty">Aucun match dans ce filtre.</div>'}
-  ${jumpTarget(list)?`<button class="jump" onclick="jumpLive()" title="Aller directement aux matchs en cours">${live?`<span class="pulse"></span>Matchs en cours (${live})`:'⬇ Prochains matchs'}</button>`:''}`;
+  ${jumpTarget(list)?`<button class="jump" onclick="jumpLive()" title="Aller directement aux matchs en cours">${live?`<span class="pulse"></span>Matchs en cours (${live})`:'⬇ Prochains matchs'}</button>`
+    : brassageDone() ? `<button class="jump up act" onclick="jumpUp('lvcard')">⬆ À faire : créer les poules par niveau</button>`
+    : `<button class="jump up" onclick="jumpUp()">⬆ Haut de page</button>`}`;
 }
 /* Bouton « Matchs en cours » : descend jusqu'au premier match en cours (sinon le prochain à jouer) */
 function jumpTarget(list){
   const ms=list||playable();
   return ms.filter(m=>m.status==='live').sort((a,b)=>a.time-b.time)[0] || ms.filter(m=>m.status==='todo').sort((a,b)=>a.time-b.time||a.court-b.court)[0];
 }
+function jumpUp(id){
+  const el=id&&document.getElementById(id), bar=document.querySelector('.mtop');
+  window.scrollTo({top: el ? el.getBoundingClientRect().top+scrollY-(bar&&bar.offsetHeight||0)-12 : 0, behavior:'smooth'});
+  if(el){ const c=el.querySelector('.card')||el; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+}
+/* le bouton « remonter » n'apparaît qu'une fois qu'on est descendu */
+window.addEventListener('scroll', ()=>document.documentElement.classList.toggle('scrolled', scrollY>300), {passive:true});
 function jumpLive(){
   const m=jumpTarget([...document.querySelectorAll('.m[data-mid]')].map(e=>M(e.dataset.mid)).filter(Boolean));
   const el=m && document.querySelector(`.m[data-mid="${m.id}"]`); if(!el) return;
