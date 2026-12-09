@@ -174,6 +174,7 @@ html.dk .m::after{opacity:.35}
 .scr-close b{font-size:18px;line-height:1}
 /* ===== Tablette joueurs ===== */
 body.kiosk{background:var(--mp-light)}
+body.kiosk #root{position:relative;z-index:1}  /* au-dessus du voile décoratif du mode sombre */
 .k-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:12px 18px;background:#11172B;color:#fff;flex-wrap:wrap}
 .k-top img{width:44px;height:44px;object-fit:contain;filter:var(--logo-f)}
 .k-top .t{flex:1;min-width:160px}.k-top .t b{display:block;font-size:19px}.k-top .t span{font-size:13px;color:#aab3d6}
@@ -225,7 +226,7 @@ body.kiosk{background:var(--mp-light)}
 .k-card.wait{cursor:default}.k-card .tm{color:var(--ink)}
 .k-card.live{border-color:#22a35a;box-shadow:0 0 0 3px rgba(34,163,90,.18)}
 .k-st{margin-top:8px;font-size:14px;font-weight:800;border-radius:9px;padding:8px 10px;text-align:center}
-.k-st.go{background:#22a35a;color:#fff}.k-st.off{background:rgba(127,134,160,.15);color:var(--mut)}.k-st.sent{background:#fff3d6;color:#9a5b00}.k-pend{margin-top:8px;font-size:13px;font-weight:700;color:#b26a00;background:#fff3d6;border-radius:8px;padding:6px 8px}
+.k-st.go{background:#22a35a;color:#fff}.k-st.off{background:rgba(127,134,160,.18);color:var(--ink)}.k-st.sent{background:#fff3d6;color:#9a5b00}.k-pend{margin-top:8px;font-size:13px;font-weight:700;color:#b26a00;background:#fff3d6;border-radius:8px;padding:6px 8px}
 .m .pend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#eef1ff;border:1px solid #c9d1ff;color:#1d2a8a;border-radius:10px;padding:8px 10px;margin:8px 0 0;font-size:13px}
 html.dk .m .pend{background:#1d2650;border-color:#34418a;color:#dfe4ff}
 .pendc{border:2px solid var(--mp-blue)}.pendr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
@@ -3518,8 +3519,8 @@ function renderKiosk(){
   const wait=m=>isTC() && (m.pending || KV.pend[m.id]);
   const open=m=>m.status==='live' && !wait(m);
   const st=m=> wait(m) ? '<div class="k-st sent">⏳ Score envoyé · en attente de confirmation</div>' : m.status==='live' ? '<div class="k-st go">✏️ Touchez pour entrer le score</div>' : '<div class="k-st off">🔒 En attente du lancement du match</div>';
-  const card=m=>`<button class="k-card ${m.status} ${open(m)?'':'wait'}" ${open(m)?`onclick="kOpen('${m.id}')"`:'disabled'}><div class="meta"><span class="crt">Terrain ${m.court}</span>M${num(m.id)} · ${esc(m.phase==='pool'?poolLabel(m.pool):koLabel(m))}${m.status==='live'?'<span class="k-badge">● En cours</span>':`<span style="margin-left:auto">prévu ${hm(m.time)}</span>`}</div>
-      <div class="tm">${esc(teamName(resolve(m.sa)))}</div><div class="vs">contre</div><div class="tm">${esc(teamName(resolve(m.sb)))}</div>${st(m)}</button>`;
+  const card=m=>`<${open(m)?'button':'div'} class="k-card ${m.status} ${open(m)?'':'wait'}" ${open(m)?`onclick="kOpen('${m.id}')"`:''}><div class="meta"><span class="crt">Terrain ${m.court}</span>M${num(m.id)} · ${esc(m.phase==='pool'?poolLabel(m.pool):koLabel(m))}${m.status==='live'?'<span class="k-badge">● En cours</span>':`<span style="margin-left:auto">prévu ${hm(m.time)}</span>`}</div>
+      <div class="tm">${esc(teamName(resolve(m.sa)))}</div><div class="vs">contre</div><div class="tm">${esc(teamName(resolve(m.sb)))}</div>${st(m)}</${open(m)?'button':'div'}>`;
   root.innerHTML=kHead()+`<div class="k-main"><p class="k-intro">${isTC()?'Dès que votre match est lancé, touchez-le pour entrer le score. L’organisateur le confirme ensuite ; une fois envoyé, il ne peut plus être changé ici.':'Dès que votre match est lancé, touchez-le pour entrer le score.'}</p>
     ${live.length?`<div class="k-h">En cours</div><div class="k-list">${live.map(card).join('')}</div>`:''}
     ${todo.length?`<div class="k-h">Prochains matchs</div><div class="k-list">${todo.slice(0,12).map(card).join('')}</div>`:''}
