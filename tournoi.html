@@ -795,7 +795,9 @@ const poolLevel = i => isBR() && i>=brN() ? Math.floor((i-brN())/lvP()) : null;
 const poolLabel = i => S.config.format==='rr' ? 'Tous contre tous' : !isBR() ? 'Poule '+POOLN(i) : i<brN() ? 'Brassage '+POOLN(i) : 'Poule '+lvName(poolLevel(i))+(lvP()>1?' '+POOLN((i-brN())%lvP()):'');
 const shortPool = i => poolLabel(i).replace(/^Poule /,'').replace(/^Brassage /,'Brass. ');
 const koLabel = m => (isBR() && m.level!=null ? lvName(m.level)+' · ' : '') + (m.third ? '3e place' : KO_NAMES(m.size));
-const qualOf = i => S.config.format==='poolsko' ? +S.config.qualifiers : (isBR() && i>=brN() ? (+S.config.lvQual||2) : 0);
+const pQ = () => S.config.allQual ? 99 : (+S.config.qualifiers||2);   // poules + phase finale
+const lvQ = () => S.config.lvAll ? 99 : (+S.config.lvQual||2);        // brassage : poules par niveau → tableau du niveau
+const qualOf = i => S.config.format==='poolsko' ? pQ() : (isBR() && i>=brN() ? lvQ() : 0);
 
 /* ---------- Résultats ---------- */
 function result(m){
@@ -934,7 +936,7 @@ function generate(){
     if(c.format==='ko') seeds = [...S.teams].sort((a,b)=>teamLevel(b)-teamLevel(a)).map(t=>({type:'team',id:t.id}));
     else {
       seeds=[]; const n=poolCount();
-      for(let r=1;r<=c.qualifiers;r++) for(let i=0;i<n;i++) if(S.teams.filter(t=>t.pool===i).length>=r) seeds.push({type:'pool',pool:i,rank:r});
+      for(let r=1;r<=pQ();r++) for(let i=0;i<n;i++) if(S.teams.filter(t=>t.pool===i).length>=r) seeds.push({type:'pool',pool:i,rank:r});
     }
     if(seeds.length>=2){
       let size=1; while(size<seeds.length) size*=2;
@@ -1043,7 +1045,7 @@ function createLevels(){
     for(let j=0;j<maxJ;j++) per.forEach((x,k)=>{ const g=(x[r]||[])[j]; if(g) s2.push(mk({phase:'pool', stage:2, pool:pools[k], level:poolLevel(pools[k]), round:r+1, sa:{type:'team',id:g[0]}, sb:{type:'team',id:g[1]}})); }); }
   const ko=[];
   for(let l=0;l<lvN();l++){
-    const lp=pools.filter(i=>poolLevel(i)===l), seeds=[], q=Math.max(1,+c.lvQual||2);
+    const lp=pools.filter(i=>poolLevel(i)===l), seeds=[], q=lvQ();
     for(let r=1;r<=q;r++) for(const i of lp) if(S.teams.filter(t=>t.pool===i).length>=r) seeds.push({type:'pool',pool:i,rank:r});
     const before=S.matches.length; buildKO(seeds, o=>{ const m=mk(o); return m; }, {level:l}); ko.push(...S.matches.slice(before));
   }
@@ -1096,8 +1098,8 @@ function phasePlan(k, courts){
   if(k==='s1') return poolSlots(splitSizes(nT, isBR()?brN():Math.max(1,+c.pools||1)), courts);
   if(k==='s2'){ const sz=[]; splitSizes(nT,lvN()).forEach(n=>sz.push(...splitSizes(n,lvP()))); return poolSlots(sz, courts); }
   if(k==='ko'){
-    if(isBR()){ const qs=splitSizes(nT,lvN()).map(n=>splitSizes(n,lvP()).reduce((s,x)=>s+Math.min(x,+c.lvQual||2),0)); return koSlots(qs, courts); }
-    return koSlots([splitSizes(nT,Math.max(1,+c.pools||1)).reduce((s,x)=>s+Math.min(x,+c.qualifiers||2),0)], courts);
+    if(isBR()){ const qs=splitSizes(nT,lvN()).map(n=>splitSizes(n,lvP()).reduce((s,x)=>s+Math.min(x,lvQ()),0)); return koSlots(qs, courts); }
+    return koSlots([splitSizes(nT,Math.max(1,+c.pools||1)).reduce((s,x)=>s+Math.min(x,pQ()),0)], courts);
   }
   return {slots:0, matches:0};
 }
@@ -1605,7 +1607,7 @@ function setC(k,v){
   const numK=['courts','duration','pause','pools','qualifiers','bestOf','pointsSet','winPts','brPools','levels','lvPools','lvQual'];
   const old=S.config[k];
   S.config[k] = numK.includes(k) ? +v : v;
-  if(['format','pools','qualifiers','discipline','brPools','levels','lvPools','lvQual'].includes(k) && S.generated && old!==S.config[k]){
+  if(['format','pools','qualifiers','discipline','brPools','levels','lvPools','lvQual','allQual','lvAll'].includes(k) && S.generated && old!==S.config[k]){
     if(!confirm('Modifier ce réglage nécessite de régénérer les matchs (les résultats seront effacés). Continuer ?')){ S.config[k]=old; render(); return; }
     resetMatches();
   }
@@ -1626,7 +1628,7 @@ function estimate(){
     if(c.format==='rr') n=nT*(nT-1)/2;
     if(c.format==='pools'||c.format==='poolsko'){ const p=Math.max(1,c.pools); for(let i=0;i<p;i++){ const k=Math.floor(nT/p)+(i<nT%p?1:0); n+=k*(k-1)/2; } }
     if(c.format==='ko') n=nT-1+(c.thirdPlace&&nT>=4?1:0);
-    if(c.format==='poolsko'){ const q=Math.min(nT,c.pools*c.qualifiers); n+=q-1+(c.thirdPlace&&q>=4?1:0); }
+    if(c.format==='poolsko'){ const q=Math.min(nT,c.pools*pQ()); n+=q-1+(c.thirdPlace&&q>=4?1:0); }
     if(c.format==='brassage'){ n=phasePlan('s1').matches+phasePlan('s2').matches+phasePlan('ko').matches; }
   }
   const len=c.duration+c.pause;
@@ -1936,8 +1938,8 @@ function brSummary(){
   if(nT<2) return `<div class="hint" style="font-size:13px;margin-top:12px">Ajoutez des ${w}s pour voir la répartition.</div>`;
   const b=splitSizes(nT,brN()), lv=splitSizes(nT,lvN());
   const rng=a=>{ const mn=Math.min(...a), mx=Math.max(...a); return mn===mx?mn:mn+' à '+mx; };
-  const lines=lv.map((n,l)=>{ const ps=splitSizes(n,lvP()), q=ps.reduce((s,x)=>s+Math.min(x,+c.lvQual||2),0); let size=1; while(size<q) size*=2;
-    return `Poule${lvP()>1?'s':''} <b>${lvName(l)}</b> : ${n} ${w}s${lvP()>1?' en '+lvP()+' poules de '+rng(ps):''} → tableau de ${q}${q>=2?' (départ en '+KO_NAMES(size/2).toLowerCase()+')':''}`; });
+  const lines=lv.map((n,l)=>{ const ps=splitSizes(n,lvP()), q=ps.reduce((s,x)=>s+Math.min(x,lvQ()),0); let size=1; while(size<q) size*=2;
+    return `Poule${lvP()>1?'s':''} <b>${lvName(l)}</b> : ${n} ${w}s${lvP()>1?' en '+lvP()+' poules de '+rng(ps):''} → tableau de ${q}${q>=2?' (départ en '+KO_NAMES(size/2).toLowerCase()+(size>q?', '+(size-q)+' exempt'+(size-q>1?'s':'')+' au 1er tour':'')+')':''}`; });
   return `<div class="hint" style="font-size:13px;line-height:1.6;margin-top:12px"><b>${nT} ${w}s</b> → brassage en ${brN()} poules de ${rng(b)}, puis :<br>${lines.join('<br>')}<br><small>Les poules par niveau sont proposées à la fin du brassage (classement général : les 1ers de chaque poule, puis les 2es…). Vous validez avant leur création.</small></div>`;
 }
 function poolsSummary(){
@@ -1948,12 +1950,12 @@ function poolsSummary(){
   const mn=Math.min(...sizes), mx=Math.max(...sizes);
   let t=`<b>${W(nT)}</b> → ${p} poule${p>1?'s':''} de ${mn===mx?mn:mn+' à '+mx} ${w}s`;
   if(c.format==='poolsko'){
-    const q=sizes.reduce((s,n)=>s+Math.min(n,c.qualifiers),0);
+    const q=sizes.reduce((s,n)=>s+Math.min(n,pQ()),0);
     let size=1; while(size<q) size*=2;
     const byes=size-q;
-    t+=`<br>Phase finale : <b>${W(q)}</b> qualifiée${q>1?'s':''}${simple?'':''} (${c.qualifiers} par poule)`;
+    t+=`<br>Phase finale : <b>${W(q)}</b> qualifiée${q>1?'s':''}${simple?'':''} (${c.allQual?'tout le monde':c.qualifiers+' par poule'})`;
     if(q>=2) t+=`, départ en <b>${KO_NAMES(size/2).toLowerCase()}</b>${byes?` · ${byes} exempt${byes>1?'s':''} au 1er tour (les mieux classés)`:''}`;
-    if(mn<=c.qualifiers) t+=`<br><span style="color:#c0392b">⚠ Certaines poules n’ont pas plus ${simple?'de joueurs':'d’équipes'} que de qualifiés : tout le monde s’y qualifie. Réduisez le nombre de poules ou de qualifiés.</span>`;
+    if(!c.allQual && mn<=c.qualifiers) t+=`<br><span style="color:#c0392b">⚠ Certaines poules n’ont pas plus ${simple?'de joueurs':'d’équipes'} que de qualifiés : tout le monde s’y qualifie. Réduisez le nombre de poules ou de qualifiés.</span>`;
   }
   if(simple) t=t.replace('qualifiée','qualifié');
   return `<div class="hint" style="font-size:13px;line-height:1.5">${t}</div>`;
@@ -1981,14 +1983,14 @@ function vConfig(){
     </div>
     ${['pools','poolsko'].includes(c.format)?`<div class="grid g3" style="margin-top:16px">
       <label class="f">Nombre de poules<input type="number" min="1" max="16" value="${c.pools}" onchange="setC('pools',this.value)"></label>
-      ${c.format==='poolsko'?`<label class="f">${c.discipline==='simple'?'Joueurs qualifiés par poule':'Équipes qualifiées par poule'}<input type="number" min="1" max="8" value="${c.qualifiers}" onchange="setC('qualifiers',this.value)"></label>`:''}
+      ${c.format==='poolsko'?`<div><label class="f">${c.discipline==='simple'?'Joueurs qualifiés par poule':'Équipes qualifiées par poule'}<input type="number" min="1" max="8" value="${c.qualifiers}" onchange="setC('qualifiers',this.value)" ${c.allQual?'disabled':''}></label><label class="chk" style="margin-top:6px!important;font-size:13px;color:var(--ink)"><input type="checkbox" ${c.allQual?'checked':''} onchange="setC('allQual',this.checked)"> Tous qualifiés</label></div>`:''}
       ${poolsSummary()}
     </div>`:''}
     ${isBR()?`<div class="grid g4" style="margin-top:16px">
       <label class="f">Poules de brassage<input type="number" min="1" max="16" value="${brN()}" onchange="setC('brPools',this.value)"></label>
       <label class="f">Niveaux ensuite<select onchange="setC('levels',this.value)">${[2,3,4].map(n=>`<option value="${n}" ${lvN()===n?'selected':''}>${n} niveaux (${LV_NAMES(n).join(', ')})</option>`).join('')}</select></label>
       <label class="f">Poules par niveau<input type="number" min="1" max="8" value="${lvP()}" onchange="setC('lvPools',this.value)"></label>
-      <label class="f">Qualifiés par poule (tableau)<input type="number" min="1" max="8" value="${+c.lvQual||2}" onchange="setC('lvQual',this.value)"></label>
+      <div><label class="f">Qualifiés par poule (tableau)<input type="number" min="1" max="8" value="${+c.lvQual||2}" onchange="setC('lvQual',this.value)" ${c.lvAll?'disabled':''}></label><label class="chk" style="margin-top:6px!important;font-size:13px;color:var(--ink)"><input type="checkbox" ${c.lvAll?'checked':''} onchange="setC('lvAll',this.checked)"> Tous qualifiés</label></div>
     </div>${brSummary()}`:''}
     ${hasKO()?`<label class="row" style="margin-top:14px;font-size:14px"><input type="checkbox" ${c.thirdPlace?'checked':''} onchange="setC('thirdPlace',this.checked)"> Jouer un match pour la 3e place</label>`:''}
   </div>
