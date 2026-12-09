@@ -556,6 +556,23 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .courts.mini .crt .pl{font-size:calc(1.05*var(--u))}
 .courts.mini .crt .pl .s i{min-width:calc(1.5*var(--u));padding:0 calc(.2*var(--u))}
 .scr-b.free{display:block;position:relative}
+.lin{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(3*var(--u));background:radial-gradient(1200px 700px at 50% 40%,rgba(61,84,245,.55),transparent 70%),#080a16;color:#fff;animation:linIn .5s ease-out}
+.lin.li-result{background:radial-gradient(1200px 700px at 50% 40%,rgba(242,140,0,.45),transparent 70%),#0e0a06}
+.lin.li-call{background:radial-gradient(1200px 700px at 50% 40%,rgba(221,251,84,.28),transparent 70%),#0a0e08}
+@keyframes linIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.li-in{display:flex;flex-direction:column;align-items:center;gap:calc(1.4*var(--u));max-width:92%}
+.li-k{font-size:calc(2.6*var(--u));font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#DDFB54}
+.li-result .li-k{color:#ffb347}
+.li-c{font-size:calc(9*var(--u));font-weight:900;line-height:1;color:#fff}
+.li-call .li-c{color:#DDFB54}
+.li-ph{font-size:calc(2*var(--u));color:#c9cde0;font-weight:700}
+.li-m{display:flex;flex-direction:column;align-items:center;gap:calc(.6*var(--u))}.li-m b{font-size:calc(5.4*var(--u));font-weight:900;line-height:1.05}.li-m span{font-size:calc(1.8*var(--u));color:#aab;text-transform:uppercase;letter-spacing:.2em}
+.li-p{font-size:calc(2.4*var(--u));color:#dfe3ef;font-weight:700}
+.li-w{font-size:calc(7*var(--u));font-weight:900;line-height:1.05;color:#ffb347}
+.li-s{display:flex;gap:calc(2*var(--u));font-size:calc(5*var(--u));font-weight:900;font-variant-numeric:tabular-nums}.li-s i{font-style:normal;color:#888;margin:0 calc(.3*var(--u))}
+.li-l{font-size:calc(2.6*var(--u));color:#c9cde0;font-weight:700}
+.li-n{position:absolute;right:calc(2*var(--u));bottom:calc(2.2*var(--u));font-size:calc(1.4*var(--u));color:#aab;font-weight:700}
+.li-bar{position:absolute;left:0;right:0;bottom:0;height:calc(.5*var(--u));background:rgba(255,255,255,.1)}.li-bar i{display:block;height:100%;width:0;background:#DDFB54}
 .scr-b.fins{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:calc(1.6*var(--u))}
 .fn{display:flex;flex-direction:column;justify-content:center;gap:calc(1.2*var(--u));background:rgba(12,12,12,.88);border:2px solid rgba(255,255,255,.12);border-radius:calc(1.4*var(--u));padding:calc(2.2*var(--u)) calc(2.6*var(--u));min-height:0;overflow:hidden}
 .fn.live{border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
@@ -1244,10 +1261,16 @@ function schedule(list, startMin){
       if(slot[id]==null || slot[id]>=cur) ok=false;
     };
     depsOf(m).forEach(visit);
+    // les finales se jouent après toutes les « petites finales » (matchs pour la 3e place)
+    if(ok && m.phase==='ko' && m.size===1 && !m.third && thirds.some(x=>slot[x.id]==null || slot[x.id]>=cur)) ok=false;
     return ok;
   };
+  const thirds = list.filter(m=>m.phase==='ko' && m.third);
   const keys = m => [resolve(m.sa), resolve(m.sb)].filter(x=>x && x!=='BYE');
-  const pending = [...list];
+  // tableaux : tour par tour pour tous les niveaux, puis les 3e places, puis les finales
+  // (niveau le plus bas d'abord, la finale du niveau le plus haut en dernier)
+  const koKey = m => m.phase!=='ko' ? 0 : m.third ? 1e6-(m.level||0) : m.size===1 ? 2e6-(m.level||0) : 1e5-(m.size||0)*100+(m.level||0);
+  const pending = [...list].sort((a,b)=>koKey(a)-koKey(b));
   const last = {};
   // Équilibre entre poules : à chaque créneau, on donne les terrains tour à tour à la poule
   // la moins avancée (proportionnellement à son nombre de matchs), pour que toutes les poules
@@ -1962,6 +1985,10 @@ function vScreen(){
       <p class="sub" style="margin:6px 0 0">Quand une finale ou un match pour la 3e place commence, l’écran entier lui est consacré, moitié-moitié s’il y en a deux en même temps. Il revient tout seul à l’affichage normal ensuite.</p></div>
       <label class="sw"><input type="checkbox" ${SC().finalsAuto!==false?'checked':''} onchange="SC().finalsAuto=this.checked;save();render()"><span></span></label></div>
     <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" onclick="screenPick('finals',true)">🏆 Afficher les finales maintenant</button>${SC().lock==='finals'?'<button class="btn ghost sm" onclick="screenPick(null,true)">↩ Revenir à l’affichage normal</button>':''}</div></div>`:''}
+  <div class="card" style="margin-bottom:16px"><div class="row between"><div><h2 style="margin:0">📢 Infos en direct · ${esc(curScreen().name)}</h2>
+      <p class="sub" style="margin:6px 0 0">Chaque événement prend tout l’écran : 1 minute, ou au moins 15 secondes si d’autres infos arrivent entre-temps (elles s’enchaînent). Puis l’écran revient à l’affichage normal.</p></div>
+      <label class="sw"><input type="checkbox" ${SC().live?.on?'checked':''} onchange="setLive('on',this.checked)"><span></span></label></div>
+    <div class="row" style="gap:18px;flex-wrap:wrap;margin-top:10px">${[['launch','Match lancé'],['result','Résultat'],['call','Appel « présentez-vous »']].map(([k,l])=>`<label class="row" style="gap:6px;font-size:14px"><input type="checkbox" style="width:auto" ${SC().live?.[k]!==false?'checked':''} onchange="setLive('${k}',this.checked)">${l}</label>`).join('')}</div></div>
   <div class="card" style="margin-bottom:16px"><div class="row between"><h2 style="margin:0">🔊 Annonces vocales · ${esc(curScreen().name)}</h2>
       <label class="sw"><input type="checkbox" ${SC().voice?.on?'checked':''} onchange="setVoice('on',this.checked)"><span></span></label></div>
     <p class="sub" style="margin:8px 0 10px">La voix sort de l’appareil qui affiche cet écran public (branchez-le aux haut-parleurs de la salle). Sur cet appareil, touchez une fois le bouton vert « Activer les annonces » qui apparaît.</p>
@@ -2891,7 +2918,7 @@ function screenHTML(){
       <div class="clock" id="clk">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div></div>
     ${finalsOn() && !edLayout ? finalsHTML() : `<div class="scr-b free">${widgets().map(widget).join('')}</div>`}
     <div class="scr-f">${screensList().length>1?`<span class="sname">📺 ${esc(curScreen().name)}</span>`:''}<span><b>${done}</b> / ${all.length} matchs joués</span><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div><span>Fin prévue <b>${all.length?hm(estimate().end):'-'}</b>${delayTxt()?` <span class="late">retard ≈ ${delayTxt()}</span>`:''}</span></div>
-    ${SCREEN && celebrating() ? celebrationHTML() : ''}
+    ${SCREEN && celebrating() ? celebrationHTML() : liHTML()}
   </div>`;
 }
 /* Finales (et matchs pour la 3e place) : en cours d'abord, sinon celles qui vont commencer */
@@ -2923,6 +2950,7 @@ function finalsHTML(){
   return `<div class="scr-b fins" style="--cols:${cols};--rows:${Math.ceil(n/cols)}">${list.map(card).join('')}</div>`;
 }
 function screenTick(){
+  liTick();
   if(celebrating()) return clockTick();   // pas de défilement pendant la cérémonie
   const pages=screenPages(); const el=document.getElementById('pb');
   const p=(Date.now()-rotT0)/rotMs();
@@ -3486,7 +3514,9 @@ function voiceCheck(){
   if(!SCREEN || !S || S.ghost) return;
   const v=voiceCfg(), all=playable(), cur={};
   all.forEach(m=>cur[m.id]=m.status+(m.wo?'w':''));
-  const talk=t=>{ if(v.on && VO.unlocked) say(t); };
+  const li=SC().live||{}, liOn=!!li.on;
+  // chaque événement : annoncé à la voix (si réglé) et/ou affiché en plein écran (infos en direct)
+  const talk=(kind,t,data)=>{ if(v.on && VO.unlocked && v[kind]!==false) say(t); if(liOn && data && li[kind]!==false) liPush({k:kind, ...data}); };
   /* Appel « présentez-vous » : seulement quand
      - le terrain est libre,
      - on est à moins de N minutes (5 par défaut) du coup d'envoi prévu (retard compris),
@@ -3499,37 +3529,62 @@ function voiceCheck(){
   const busy=t=>all.some(x=>x.status==='live' && [resolve(x.sa),resolve(x.sb)].includes(t));
   const callable=({n,a,b})=> !busy(a) && !busy(b) && nm >= eta(n)-lead && [a,b].every(t=>nowMs-lastEndMs(t) >= REST*60000);
   const callFree=silent=>{
-    if(v.call===false && !silent) return;
+    if(!silent && v.call===false && !(liOn && li.call!==false)) return;
     for(let c=1;c<=(+S.config.courts||1);c++){
       if(all.some(m=>m.court===c && m.status==='live')) continue;
       const x=nextOn(c); if(!x || VO.called[x.n.id]) continue;
       if(!silent && !callable(x)) continue;
       if(silent && !callable(x)) continue;      // au démarrage : on ne marque que ce qui est déjà appelable
       VO.called[x.n.id]=1;
-      if(!silent) talk(`Appel. ${teamName(x.a)} et ${teamName(x.b)}, présentez-vous au terrain ${c}.`);
+      if(!silent) talk('call', `Appel. ${teamName(x.a)} et ${teamName(x.b)}, présentez-vous au terrain ${c}.`, {mid:x.n.id, court:c, A:teamName(x.a), B:teamName(x.b), ph:phaseTxt(x.n)});
     }
   };
   const sayNext=c=>{
-    if(v.next===false) return;
+    if(!(v.on && v.next!==false)) return;
     const x=nextOn(c); if(!x || VO.called[x.n.id] || VO.nexted[x.n.id] || callable(x)) return;
     VO.nexted[x.n.id]=1;
     const inMin=Math.max(0, Math.round(eta(x.n)-nm));
-    talk(`Prochain match sur le terrain ${c} : ${teamName(x.a)} contre ${teamName(x.b)}${inMin>=2?', dans environ '+inMin+' minutes':''}.`);
+    talk('next', `Prochain match sur le terrain ${c} : ${teamName(x.a)} contre ${teamName(x.b)}${inMin>=2?', dans environ '+inMin+' minutes':''}.`);
   };
   if(!VO.prev || VO.tid!==S.id){ VO.prev=cur; VO.tid=S.id; VO.called={}; VO.nexted={}; all.forEach(m=>{ if(m.status!=='todo') VO.called[m.id]=1; }); callFree(true); return; }
   for(const m of all){
     const was=VO.prev[m.id], now=cur[m.id]; if(!was || was===now) continue;
     const A=teamName(resolve(m.sa)), B=teamName(resolve(m.sb));
-    if(now==='live' && was==='todo' && v.launch!==false){ VO.called[m.id]=1; talk(`Match ${num(m.id)}. ${phaseSay(m)}. ${A} contre ${B}. Terrain ${m.court}.`); }
-    if(now==='done' && !was.startsWith('done') && v.result!==false){
-      const r=result(m); if(r.winner){ const W=r.winner==='a'?A:B, sets=m.scores.filter(x=>x[0]!==''&&x[1]!=='').map(x=>r.winner==='a'?`${x[0]} à ${x[1]}`:`${x[1]} à ${x[0]}`).join(', ');
-        talk(`Victoire ${deNom(W)}, ${sets}.`); }
+    if(now==='live' && was==='todo'){ VO.called[m.id]=1; talk('launch', `Match ${num(m.id)}. ${phaseSay(m)}. ${A} contre ${B}. Terrain ${m.court}.`, {mid:m.id, court:m.court, A, B, ph:phaseTxt(m)}); }
+    if(now==='done' && !was.startsWith('done')){
+      const r=result(m); if(r.winner){ const W=r.winner==='a'?A:B, L=r.winner==='a'?B:A, sets=m.scores.filter(x=>x[0]!==''&&x[1]!=='').map(x=>r.winner==='a'?`${x[0]} à ${x[1]}`:`${x[1]} à ${x[0]}`).join(', ');
+        talk('result', `Victoire ${deNom(W)}, ${sets}.`, {mid:m.id, court:m.court, W, L, ph:phaseTxt(m), wo:!!m.wo, sets:m.scores.filter(x=>x[0]!==''&&x[1]!=='').map(x=>r.winner==='a'?[x[0],x[1]]:[x[1],x[0]])}); }
       if(m.court) sayNext(m.court);
     }
   }
   VO.prev=cur;
   callFree(false);
 }
+const phaseTxt = m => m.phase==='pool' ? (poolCount()>1 ? poolLabel(m.pool) : '') : koLabel(m);
+const LI={q:[], cur:null, t0:0};
+const LI_MIN=15000, LI_MAX=60000;
+function liPush(e){
+  if(LI.q.some(x=>x.k===e.k && x.mid===e.mid) || (LI.cur && LI.cur.k===e.k && LI.cur.mid===e.mid)) return;
+  LI.q.push(e); liTick(true);
+}
+function liTick(force){
+  if(!SCREEN) return;
+  const el=Date.now()-LI.t0; let ch=false;
+  if(LI.cur && ((LI.q.length && el>=LI_MIN) || el>=LI_MAX)){ LI.cur=null; ch=true; }
+  if(!LI.cur && LI.q.length){ LI.cur=LI.q.shift(); LI.t0=Date.now(); ch=true; }
+  if(ch){ const o=document.getElementById('lin'); if(o) o.outerHTML=liHTML(); else if(LI.cur) document.querySelector('.scr')?.insertAdjacentHTML('beforeend', liHTML()); }
+  const b=document.getElementById('linbar'); if(b && LI.cur){ const d=LI.q.length?LI_MIN:LI_MAX; b.style.width=Math.min(100,(Date.now()-LI.t0)/d*100)+'%'; }
+}
+function liHTML(){
+  const e=LI.cur; if(!SCREEN || !e || !(SC().live||{}).on) return '<div id="lin" hidden></div>';
+  const ph=e.ph?`<div class="li-ph">${esc(e.ph)}</div>`:'';
+  let body='';
+  if(e.k==='launch') body=`<div class="li-k">▶ Match lancé</div><div class="li-c">Terrain ${e.court}</div>${ph}<div class="li-m"><b>${esc(e.A)}</b><span>contre</span><b>${esc(e.B)}</b></div>`;
+  if(e.k==='result') body=`<div class="li-k">🏆 Résultat${e.court?' · terrain '+e.court:''}</div>${ph}<div class="li-w">${esc(e.W)}</div><div class="li-s">${e.wo?'gagne par forfait':(e.sets||[]).map(x=>`<span>${x[0]}<i>-</i>${x[1]}</span>`).join('')}</div><div class="li-l">contre ${esc(e.L)}</div>`;
+  if(e.k==='call') body=`<div class="li-k">📣 Appel</div><div class="li-m"><b>${esc(e.A)}</b><span>et</span><b>${esc(e.B)}</b></div><div class="li-p">présentez-vous au</div><div class="li-c">Terrain ${e.court}</div>${ph}`;
+  return `<div id="lin" class="lin li-${e.k}"><div class="li-in">${body}</div><div class="li-n">${LI.q.length?'+'+LI.q.length+' info'+(LI.q.length>1?'s':'')+' à suivre':''}</div><div class="li-bar"><i id="linbar"></i></div></div>`;
+}
+function setLive(k,val){ const c=SC(); c.live={...(c.live||{}), [k]:val}; save(); render(); }
 function setVoice(k,val){ const c=SC(); c.voice={...(c.voice||{}), [k]:val}; save(); render(); }
 function voiceTest(){
   if(!('speechSynthesis' in window)) return toast('Ce navigateur ne sait pas parler');
