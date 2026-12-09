@@ -2113,7 +2113,7 @@ function vScreen(){
     <p style="font-size:13px;color:var(--mut);margin:10px 0 0">Chaque fenêtre a un menu pour changer ce qu’elle affiche et un ✕ pour la retirer. Cliquez sur une fenêtre pour la passer devant les autres.</p>
   </div>
   <div class="card"><div class="row between"><div><h2 style="margin:0 0 4px">🏆 Cérémonie de fin</h2><p style="margin:0;font-size:13px;color:var(--mut)">Vainqueur en grand, coupe, confettis et podium sur l’écran public.${celebrating()?' <b style="color:var(--ok)">Affichée en ce moment sur cet écran.</b>':(podium()?'':' Le vainqueur n’est pas encore connu.')}</p></div>
-    <div class="seg">${[['auto','Automatique à la fin'],['now','Afficher maintenant'],['off','Ne pas afficher']].map(([k,l])=>`<button class="${(cfg.celebrate||'auto')===k?'on':''}" onclick="setCele('${k}')">${l}</button>`).join('')}</div></div></div>
+    <div class="seg">${[['auto','Automatique à la fin'],['now','Afficher maintenant'],['off','Ne pas afficher']].map(([k,l])=>`<button class="${(cfg.celebrate||'auto')===k?'on':''}" onclick="setCele('${k}')">${l}</button>`).join('')}</div></div>${isBR()?`<div class="row" style="margin-top:12px;gap:10px;flex-wrap:wrap;font-size:14px"><b>Les ${lvN()} podiums (un par niveau)</b><div class="seg">${[['auto','Auto ('+(screensList().length<2?'1 écran : côte à côte':screensList().length+' écrans : un par écran')+')'],['split','Côte à côte'],['alt','Un à la fois (15 s)']].map(([k,l])=>`<button class="${(cfg.celePods||'auto')===k?'on':''}" onclick="setScr('celePods','${k}')">${l}</button>`).join('')}</div></div>`:''}</div>
   <div class="card" ${hasRot?'':'style="opacity:.5"'}>${hasRot?'':'<p class="hint" style="margin-top:0">Aucune fenêtre « Défilement automatique » à l’écran : ajoutez-en une pour utiliser ces réglages.</p>'}
     <div class="row between" style="margin-bottom:12px"><h2 style="margin:0">Fenêtre « Défilement automatique »</h2>
       ${lock ? `<div class="row"><span class="tag" style="background:var(--or);color:#fff">🔒 Bloqué sur : ${esc(lockName)}</span><button class="btn p sm" onclick="screenPick(null,true)">🔄 Reprendre la rotation</button></div>`
@@ -2827,7 +2827,8 @@ function podiums(){
 }
 /* plusieurs écrans : chacun montre un podium, et ils s'échangent toutes les 15 s */
 function celeIdx(n){
-  const L=screensList(); if(L.length<2 || n<2) return -1;
+  const L=screensList(), mode=SC().celePods||'auto';
+  if(n<2 || mode==='split' || (mode==='auto' && L.length<2)) return -1;
   const i=Math.max(0,L.findIndex(x=>x.id===curScreen().id));
   return (i + Math.floor(Date.now()/15000)) % n;
 }
