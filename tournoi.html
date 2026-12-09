@@ -559,8 +559,9 @@ body.screen::before{content:"";position:fixed;inset:0;background:linear-gradient
 .lin{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(3*var(--u));background:radial-gradient(1200px 700px at 50% 40%,rgba(61,84,245,.55),transparent 70%),#080a16;color:#fff;animation:linIn .5s ease-out}
 .lin.li-result{background:radial-gradient(1200px 700px at 50% 40%,rgba(242,140,0,.45),transparent 70%),#0e0a06}
 .lin.li-call{background:radial-gradient(1200px 700px at 50% 40%,rgba(221,251,84,.28),transparent 70%),#0a0e08}
+@keyframes liSwap{from{opacity:0;transform:translateY(calc(1.5*var(--u)))}}
 @keyframes linIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
-.li-in{display:flex;flex-direction:column;align-items:center;gap:calc(1.4*var(--u));max-width:92%}
+.li-in{animation:liSwap .45s ease-out;display:flex;flex-direction:column;align-items:center;gap:calc(1.4*var(--u));max-width:92%}
 .li-k{font-size:calc(2.6*var(--u));font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#DDFB54}
 .li-result .li-k{color:#ffb347}
 .li-c{font-size:calc(9*var(--u));font-weight:900;line-height:1;color:#fff}
@@ -2938,7 +2939,7 @@ function screenHTML(){
       <div class="clock" id="clk">${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div></div>
     ${SCREEN && finalsOn() ? finalsHTML() : `<div class="scr-b free">${widgets().map(widget).join('')}</div>`}
     <div class="scr-f">${screensList().length>1?`<span class="sname">📺 ${esc(curScreen().name)}</span>`:''}<span><b>${done}</b> / ${all.length} matchs joués</span><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div><span>Fin prévue <b>${all.length?hm(estimate().end):'-'}</b>${delayTxt()?` <span class="late">retard ≈ ${delayTxt()}</span>`:''}</span></div>
-    ${SCREEN && celebrating() ? celebrationHTML() : liHTML()}
+    ${SCREEN && celebrating() ? celebrationHTML() : ''}
   </div>`;
 }
 /* Finales (et matchs pour la 3e place) : en cours d'abord, sinon celles qui vont commencer */
@@ -3590,9 +3591,13 @@ function liPush(e){
 function liTick(force){
   if(!SCREEN) return;
   const el=Date.now()-LI.t0; let ch=false;
+  if(LI.cur && !(SC().live||{}).on){ LI.cur=null; LI.q=[]; ch=true; }
   if(LI.cur && ((LI.q.length && el>=LI_MIN) || el>=LI_MAX)){ LI.cur=null; ch=true; }
   if(!LI.cur && LI.q.length){ LI.cur=LI.q.shift(); LI.t0=Date.now(); ch=true; }
-  if(ch){ const o=document.getElementById('lin'); if(o) o.outerHTML=liHTML(); else if(LI.cur) document.querySelector('.scr')?.insertAdjacentHTML('beforeend', liHTML()); }
+  if(ch){ const o=document.getElementById('lin');
+    // une info en remplace une autre : on ne change que le contenu, le fond reste (pas de saut)
+    if(o && !o.hidden && LI.cur){ const t=document.createElement('div'); t.innerHTML=liHTML(); o.className=t.firstChild.className; o.innerHTML=t.firstChild.innerHTML; }
+    else if(o) o.outerHTML=liHTML(); else if(LI.cur) document.body.insertAdjacentHTML('beforeend', liHTML()); }
   const b=document.getElementById('linbar'); if(b && LI.cur){ const d=LI.q.length?LI_MIN:LI_MAX; b.style.width=Math.min(100,(Date.now()-LI.t0)/d*100)+'%'; }
 }
 function liHTML(){
