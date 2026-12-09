@@ -209,6 +209,16 @@ body.kiosk{background:var(--mp-light)}
 @media(max-width:600px){.k-teams{grid-template-columns:60px 1fr 1fr}.k-cnt button{width:44px;height:44px;font-size:22px}.k-score .k-cnt input{width:56px!important;font-size:24px!important;height:44px}.k-tabs button{padding:10px 12px;font-size:14px}}
 /* bouton d'activation des annonces vocales (écran public) */
 .v-unlock{position:fixed;left:16px;bottom:16px;z-index:300;padding:14px 22px;border:0;border-radius:30px;background:#DDFB54;color:#11172B;font:800 16px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+/* brassage : proposition des poules par niveau, créneaux horaires */
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.lvpool{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.lvpool h4{margin:0 0 8px;font-size:14px}
+.lvt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-top:1px solid var(--line)}
+.lvt span{min-width:0}.lvt b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvt small{color:var(--mut);font-size:12px}
+.winrow{display:grid;grid-template-columns:170px auto auto 1fr;gap:10px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.winrow label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}.winrow input{width:auto}
+.wok{color:var(--ok);font-weight:700;font-size:14px}.wko{color:#c0392b;font-weight:700;font-size:14px}
+@media(max-width:800px){.winrow{grid-template-columns:1fr 1fr}.winrow b,.winrow .winst{grid-column:1/-1}}
 .mp-brand{margin-top:12px;padding:12px 6px 0;border-top:1px solid #2a2a2a;font-size:11px;opacity:.85}
 main{padding:30px 38px 80px;max-width:1250px;width:100%}
 h1{font-size:28px;margin:0 0 4px}
@@ -772,10 +782,20 @@ const T = id => S.teams.find(t=>t.id===id);
 const M = id => S.matches.find(m=>m.id===id);
 const teamLevel = t => t ? t.players.reduce((s,id)=>s+(+(P(id)?.level)||0),0) : 0;
 const teamName = id => { const t = T(id); if(!t) return '?'; return t.name || t.players.map(i=>P(i)?.name).filter(Boolean).join(' / ') || 'Équipe sans nom'; };
-const usesPools = () => ['rr','pools','poolsko'].includes(S.config.format);
-const hasKO = () => ['ko','poolsko'].includes(S.config.format);
-const poolCount = () => S.config.format==='rr' ? 1 : (S.config.format==='ko' ? 0 : Math.max(1, +S.config.pools||1));
-const poolLabel = i => S.config.format==='rr' ? 'Tous contre tous' : 'Poule '+POOLN(i);
+const isBR = () => S.config.format==='brassage';            // brassage + poules par niveau + tableau par niveau
+const usesPools = () => ['rr','pools','poolsko','brassage'].includes(S.config.format);
+const hasKO = () => ['ko','poolsko','brassage'].includes(S.config.format);
+const brN = () => Math.max(1, +S.config.brPools||1);          // poules de brassage
+const lvN = () => Math.min(4, Math.max(2, +S.config.levels||2)); // niveaux
+const lvP = () => Math.max(1, +S.config.lvPools||1);          // poules par niveau
+const poolCount = () => S.config.format==='rr' ? 1 : S.config.format==='ko' ? 0 : isBR() ? brN()+(S.stage2 ? lvN()*lvP() : 0) : Math.max(1, +S.config.pools||1);
+const LV_NAMES = n => n===2 ? ['Haute','Basse'] : n===3 ? ['Haute','Moyenne','Basse'] : ['Niveau 1','Niveau 2','Niveau 3','Niveau 4'];
+const lvName = L => LV_NAMES(lvN())[L] || ('Niveau '+(L+1));
+const poolLevel = i => isBR() && i>=brN() ? Math.floor((i-brN())/lvP()) : null;
+const poolLabel = i => S.config.format==='rr' ? 'Tous contre tous' : !isBR() ? 'Poule '+POOLN(i) : i<brN() ? 'Brassage '+POOLN(i) : 'Poule '+lvName(poolLevel(i))+(lvP()>1?' '+POOLN((i-brN())%lvP()):'');
+const shortPool = i => poolLabel(i).replace(/^Poule /,'').replace(/^Brassage /,'Brass. ');
+const koLabel = m => (isBR() && m.level!=null ? lvName(m.level)+' · ' : '') + (m.third ? '3e place' : KO_NAMES(m.size));
+const qualOf = i => S.config.format==='poolsko' ? +S.config.qualifiers : (isBR() && i>=brN() ? (+S.config.lvQual||2) : 0);
 
 /* ---------- Résultats ---------- */
 function result(m){
@@ -822,7 +842,8 @@ function loserOf(m){
 const poolMatches = i => S.matches.filter(m=>m.phase==='pool' && m.pool===i);
 const poolDone = i => { const l = poolMatches(i); return l.length>0 && l.every(m=>m.status==='done'); };
 function standings(i){
-  const teams = S.teams.filter(t=>t.pool===i);
+  const ids=new Set(); poolMatches(i).forEach(m=>{ ids.add(m.sa.id); ids.add(m.sb.id); });
+  const teams = ids.size ? S.teams.filter(t=>ids.has(t.id)) : S.teams.filter(t=>t.pool===i);
   const row = {}; teams.forEach(t=>row[t.id]={id:t.id,j:0,v:0,d:0,sp:0,sc:0,pp:0,pc:0,pts:0});
   poolMatches(i).filter(m=>m.status==='done').forEach(m=>{
     const r = result(m), A=row[m.sa.id], B=row[m.sb.id]; if(!A||!B) return;
@@ -868,6 +889,7 @@ function makeTeams(mode){
   save(); render();
 }
 function assignPools(mode, silent){
+  if(isBR() && S.stage2){ if(!silent) toast('Les poules par niveau sont déjà créées'); return; }
   const n = poolCount(); if(!n) return;
   if(!silent && !confirmRegen()) return;
   let list = mode==='random' ? shuffle(S.teams) : [...S.teams].sort((a,b)=>teamLevel(b)-teamLevel(a));
@@ -894,7 +916,8 @@ function generate(){
   if(S.teams.length<2) return toast('Il faut au moins 2 équipes');
   if(S.matches.some(m=>m.status!=='todo') && !confirm('Des matchs ont déjà des scores. Tout régénérer effacera les résultats. Continuer ?')) return;
   S.matches=[];
-  const mk = (o) => { const m = {id:uid(), status:'todo', scores:[], court:null, time:null, ...o}; S.matches.push(m); return m; };
+  if(isBR()){ S.teams.forEach(t=>{ if(t.brPool!=null){ t.pool=t.brPool; delete t.brPool; } }); S.stage2=false; delete S.lvDraft; }
+  const mk = (o) => { const m = {id:uid(), status:'todo', scores:[], court:null, time:null, ...(isBR()&&o.phase==='pool'?{stage:1}:{}), ...o}; S.matches.push(m); return m; };
   if(usesPools()){
     const n = poolCount();
     if(S.teams.some(t=>t.pool==null || t.pool>=n)) assignPools('snake', true);
@@ -906,7 +929,7 @@ function generate(){
       for(let j=0;j<maxJ;j++) per.forEach((rounds,i)=>{ const g=(rounds[r]||[])[j]; if(g) mk({phase:'pool',pool:i,round:r+1,sa:{type:'team',id:g[0]},sb:{type:'team',id:g[1]}}); });
     }
   }
-  if(hasKO()){
+  if(hasKO() && !isBR()){
     let seeds;
     if(c.format==='ko') seeds = [...S.teams].sort((a,b)=>teamLevel(b)-teamLevel(a)).map(t=>({type:'team',id:t.id}));
     else {
@@ -932,9 +955,184 @@ function generate(){
     }
   }
   S.generated = true;
-  schedule(S.matches.filter(m=>!m.bye), toMin(c.start));
+  // planification : chaque phase démarre à son créneau (s'il est indiqué), la phase finale après les poules
+  const poolL=S.matches.filter(m=>!m.bye && m.phase==='pool'), koL=S.matches.filter(m=>!m.bye && m.phase==='ko');
+  const s1=winMin('s1') ?? toMin(c.start);
+  if(poolL.length) schedule(poolL, s1);
+  if(koL.length) schedule(koL, poolL.length ? Math.max(winMin('ko') ?? 0, lastEnd(poolL)) : (winMin('ko') ?? s1));
   S.view='matches'; save(); render();
   toast(S.matches.filter(m=>!m.bye).length+' matchs générés et planifiés');
+}
+
+/* ===================== BRASSAGE + POULES PAR NIVEAU =====================
+   Format « brassage » : poules de brassage (pools 0…brN-1), puis, quand le brassage est fini et que
+   l'organisateur valide la proposition, des poules par niveau (Haute / Basse…, pools brN…) et un
+   tableau final par niveau (matchs « ko » avec m.level). Les équipes gardent leur poule de brassage
+   dans t.brPool. */
+function brassageLeft(){ return S.matches.filter(m=>m.phase==='pool' && m.pool<brN() && !m.bye && m.status!=='done').length; }
+function brassageDone(){ return isBR() && S.generated && !S.stage2 && brassageLeft()===0 && S.matches.some(m=>m.phase==='pool'); }
+/* proposition : classement général du brassage (les 1ers de chaque poule départagés entre eux,
+   puis les 2es…), découpé en niveaux, puis réparti en « serpent » dans les poules de chaque niveau */
+function brassageOrder(){
+  const st=[...Array(brN())].map((_,i)=>standings(i));
+  const avg=(r,a,b)=>((r[a]-(b?r[b]:0))/Math.max(1,r.j));
+  const cmp=(x,y)=> (x.out?1:0)-(y.out?1:0) || avg(y,'pts')-avg(x,'pts') || avg(y,'v')-avg(x,'v') || avg(y,'sp','sc')-avg(x,'sp','sc') || avg(y,'pp','pc')-avg(x,'pp','pc');
+  const maxR=Math.max(0,...st.map(x=>x.length)), order=[];
+  for(let r=0;r<maxR;r++) order.push(...st.map((x,i)=>x[r]&&{...x[r], bp:i, br:r+1}).filter(Boolean).sort(cmp));
+  return order;
+}
+function levelDraft(){
+  const order=brassageOrder(), N=order.length, L=lvN(), P=lvP(), draft={};
+  let k=0;
+  for(let l=0;l<L;l++){
+    const size=Math.floor(N/L)+(l<N%L?1:0), grp=order.slice(k,k+size); k+=size;
+    grp.forEach((r,j)=>{ const row=Math.floor(j/P), col=j%P; draft[r.id]=brN()+l*P+((row%2===0)?col:P-1-col); });
+  }
+  return draft;
+}
+function levelsCard(){
+  if(!isBR() || !S.generated) return '';
+  if(S.stage2){
+    const started=S.matches.some(m=>(m.stage===2||m.phase==='ko') && !m.bye && m.status!=='todo');
+    return `<div class="card soft"><div class="row between"><div><h2 style="margin:0 0 4px">🔀 Poules par niveau créées</h2><p class="sub" style="margin:0">${lvN()} niveaux · ${lvP()} poule${lvP()>1?'s':''} par niveau · un tableau final par niveau.</p></div>
+      ${started?'':'<button class="btn ghost sm" onclick="undoLevels()">↩ Annuler les poules par niveau</button>'}</div></div>`;
+  }
+  const left=brassageLeft();
+  if(left) return `<div class="card soft"><h2 style="margin:0 0 4px">🔀 Poules par niveau</h2><p class="sub" style="margin:0">Elles vous seront proposées à la fin du brassage (encore ${left} match${left>1?'s':''} de brassage à jouer).</p></div>`;
+  if(!S.lvDraft){ S.lvDraft=levelDraft(); }
+  const info={}; brassageOrder().forEach((r,k)=>info[r.id]={bp:r.bp, br:r.br, k:k+1});
+  const pools=[...Array(lvN()*lvP())].map((_,j)=>brN()+j);
+  const sel=id=>`<select onchange="S.lvDraft['${id}']=+this.value;save();render()" style="width:auto;padding:4px 6px;font-size:12px">${pools.map(p=>`<option value="${p}" ${S.lvDraft[id]===p?'selected':''}>${esc(poolLabel(p).replace('Poule ',''))}</option>`).join('')}</select>`;
+  const small=pools.filter(p=>Object.values(S.lvDraft).filter(v=>v===p).length<2);
+  return `<div class="card lvdraft"><div class="row between"><div><h2 style="margin:0 0 4px">🔀 Brassage terminé : proposition des poules par niveau</h2>
+      <p class="sub" style="margin:0">Classement général du brassage (les 1ers de chaque poule, puis les 2es…), découpé en ${lvN()} niveaux. Vous pouvez déplacer une équipe avant de valider.</p></div>
+      <div class="row"><button class="btn sm" onclick="S.lvDraft=null;save();render()">↻ Recalculer</button><button class="btn p" onclick="createLevels()" ${small.length?'disabled':''}>✓ Créer les poules et les tableaux</button></div></div>
+    ${small.length?`<p class="blk" style="margin-top:10px">Chaque poule doit avoir au moins 2 équipes : ${small.map(p=>esc(poolLabel(p))).join(', ')}.</p>`:''}
+    <div class="lvgrid">${pools.map(p=>`<div class="lvpool"><h4>${esc(poolLabel(p))}</h4>${S.teams.filter(t=>S.lvDraft[t.id]===p).sort((a,b)=>(info[a.id]?.k||99)-(info[b.id]?.k||99)).map(t=>`<div class="lvt"><span><b>${esc(teamName(t.id))}</b><small>${info[t.id]?`${esc(poolLabel(info[t.id].bp))} · ${info[t.id].br===1?'1er':info[t.id].br+'e'}`:''}</small></span>${sel(t.id)}</div>`).join('')}</div>`).join('')}</div></div>`;
+}
+/* construit un tableau à élimination à partir d'une liste de têtes de série */
+function buildKO(seeds, mk, extra){
+  if(seeds.length<2) return;
+  let size=1; while(size<seeds.length) size*=2;
+  const order=seedOrder(size); let prev=[], rnd=0;
+  for(let i=0;i<size;i+=2){
+    const A=order[i]<=seeds.length?seeds[order[i]-1]:{type:'bye'}, B=order[i+1]<=seeds.length?seeds[order[i+1]-1]:{type:'bye'};
+    prev.push(mk({phase:'ko', round:rnd, size:size/2, sa:A, sb:B, bye:A.type==='bye'||B.type==='bye', ...extra}));
+  }
+  while(prev.length>1){
+    rnd++; const next=[];
+    for(let i=0;i<prev.length;i+=2) next.push(mk({phase:'ko', round:rnd, size:prev.length/2, sa:{type:'win',match:prev[i].id}, sb:{type:'win',match:prev[i+1].id}, ...extra}));
+    if(next.length===1 && S.config.thirdPlace && prev.length===2 && !prev.some(m=>m.bye))
+      mk({phase:'ko', round:rnd, size:1, third:true, sa:{type:'lose',match:prev[0].id}, sb:{type:'lose',match:prev[1].id}, ...extra});
+    prev=next;
+  }
+}
+const lastEnd = list => list.length ? Math.max(...list.map(m=>m.time??0)) + (+S.config.duration||20) + (+S.config.pause||0) : null;
+const winMin = k => { const w=(S.config.win||{})[k]; return w&&w.a ? toMin(w.a) : null; };
+function createLevels(){
+  const d=S.lvDraft||levelDraft(), c=S.config;
+  if(!brassageDone()) return toast('Le brassage n’est pas terminé');
+  if(!confirm('Créer les poules par niveau et les tableaux finaux ?\n\nLes résultats du brassage sont conservés et restent visibles.')) return;
+  S.teams.forEach(t=>{ if(d[t.id]!=null){ t.brPool=t.pool; t.pool=d[t.id]; } });
+  S.stage2=true;
+  const mk=o=>{ const m={id:uid(), status:'todo', scores:[], court:null, time:null, ...o}; S.matches.push(m); return m; };
+  const pools=[...Array(lvN()*lvP())].map((_,j)=>brN()+j);
+  const per=pools.map(i=>roundRobin(S.teams.filter(t=>t.pool===i).map(t=>t.id)));
+  const maxR=Math.max(0,...per.map(r=>r.length)), s2=[];
+  for(let r=0;r<maxR;r++){ const maxJ=Math.max(...per.map(x=>(x[r]||[]).length));
+    for(let j=0;j<maxJ;j++) per.forEach((x,k)=>{ const g=(x[r]||[])[j]; if(g) s2.push(mk({phase:'pool', stage:2, pool:pools[k], level:poolLevel(pools[k]), round:r+1, sa:{type:'team',id:g[0]}, sb:{type:'team',id:g[1]}})); }); }
+  const ko=[];
+  for(let l=0;l<lvN();l++){
+    const lp=pools.filter(i=>poolLevel(i)===l), seeds=[], q=Math.max(1,+c.lvQual||2);
+    for(let r=1;r<=q;r++) for(const i of lp) if(S.teams.filter(t=>t.pool===i).length>=r) seeds.push({type:'pool',pool:i,rank:r});
+    const before=S.matches.length; buildKO(seeds, o=>{ const m=mk(o); return m; }, {level:l}); ko.push(...S.matches.slice(before));
+  }
+  const s1End=lastEnd(S.matches.filter(m=>m.stage===1)) ?? toMin(c.start);
+  const now = c.date===today ? Math.ceil(nowMin()/5)*5 : 0;
+  schedule(s2, Math.max(winMin('s2') ?? 0, s1End, now));
+  const koL=ko.filter(m=>!m.bye);
+  if(koL.length) schedule(koL, Math.max(winMin('ko') ?? 0, lastEnd(s2) ?? 0));
+  delete S.lvDraft; save(); render();
+  toast(`Poules par niveau créées : ${s2.length} matchs de poule et ${koL.length} matchs de tableau`);
+}
+function undoLevels(){
+  if(S.matches.some(m=>(m.stage===2||m.phase==='ko') && !m.bye && m.status!=='todo')) return toast('Des matchs des poules par niveau ont déjà commencé');
+  if(!confirm('Annuler les poules par niveau ?\nOn revient à la fin du brassage : vous pourrez modifier la répartition et recréer les poules.')) return;
+  S.matches=S.matches.filter(m=>!(m.stage===2||m.phase==='ko'));
+  S.teams.forEach(t=>{ if(t.brPool!=null){ t.pool=t.brPool; delete t.brPool; } });
+  S.stage2=false; save(); render();
+}
+
+/* ===================== CRÉNEAUX HORAIRES PAR PHASE ===================== */
+const WIN_PHASES = () => isBR() ? [['s1','Brassage'],['s2','Poules par niveau'],['ko','Tableaux finaux']] : S.config.format==='poolsko' ? [['s1','Poules'],['ko','Phase finale']] : [];
+function setWin(k,f,v){ const w=S.config.win=S.config.win||{}; w[k]={...(w[k]||{}), [f]:v}; save(); render(); }
+const splitSizes = (n,p) => [...Array(Math.max(1,p))].map((_,i)=>Math.floor(n/p)+(i<n%p?1:0)).filter(x=>x>0);
+/* nombre de créneaux pour des poules (tous contre tous), en répartissant les terrains entre les poules */
+function poolSlots(sizes, courts){
+  let id=0; const pend=[], per=sizes.map(n=>roundRobin([...Array(n)].map(()=>'t'+(id++))));
+  const maxR=Math.max(0,...per.map(r=>r.length));
+  for(let r=0;r<maxR;r++){ const maxJ=Math.max(...per.map(x=>(x[r]||[]).length)); for(let j=0;j<maxJ;j++) per.forEach((x,p)=>{ const g=(x[r]||[])[j]; if(g) pend.push({p,a:g[0],b:g[1]}); }); }
+  let slots=0, guard=0;
+  while(pend.length && guard++<1000){
+    const busy=new Set(), inSlot={}; let used=0;
+    while(used<courts){ let best=-1, bk=null;
+      for(let i=0;i<pend.length;i++){ const m=pend[i]; if(busy.has(m.a)||busy.has(m.b)) continue; const k=inSlot[m.p]||0; if(bk===null||k<bk){ best=i; bk=k; } }
+      if(best<0) break; const m=pend.splice(best,1)[0]; busy.add(m.a); busy.add(m.b); inSlot[m.p]=(inSlot[m.p]||0)+1; used++; }
+    slots++;
+  }
+  return {slots, matches:sizes.reduce((s,n)=>s+n*(n-1)/2,0)};
+}
+/* tableaux : les niveaux jouent en parallèle, tour par tour */
+function koSlots(qs, courts){
+  const rounds=[];
+  qs.forEach(q=>{ if(q<2) return; let size=1; while(size<q) size*=2;
+    let r=0, n=size/2 - (size-q); rounds[r]=(rounds[r]||0)+n; let m=size/4;
+    while(m>=1){ r++; rounds[r]=(rounds[r]||0)+m+(m===1&&S.config.thirdPlace&&q>=4?1:0); m/=2; } });
+  return {slots:rounds.reduce((s,n)=>s+Math.ceil((n||0)/courts),0), matches:rounds.reduce((s,n)=>s+(n||0),0)};
+}
+/* estimation par phase (avant ou après génération) */
+function phasePlan(k, courts){
+  const c=S.config, nT=teamCount(); courts=courts||Math.max(1,+c.courts||1);
+  if(k==='s1') return poolSlots(splitSizes(nT, isBR()?brN():Math.max(1,+c.pools||1)), courts);
+  if(k==='s2'){ const sz=[]; splitSizes(nT,lvN()).forEach(n=>sz.push(...splitSizes(n,lvP()))); return poolSlots(sz, courts); }
+  if(k==='ko'){
+    if(isBR()){ const qs=splitSizes(nT,lvN()).map(n=>splitSizes(n,lvP()).reduce((s,x)=>s+Math.min(x,+c.lvQual||2),0)); return koSlots(qs, courts); }
+    return koSlots([splitSizes(nT,Math.max(1,+c.pools||1)).reduce((s,x)=>s+Math.min(x,+c.qualifiers||2),0)], courts);
+  }
+  return {slots:0, matches:0};
+}
+function phaseActual(k){
+  const ms=playable().filter(m=> k==='ko' ? m.phase==='ko' : m.phase==='pool' && (k==='s1' ? (!isBR() || m.pool<brN()) : m.pool>=brN()));
+  if(!ms.length) return null;
+  return {start:Math.min(...ms.map(m=>m.time??0)), end:Math.max(...ms.map(m=>m.time??0))+(+S.config.duration||20), matches:ms.length};
+}
+function winCard(){
+  const ph=WIN_PHASES(); if(!ph.length) return '';
+  const c=S.config, w=c.win||{}, len=(+c.duration||20)+(+c.pause||0);
+  const rows=ph.map(([k,lab])=>{
+    const a=w[k]?.a||'', b=w[k]?.b||'', p=phasePlan(k), need=p.slots?p.slots*len-(+c.pause||0):0;
+    const act=S.generated?phaseActual(k):null;
+    let status='';
+    if(a && b && p.matches){
+      const avail=toMin(b)-toMin(a), endEst=(act?act.end:toMin(a)+need), over=act ? act.end-toMin(b) : need-avail;
+      if(over<=0) status=`<span class="wok">✅ Ça rentre${act?` : fin prévue à ${hm(act.end)}`:` (${fmtDur(need)} sur ${fmtDur(avail)}, marge ${over<0?-over+' min':'0'})`}</span>`;
+      else {
+        const sol=[];
+        const sl=act ? Math.max(1,Math.round((act.end-act.start+(+c.pause||0))/len)) : p.slots;   // créneaux réellement planifiés si les matchs existent
+        const dFit=Math.floor((avail+(+c.pause||0))/sl)-(+c.pause||0);
+        if(dFit>=8 && dFit<c.duration) sol.push(`<button class="btn sm" onclick="setC('duration',${dFit})">⏱ Matchs de ${dFit} min</button>`);
+        for(let ct=(+c.courts||1)+1; ct<=30; ct++){ const q=phasePlan(k,ct); if(q.slots*len-(+c.pause||0)<=avail){ sol.push(`<button class="btn sm" onclick="setC('courts',${ct})">🏟 ${ct} terrains</button>`); break; } if(q.slots===p.slots && ct>(+c.courts||1)+6) break; }
+        if(+c.bestOf>1) sol.push(`<button class="btn sm" onclick="setC('bestOf',1)">🎯 1 set sec</button>`);
+        status=`<span class="wko">⚠ Il manque ${fmtDur(over)}${act?` (fin prévue à ${hm(endEst)})`:''}</span>${sol.length?`<div class="row" style="gap:6px;margin-top:6px">${sol.join('')}${S.generated?'<span class="hint" style="padding:4px 8px;font-size:12px">puis « 🕒 Replanifier » dans Matchs</span>':''}</div>`:''}`;
+      }
+    } else if(p.matches) status=`<span class="sub" style="margin:0">≈ ${p.matches} matchs · ${fmtDur(need)} de jeu</span>`;
+    return `<div class="winrow"><b>${lab}</b>
+      <label>de <input type="time" value="${a}" onchange="setWin('${k}','a',this.value)"></label>
+      <label>à <input type="time" value="${b}" onchange="setWin('${k}','b',this.value)"></label>
+      <div class="winst">${status}</div></div>`;
+  }).join('');
+  return `<div class="card"><h2>⏱ Créneaux horaires (facultatif)</h2>
+    <p class="sub">Indiquez quand chaque phase doit se jouer : chaque phase commence à son heure de début, et l’appli vérifie que tous ses matchs rentrent avant l’heure de fin (${c.courts} terrains, matchs de ${c.duration} min + ${c.pause} min de pause).</p>${rows}</div>`;
 }
 
 /* ---------- Planification ---------- */
@@ -1005,7 +1203,11 @@ function replan(){
   if(!todo.length) return toast('Aucun match à replanifier');
   if(!confirm('Replanifier les '+todo.length+' matchs restants à partir de '+hm(start)+' ?')) return;
   todo.sort((a,b)=>(a.time??0)-(b.time??0));
-  schedule(todo, start); save(); render(); toast('Planning recalculé');
+  // phase par phase : chacune démarre au plus tôt à son créneau horaire (s'il est indiqué), après la précédente
+  const groups=[['s1',m=>m.phase==='pool'&&(!isBR()||m.pool<brN())], ['s2',m=>m.phase==='pool'&&isBR()&&m.pool>=brN()], ['ko',m=>m.phase==='ko']];
+  let t=start;
+  groups.forEach(([k,f])=>{ const g=todo.filter(f); if(!g.length) return; schedule(g, Math.max(t, winMin(k) ?? 0)); t=lastEnd(g); });
+  save(); render(); toast('Planning recalculé');
 }
 
 /* ---------- Actions sur les matchs ---------- */
@@ -1046,7 +1248,7 @@ function simSet(pts, favA){
 const ready = m => { const a=resolve(m.sa), b=resolve(m.sb); return a && b && a!=='BYE' && b!=='BYE'; };
 function simSteps(){
   const out=[], left=f=>S.matches.filter(m=>!m.bye && m.status!=='done' && f(m));
-  if(usesPools()){ const l=left(m=>m.phase==='pool'); if(l.length) out.push(['pool','Les poules',l.length,true]); }
+  if(usesPools()){ const l=left(m=>m.phase==='pool'); if(l.length) out.push(['pool', isBR() ? (S.stage2?'Les poules par niveau':'Le brassage') : 'Les poules', l.length, true]); }
   if(hasKO()){
     const sizes=[...new Set(S.matches.filter(m=>m.phase==='ko'&&!m.third).map(m=>m.size))].sort((a,b)=>b-a);
     sizes.forEach(sz=>{ const l=left(m=>m.phase==='ko'&&!m.third&&m.size===sz); if(l.length) out.push(['ko'+sz, KO_NAMES(sz), l.length, l.some(ready)]); });
@@ -1400,10 +1602,10 @@ function delScreen(){
 
 /* ---------- Config ---------- */
 function setC(k,v){
-  const numK=['courts','duration','pause','pools','qualifiers','bestOf','pointsSet','winPts'];
+  const numK=['courts','duration','pause','pools','qualifiers','bestOf','pointsSet','winPts','brPools','levels','lvPools','lvQual'];
   const old=S.config[k];
   S.config[k] = numK.includes(k) ? +v : v;
-  if((k==='format'||k==='pools'||k==='qualifiers'||k==='discipline') && S.generated && old!==S.config[k]){
+  if(['format','pools','qualifiers','discipline','brPools','levels','lvPools','lvQual'].includes(k) && S.generated && old!==S.config[k]){
     if(!confirm('Modifier ce réglage nécessite de régénérer les matchs (les résultats seront effacés). Continuer ?')){ S.config[k]=old; render(); return; }
     resetMatches();
   }
@@ -1415,8 +1617,9 @@ function go(v){ if(v==='settings') SF=null; if(S.ghost && v!=='home' && v!=='set
 
 /* ===================== RENDU ===================== */
 const playable = () => S.matches.filter(m=>!m.bye);
+const teamCount = () => S.config.discipline==='simple' ? S.players.length : (S.teams.length || Math.floor(S.players.length/2));
 function estimate(){
-  const c=S.config; const nT = c.discipline==='simple' ? S.players.length : (S.teams.length || Math.floor(S.players.length/2));
+  const c=S.config; const nT = teamCount();
   let n=0;
   if(S.generated) n=playable().length;
   else if(nT>=2){
@@ -1424,6 +1627,7 @@ function estimate(){
     if(c.format==='pools'||c.format==='poolsko'){ const p=Math.max(1,c.pools); for(let i=0;i<p;i++){ const k=Math.floor(nT/p)+(i<nT%p?1:0); n+=k*(k-1)/2; } }
     if(c.format==='ko') n=nT-1+(c.thirdPlace&&nT>=4?1:0);
     if(c.format==='poolsko'){ const q=Math.min(nT,c.pools*c.qualifiers); n+=q-1+(c.thirdPlace&&q>=4?1:0); }
+    if(c.format==='brassage'){ n=phasePlan('s1').matches+phasePlan('s2').matches+phasePlan('ko').matches; }
   }
   const len=c.duration+c.pause;
   let end;
@@ -1726,6 +1930,16 @@ function vHome(){
 }
 
 /* Récapitulatif lisible : taille des poules et phase finale */
+/* récapitulatif du format brassage */
+function brSummary(){
+  const c=S.config, nT=teamCount(), w=c.discipline==='simple'?'joueur':'équipe';
+  if(nT<2) return `<div class="hint" style="font-size:13px;margin-top:12px">Ajoutez des ${w}s pour voir la répartition.</div>`;
+  const b=splitSizes(nT,brN()), lv=splitSizes(nT,lvN());
+  const rng=a=>{ const mn=Math.min(...a), mx=Math.max(...a); return mn===mx?mn:mn+' à '+mx; };
+  const lines=lv.map((n,l)=>{ const ps=splitSizes(n,lvP()), q=ps.reduce((s,x)=>s+Math.min(x,+c.lvQual||2),0); let size=1; while(size<q) size*=2;
+    return `Poule${lvP()>1?'s':''} <b>${lvName(l)}</b> : ${n} ${w}s${lvP()>1?' en '+lvP()+' poules de '+rng(ps):''} → tableau de ${q}${q>=2?' (départ en '+KO_NAMES(size/2).toLowerCase()+')':''}`; });
+  return `<div class="hint" style="font-size:13px;line-height:1.6;margin-top:12px"><b>${nT} ${w}s</b> → brassage en ${brN()} poules de ${rng(b)}, puis :<br>${lines.join('<br>')}<br><small>Les poules par niveau sont proposées à la fin du brassage (classement général : les 1ers de chaque poule, puis les 2es…). Vous validez avant leur création.</small></div>`;
+}
 function poolsSummary(){
   const c=S.config, simple=c.discipline==='simple', w=simple?'joueur':'équipe', W=n=>n+' '+w+(n>1?'s':'');
   const nT=estimate().teams, p=Math.max(1,+c.pools||1);
@@ -1763,14 +1977,22 @@ function vConfig(){
       ${choice('format','pools','🧩','Poules','Les équipes sont réparties en poules, tous contre tous dans chaque poule.')}
       ${choice('format','poolsko','🏆','Poules + phase finale','Les meilleurs de chaque poule se qualifient pour un tableau à élimination.')}
       ${choice('format','ko','⚡','Élimination directe','Tableau à élimination dès le premier tour. Les têtes de série sont placées par niveau.')}
+      ${choice('format','brassage','🔀','Brassage + poules par niveau','Poules de brassage, puis poules hautes / basses selon les résultats, puis un tableau final par niveau.')}
     </div>
     ${['pools','poolsko'].includes(c.format)?`<div class="grid g3" style="margin-top:16px">
       <label class="f">Nombre de poules<input type="number" min="1" max="16" value="${c.pools}" onchange="setC('pools',this.value)"></label>
       ${c.format==='poolsko'?`<label class="f">${c.discipline==='simple'?'Joueurs qualifiés par poule':'Équipes qualifiées par poule'}<input type="number" min="1" max="8" value="${c.qualifiers}" onchange="setC('qualifiers',this.value)"></label>`:''}
       ${poolsSummary()}
     </div>`:''}
+    ${isBR()?`<div class="grid g4" style="margin-top:16px">
+      <label class="f">Poules de brassage<input type="number" min="1" max="16" value="${brN()}" onchange="setC('brPools',this.value)"></label>
+      <label class="f">Niveaux ensuite<select onchange="setC('levels',this.value)">${[2,3,4].map(n=>`<option value="${n}" ${lvN()===n?'selected':''}>${n} niveaux (${LV_NAMES(n).join(', ')})</option>`).join('')}</select></label>
+      <label class="f">Poules par niveau<input type="number" min="1" max="8" value="${lvP()}" onchange="setC('lvPools',this.value)"></label>
+      <label class="f">Qualifiés par poule (tableau)<input type="number" min="1" max="8" value="${+c.lvQual||2}" onchange="setC('lvQual',this.value)"></label>
+    </div>${brSummary()}`:''}
     ${hasKO()?`<label class="row" style="margin-top:14px;font-size:14px"><input type="checkbox" ${c.thirdPlace?'checked':''} onchange="setC('thirdPlace',this.checked)"> Jouer un match pour la 3e place</label>`:''}
   </div>
+  ${winCard()}
   <div class="card"><h2>Discipline</h2>
     <div class="choices">
       ${choice('discipline','simple','🧍','Simple','1 contre 1.')}
@@ -1844,7 +2066,7 @@ function vTeams(){ return S.config.discipline==='simple' ? vTeamsSimple() : vTea
 
 function poolSelect(t){
   const n=poolCount(); if(!usesPools()||n<2) return '';
-  return `<select onchange="movePool('${t.id}',+this.value,this)" style="width:auto">${[...Array(n)].map((_,i)=>`<option value="${i}" ${t.pool===i?'selected':''}>Poule ${POOLN(i)}</option>`).join('')}</select>`;
+  return `<select onchange="movePool('${t.id}',+this.value,this)" style="width:auto">${[...Array(n)].map((_,i)=>`<option value="${i}" ${t.pool===i?'selected':''}>${esc(poolLabel(i))}</option>`).join('')}</select>`;
 }
 function vTeamsDouble(){
   const c=S.config, n=poolCount(), mixte=c.discipline==='mixte';
@@ -1861,7 +2083,7 @@ function vTeamsDouble(){
       ${usesPools()&&n>1?`<td>${poolSelect(t)}</td>`:''}
       <td style="white-space:nowrap">${outBtn(t)}<button class="btn ghost sm" onclick="if(confirm('Supprimer cette équipe ?'))delTeam('${t.id}')" title="Supprimer">✕</button></td></tr>`; };
   const teamsByPool = usesPools()&&n>1
-    ? [...Array(n)].map((_,p)=>({label:'Poule '+POOLN(p), list:S.teams.filter(t=>t.pool===p)})).concat([{label:'Sans poule', list:S.teams.filter(t=>t.pool==null||t.pool>=n)}]).filter(g=>g.list.length)
+    ? [...Array(n)].map((_,p)=>({label:poolLabel(p), list:S.teams.filter(t=>t.pool===p)})).concat([{label:'Sans poule', list:S.teams.filter(t=>t.pool==null||t.pool>=n)}]).filter(g=>g.list.length)
     : [{label:'', list:S.teams}];
   let k=0;
   return `
@@ -1981,7 +2203,7 @@ function matchCard(m){
   const sc = side => `<div class="sc">${prev(side)}${[...Array(sets)].map((_,s)=> editable
       ? `<input type="number" inputmode="numeric" min="0" max="40" class="${s===cs?'cur':'oth'}" value="${m.scores[s]?.[side]??''}" oninput="setScore('${m.id}',${s},${side},this.value)">`
       : `<span>${m.scores[s]?.[side]??''}</span>`).join('')}</div>`;
-  const ph = m.phase==='pool' ? poolLabel(m.pool) : (m.third?'3e place':KO_NAMES(m.size));
+  const ph = m.phase==='pool' ? poolLabel(m.pool) : koLabel(m);
   const real = m.startedAt ? (m.endedAt ? 'Durée '+Math.max(1,Math.round((m.endedAt-m.startedAt)/60000))+' min' : '<span class="pulse"></span>En cours depuis '+Math.max(0,Math.round((Date.now()-m.startedAt)/60000))+' min') : '';
   return `<div class="m ${m.status} ${m.phase==='ko'?'ko':''} ${m.phase==='ko'&&m.size===1&&!m.third?'final':''}" data-mid="${m.id}">
     <div class="top"><span>${m.status==='todo'?`<select class="csel" title="Changer de terrain" onchange="moveCourt('${m.id}',this.value)">${[...Array(Math.max(1,+c.courts))].map((_,i)=>`<option value="${i+1}" ${m.court===i+1?'selected':''}>T${i+1}</option>`).join('')}</select>`:`<span class="court">T${m.court??'?'}</span>`} &nbsp;M${num(m.id)} · ${ph}</span><span>${m.time!=null?hm(m.time):''}${m.status==='todo'&&delayTxt()&&m.time!=null?` <b style="color:var(--or-d)" title="Heure estimée avec le retard">→ ≈${hm(eta(m))}</b>`:''}</span></div>
@@ -2021,7 +2243,7 @@ function vMatches(){
     <div class="stat" ${delayTxt()?'style="border-color:var(--or);background:var(--or-l)"':''}><small>Fin prévue</small><b>${hm(e.end)}</b>${delayTxt()?`<div style="font-size:12px;color:var(--or-d);font-weight:700">Retard ≈ ${delayTxt()} · <a href="#" onclick="event.preventDefault();replan()" style="color:inherit">replanifier</a></div>`:''}</div>
   </div>
   <div class="toolbar"><div class="seg">${fl.map(([k,l])=>`<button class="${mFilter===k?'on':''}" onclick="mFilter='${k}';render()">${l}</button>`).join('')}</div>
-    ${usesPools()&&poolCount()>1||hasKO()?`<div class="seg">${usesPools()&&poolCount()>1?[...Array(poolCount())].map((_,i)=>`<button class="${mFilter==='p'+i?'on':''}" onclick="mFilter='p${i}';render()">Poule ${POOLN(i)}</button>`).join(''):''}${hasKO()?`<button class="${mFilter==='ko'?'on':''}" onclick="mFilter='ko';render()">Phase finale</button>`:''}</div>`:''}
+    ${usesPools()&&poolCount()>1||hasKO()?`<div class="seg">${usesPools()&&poolCount()>1?[...Array(poolCount())].map((_,i)=>`<button class="${mFilter==='p'+i?'on':''}" onclick="mFilter='p${i}';render()">${esc(shortPool(i))}</button>`).join(''):''}${hasKO()?`<button class="${mFilter==='ko'?'on':''}" onclick="mFilter='ko';render()">Phase finale</button>`:''}</div>`:''}
   </div>
   ${keys.map(k=>`<div class="slot"><div class="slot-h"><span class="time">${hm(k)} – ${hm(k+S.config.duration)}</span><span class="line"></span></div>
     <div class="matches">${slots[k].sort((a,b)=>a.court-b.court).map(matchCard).join('')}</div></div>`).join('') || '<div class="card empty">Aucun match dans ce filtre.</div>'}
@@ -2046,21 +2268,22 @@ function tieText(){
     : 'Égalité de victoires : 1) goal average des sets (gagnés − perdus), 2) goal average des points (marqués − encaissés), 3) confrontation directe, 4) points marqués.';
 }
 function rankTable(i, screen){
-  const st=standings(i), q=S.config.format==='poolsko'?S.config.qualifiers:0;
+  const st=standings(i), q=qualOf(i);
   if(screen) return `<table class="stbl"><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>D</th><th>± Sets</th><th>Pts</th></tr>
     ${st.map((r,k)=>`<tr class="${k<q&&!r.out?'q':''}${r.out?' out':''}"><td>${k+1}</td><td>${esc(teamName(r.id))}${r.out?' <small>(forfait)</small>':''}</td><td>${r.j}</td><td>${r.v}</td><td>${r.d}</td><td>${r.sp-r.sc>0?'+':''}${r.sp-r.sc}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table>`;
   return `<table class="rank"><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>D</th><th>Sets</th><th>Points</th><th>Diff.</th><th>Pts</th></tr>
     ${st.map((r,k)=>`<tr class="${k<q&&!r.out?'q':''}${r.out?' out':''}"><td>${k+1}</td><td><b>${esc(teamName(r.id))}</b>${r.out?' <span class="tag" style="background:#fde2e2;color:#c0392b">🚑 Hors course</span>':k<q?' <span class="tag" style="background:var(--ok-l);color:var(--ok)">Qualifié</span>':''}</td><td>${r.j}</td><td>${r.v}</td><td>${r.d}</td><td>${r.sp}-${r.sc}</td><td>${r.pp}-${r.pc}</td><td>${r.pp-r.pc>0?'+':''}${r.pp-r.pc}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table>`;
 }
-function bracket(screen){
-  const ko=S.matches.filter(m=>m.phase==='ko'&&!m.third); if(!ko.length) return '';
+function bracket(screen, level){
+  const inLv=m=>level==null || (m.level||0)===level;
+  const ko=S.matches.filter(m=>m.phase==='ko'&&!m.third&&inLv(m)); if(!ko.length) return '';
   const rounds=[...new Set(ko.map(m=>m.round))].sort((a,b)=>a-b);
-  const third=S.matches.find(m=>m.third);
+  const third=S.matches.find(m=>m.third&&inLv(m));
   const line=(m,side)=>{ const id=resolve(side), w=winnerOf(m), r=result(m); const s=m.status==='done'||m.status==='live'?m.scores.map(x=>x[side===m.sa?0:1]).filter(v=>v!==''&&v!=null).join(' '):'';
     return `<div class="${w&&w===id?'w':''} ${id&&id!=='BYE'?'':'tbd'}"><span>${esc(sideLabel(side))}</span><b>${s}</b></div>`; };
   return `<div class="${screen?'sbr':'bracket'}">${rounds.map(r=>{ const l=ko.filter(m=>m.round===r); return `<div class="round"><h4>${KO_NAMES(l[0].size)}</h4>${l.map(m=> m.bye ? `<div class="bm bye"><div class="w"><span>${esc(sideLabel(resolve(m.sa)==='BYE'?m.sb:m.sa))}</span><small>exempt</small></div></div>` : `<div class="bm">${line(m,m.sa)}${line(m,m.sb)}</div>`).join('')}${third&&r===rounds[rounds.length-1]?`<h4 style="margin-top:14px">3e place</h4><div class="bm">${line(third,third.sa)}${line(third,third.sb)}</div>`:''}</div>`; }).join('')}</div>`;
 }
-function champion(){ const f=S.matches.find(m=>m.phase==='ko'&&!m.third&&m.size===1); if(f) return winnerOf(f);
+function champion(){ const f=S.matches.find(m=>m.phase==='ko'&&!m.third&&m.size===1&&!(m.level>0)); if(f) return winnerOf(f);
   if(!hasKO() && S.generated && playable().every(m=>m.status==='done') && poolCount()===1) return standings(0)[0]?.id; return null; }
 function vStandings(){
   if(!S.generated) return `<h1>Classements</h1><div class="card empty">Générez d’abord les matchs.</div>`;
@@ -2068,7 +2291,8 @@ function vStandings(){
   return `<h1>Classements</h1><p class="sub">Mis à jour automatiquement à chaque résultat validé.</p>
   ${ch&&ch!=='BYE'?`<div class="card" style="background:linear-gradient(135deg,var(--or),#ffb347);color:#fff;border:0"><div class="row"><span style="font-size:40px">🏆</span><div><div style="font-size:13px;font-weight:700;letter-spacing:1px">VAINQUEUR DU TOURNOI</div><div style="font-size:26px;font-weight:800">${esc(teamName(ch))}</div></div></div></div>`:''}
   ${usesPools()?`<div class="grid ${poolCount()>1?'g2':''}">${[...Array(poolCount())].map((_,i)=>`<div class="card"><h2>${poolLabel(i)} ${poolDone(i)?'<span class="tag" style="background:var(--ok-l);color:var(--ok)">Terminée</span>':''}</h2>${rankTable(i)}</div>`).join('')}</div><p class="hint" style="font-size:13px">⚖️ ${tieText()}</p>`:''}
-  ${hasKO()?`<div class="card"><h2>Phase finale</h2>${bracket()}</div>`:''}`;
+  ${levelsCard()}
+  ${hasKO() ? (isBR() ? [...Array(lvN())].map((_,l)=>{ const b=bracket(false,l); return b?`<div class="card"><h2>Tableau · Poule ${lvName(l)}</h2>${b}</div>`:''; }).join('') : `<div class="card"><h2>Phase finale</h2>${bracket()}</div>`) : ''}`;
 }
 
 /* ===================== ÉCRAN PUBLIC ===================== */
@@ -2162,11 +2386,11 @@ function screenPages(all){
   const pages=[];
   const allM=playable();
   const next=allM.filter(m=>m.status==='todo').sort((a,b)=>a.time-b.time||a.court-b.court).slice(0,6);
-  if(next.length) pages.push(['Prochains matchs', `<div class="lst">${next.map(m=>`<div class="it"><span class="h">${hm(eta(m))}</span><span class="c">Terrain ${m.court}</span><span class="tm"><span>${esc(sideLabel(m.sa))}</span><span><span class="v">vs</span> ${esc(sideLabel(m.sb))}</span></span><span class="c">${m.phase==='pool'?(poolCount()>1?'Poule '+POOLN(m.pool):''):(m.third?'3e place':KO_NAMES(m.size))}</span></div>`).join('')}</div>`, 'next']);
+  if(next.length) pages.push(['Prochains matchs', `<div class="lst">${next.map(m=>`<div class="it"><span class="h">${hm(eta(m))}</span><span class="c">Terrain ${m.court}</span><span class="tm"><span>${esc(sideLabel(m.sa))}</span><span><span class="v">vs</span> ${esc(sideLabel(m.sb))}</span></span><span class="c">${m.phase==='pool'?(poolCount()>1?poolLabel(m.pool):''):koLabel(m)}</span></div>`).join('')}</div>`, 'next']);
   if(usesPools()) for(let i=0;i<poolCount();i++) pages.push(['Classement · '+poolLabel(i), rankTable(i,true), 'pool'+i]);
   const last=allM.filter(m=>m.status==='done').sort((a,b)=>(b.endedAt||0)-(a.endedAt||0)).slice(0,6);
   if(last.length) pages.push(['Derniers résultats', `<div class="lst">${last.map(m=>{ const r=result(m); return `<div class="it"><span class="h">${hm(m.time)}</span><span class="c">Terrain ${m.court}</span><span class="tm"><span class="${r.winner==='a'?'w':''}">${esc(sideLabel(m.sa))}</span><span><span class="v">vs</span> <span class="${r.winner==='b'?'w':''}">${esc(sideLabel(m.sb))}</span></span></span><span class="sc">${m.scores.filter(s=>s[0]!==''&&s[0]!=null).map(s=>s[0]+'-'+s[1]).join(' / ')}</span></div>`; }).join('')}</div>`, 'last']);
-  if(hasKO()) pages.push(['Phase finale', bracket(true), 'ko']);
+  if(hasKO()){ if(isBR()) for(let l=0;l<lvN();l++){ const b=bracket(true,l); if(b) pages.push(['Tableau · Poule '+lvName(l), b, l?'ko'+l:'ko']); } else pages.push(['Phase finale', bracket(true), 'ko']); }
   const ch=champion(); if(ch&&ch!=='BYE') pages.unshift(['Vainqueur', `<div class="champ"><div class="cup">🏆</div><div>VAINQUEUR DU TOURNOI</div><b>${esc(teamName(ch))}</b></div>`, 'champ']);
   if(!pages.length) pages.push(['Bienvenue', `<div class="champ"><div class="cup">🏸</div><b>${esc(S.config.name)}</b><div>Le tournoi va bientôt commencer</div></div>`, 'welcome']);
   if(all===true) return pages;
@@ -2177,11 +2401,11 @@ function screenPages(all){
 function podium(){
   const ch=champion(); if(!ch || ch==='BYE') return null;
   if(hasKO()){
-    const f=S.matches.find(m=>m.phase==='ko'&&!m.third&&m.size===1);
-    const third=S.matches.find(m=>m.third);
+    const f=S.matches.find(m=>m.phase==='ko'&&!m.third&&m.size===1&&!(m.level>0));
+    const third=S.matches.find(m=>m.third&&!(m.level>0));
     let thirds=[];
     if(third && third.status==='done') thirds=[winnerOf(third)];
-    else thirds=S.matches.filter(m=>m.phase==='ko'&&!m.third&&m.size===2).map(loserOf).filter(Boolean);   // pas de petite finale : 3es ex-aequo
+    else thirds=S.matches.filter(m=>m.phase==='ko'&&!m.third&&m.size===2&&!(m.level>0)).map(loserOf).filter(Boolean);   // pas de petite finale : 3es ex-aequo
     return {first:ch, second:loserOf(f), thirds:thirds.filter(t=>t&&t!=='BYE')};
   }
   const st=standings(0); return {first:st[0]?.id, second:st[1]?.id, thirds:st[2]?[st[2].id]:[]};
@@ -2326,7 +2550,7 @@ function screenHTML(){
     const sets=Math.max(+c.bestOf, m.scores.length);
     let cur=-1; if(live){ for(let s=0;s<sets;s++){ if(m.scores[s]&&(m.scores[s][0]!==''||m.scores[s][1]!=='')) cur=s; } if(cur<0) cur=0; }
     const sc=side=> live?`<span class="s">${[...Array(sets)].map((_,s)=>s<=cur?`<i class="${s===cur?'cur':''}">${m.scores[s]?.[side]===''||m.scores[s]?.[side]==null?0:m.scores[s][side]}</i>`:'').join('')}</span>`:'';
-    const ph=m.phase==='pool'?(poolCount()>1?'Poule '+POOLN(m.pool):''):(m.third?'3e place':KO_NAMES(m.size));
+    const ph=m.phase==='pool'?(poolCount()>1?poolLabel(m.pool):''):koLabel(m);
     return {st: live?'live':'next', html:`<div class="crt ${live?'live':''}"><div class="hd"><span class="cn"><span class="cl">Terrain </span>${n}</span>${ph?`<span class="ph ${m.phase==='ko'?'ko':''}">${ph}</span>`:''}<span class="st">${live?'<span class="pulse" style="background:#fff"></span>En cours':'À suivre · '+hm(eta(m))} ${ph?'· '+ph:''}</span></div>
       <div class="pl"><span class="nm">${esc(sideLabel(m.sa))}</span>${sc(0)}</div><div class="vs">VS</div><div class="pl"><span class="nm">${esc(sideLabel(m.sb))}</span>${sc(1)}</div></div>`};
   });
@@ -2393,7 +2617,7 @@ function screenChoices(){
   const l=[['next','Prochains matchs']];
   if(usesPools()) for(let i=0;i<poolCount();i++) l.push(['pool'+i,'Classement '+poolLabel(i)]);
   l.push(['last','Derniers résultats']);
-  if(hasKO()) l.push(['ko','Phase finale']);
+  if(hasKO()){ if(isBR()) for(let k=0;k<lvN();k++) l.push([k?'ko'+k:'ko','Tableau · Poule '+lvName(k)]); else l.push(['ko','Phase finale']); }
   if(champion()) l.push(['champ','Vainqueur']);
   return l;
 }
@@ -2801,7 +3025,7 @@ function renderKiosk(){
   const known=m=>{ const a=resolve(m.sa), b=resolve(m.sb); return a && b && a!=='BYE' && b!=='BYE'; };
   const list=playable().filter(m=>m.status!=='done' && known(m) && !KV.pend[m.id]);
   const live=list.filter(m=>m.status==='live').sort((a,b)=>a.court-b.court), todo=list.filter(m=>m.status==='todo').sort((a,b)=>a.time-b.time||a.court-b.court);
-  const card=m=>`<button class="k-card ${m.status}" onclick="kOpen('${m.id}')"><div class="meta"><span class="crt">Terrain ${m.court}</span>M${num(m.id)} · ${esc(m.phase==='pool'?poolLabel(m.pool):(m.third?'3e place':KO_NAMES(m.size)))}${m.status==='live'?'<span class="k-badge">En cours</span>':`<span style="margin-left:auto">${hm(m.time)}</span>`}</div>
+  const card=m=>`<button class="k-card ${m.status}" onclick="kOpen('${m.id}')"><div class="meta"><span class="crt">Terrain ${m.court}</span>M${num(m.id)} · ${esc(m.phase==='pool'?poolLabel(m.pool):koLabel(m))}${m.status==='live'?'<span class="k-badge">En cours</span>':`<span style="margin-left:auto">${hm(m.time)}</span>`}</div>
       <div class="tm">${esc(teamName(resolve(m.sa)))}</div><div class="vs">contre</div><div class="tm">${esc(teamName(resolve(m.sb)))}</div></button>`;
   root.innerHTML=kHead()+`<div class="k-main"><p class="k-intro">Touchez votre match pour entrer le score.</p>
     ${live.length?`<div class="k-h">En cours</div><div class="k-list">${live.map(card).join('')}</div>`:''}
@@ -2823,7 +3047,7 @@ function kScore(keepFocus){
   const row=(x,i)=>`<div class="lbl">Set ${i+1}${i>=need?'<small> (si besoin)</small>':''}</div>`+[0,1].map(s=>`<div class="k-cnt"><button onclick="kBump(${i},${s},-1)">−</button><input type="number" inputmode="numeric" value="${x[s]}" onchange="kSet(${i},${s},this.value)"><button class="pl" onclick="kBump(${i},${s},1)">+</button></div>`).join('');
   if(keepFocus) { const wEl=document.getElementById('kwin'); if(wEl){ wEl.outerHTML=kWinHTML(w,A,B); document.getElementById('kval').disabled=!w; return; } }
   document.getElementById('root').innerHTML=kHead()+`<div class="k-main"><div class="k-score">
-    <div class="meta" style="display:flex;gap:8px;align-items:center;color:var(--mut);font-weight:600;margin-bottom:14px"><span class="crt" style="background:var(--or);color:#fff;border-radius:7px;padding:2px 9px;font-weight:800">Terrain ${m.court}</span>M${num(m.id)} · ${esc(m.phase==='pool'?poolLabel(m.pool):(m.third?'3e place':KO_NAMES(m.size)))}</div>
+    <div class="meta" style="display:flex;gap:8px;align-items:center;color:var(--mut);font-weight:600;margin-bottom:14px"><span class="crt" style="background:var(--or);color:#fff;border-radius:7px;padding:2px 9px;font-weight:800">Terrain ${m.court}</span>M${num(m.id)} · ${esc(m.phase==='pool'?poolLabel(m.pool):koLabel(m))}</div>
     <div class="k-teams"><div></div><div class="hd">${esc(A)}</div><div class="hd">${esc(B)}</div>${KV.sc.map(row).join('')}</div>
     ${kWinHTML(w,A,B)}
     <div class="k-actions"><button class="k-btn back" onclick="KV.mid=null;render()">← Retour</button><button class="k-btn wo" onclick="kForfeitAsk()">🚑 Déclarer forfait</button><button class="k-btn ok" id="kval" ${w?'':'disabled'} onclick="kSend()">✓ Valider le score</button></div>
@@ -2890,7 +3114,7 @@ function voicePump(){
 /* « de » + nom d'équipe : des Smasheurs, du Volant, de la Team, de l'Équipe */
 const deNom = n => /^les\s/i.test(n) ? 'des '+n.slice(4) : /^le\s/i.test(n) ? 'du '+n.slice(3) : /^la\s/i.test(n) ? 'de la '+n.slice(3) : /^l['’]/i.test(n) ? 'de l’'+n.slice(2) : 'de '+n;
 const KO_SAY = m => m.third ? 'Match pour la troisième place' : ({1:'Finale',2:'Demi-finale',4:'Quart de finale',8:'Huitième de finale'})[m.size] || '';
-const phaseSay = m => m.phase==='pool' ? (poolCount()>1 ? 'Poule '+POOLN(m.pool) : '') : KO_SAY(m);
+const phaseSay = m => m.phase==='pool' ? (poolCount()>1 ? poolLabel(m.pool) : '') : (isBR() && m.level!=null ? 'Tableau '+lvName(m.level)+'. ' : '')+KO_SAY(m);
 function voiceCheck(){
   if(!SCREEN || !S || S.ghost) return;
   const v=voiceCfg(), all=playable(), cur={};
